@@ -897,3 +897,66 @@ EV.push(...HONOR_EVENTS.map(([tier,minAge,t,d,...choices])=>({
   a:[minAge,120],t,d,f:()=>honorTier()===tier,
   c:choices.map(([t,m,fx])=>({t,m,fx}))
 })));
+
+// Her durum için güven, kararsızlık ve güveni yeniden kazanma senaryoları.
+const HONOR_SITUATIONS = [
+ ["Okul kermesi",8,17,"school","kermes fişleri","Bir sıranın fişleri yanlış kutuya atılmış.","Fişleri tezgâhlara göre ayır"],
+ ["Sınıf gazetesi",10,17,"school","gazetedeki imza listesi","Bir çizimin altında yanlış isim var.","Çizimi kimin yaptığını kontrol et"],
+ ["Laboratuvar",12,17,"school","deney defteri","Yanlış ölçüm bir başkasının satırına yazılmış.","Ölçümü yeniden yap"],
+ ["Okul gezisi",8,17,"school","gezi katılım listesi","Bir öğrencinin adı iki kez yazılmış.","Listeyi öğretmenle karşılaştır"],
+ ["Kütüphane",8,120,"life","iade rafı","Bir kitabın arasında eski bir ödünç fişi çıktı.","Fişi görevliye götür"],
+ ["Oyun turnuvası",10,120,"life","turnuva skorları","Ekran bir galibiyeti yanlış oyuncuya vermiş.","Maç kaydını kontrol et"],
+ ["Mahalle pazarı",14,120,"life","pazar siparişleri","İki müşterinin poşeti karışmış.","Sipariş numaralarını karşılaştır"],
+ ["Apartman panosu",18,120,"life","duyuru panosu","Toplantıda alınmayan bir karar panoya asılmış.","Toplantı tutanağını göster"],
+ ["Bisiklet atölyesi",12,120,"life","atölyedeki parçalar","Emanet bir zil satış kutusuna konmuş.","Zili sahibine ayır"],
+ ["Yemek yarışması",12,120,"life","yarışma listesi","Tarifin sahibinin adı listeye yanlış geçmiş.","Tarifi kimin verdiğini sor"],
+ ["Fotoğraf sergisi",14,120,"life","fotoğraf etiketleri","İki fotoğrafın etiketleri yer değiştirmiş.","Fotoğrafları sahipleriyle eşleştir"],
+ ["Kayıp anahtar",8,120,"life","kayıp eşya masası","Bir anahtarlık iki ayrı kişi tarafından tarif edildi.","Görevliye ayırt edici işareti göster"],
+ ["Komşunun paketi",12,120,"life","kapıya bırakılan paketler","Kurye teslimatı yanlış daireye kaydetmiş.","Paketi doğru daireye götür"],
+ ["Topluluk bahçesi",14,120,"life","bahçe sulama çizelgesi","Bir komşuya üst üste üç gün yazılmış.","Gönüllülerin uygun günlerini sor"],
+ ["Park buluşması",8,120,"life","piknik alanı","Toplanmamış çöpler yanlış gruba mal edilmiş.","Kendi grubunun bıraktıklarını topla"],
+ ["Kostüm gecesi",12,120,"life","ödül oylaması","Jüri üyesi kendi oyunu iki kez girmiş.","Tekrarlanan oyu bildir"],
+ ["Tamir günü",14,120,"life","emanet aletler","İade kutusundaki tornavida başka bir sete ait.","Kutuları sahiplerine göre düzenle"],
+ ["Kitap takası",9,120,"life","takas masası","Bir kitabın ayırma notu yere düşmüş.","Notu kitabın içine geri koy"],
+ ["Sokak müziği",12,120,"life","açık sahne sırası","Bir müzisyenin adı sıradan silinmiş.","Sırayı gönüllülerle yeniden yaz"],
+ ["Kurs salonu",16,120,"life","kurs kayıt sırası","Dolu sınıfta boş yer varmış gibi ilan çıkmış.","Eğitmenden gerçek kapasiteyi öğren"],
+ ["Ofis sunumu",18,120,"work","sunum dosyası","Son slaytta katkı veren birinin adı eksik.","Katkı listesini düzelt"],
+ ["Mesai çizelgesi",18,120,"work","mesai tablosu","Bir vardiya yanlış çalışana yazılmış.","Vardiya kayıtlarını karşılaştır"],
+ ["Ekip kahvaltısı",18,120,"work","kahvaltı siparişi","Birinin ödemesi tabloda görünmüyor.","Makbuzu kontrol et"],
+ ["Deneme projesi",18,120,"work","proje günlüğü","Gecikme yanlış ekibin hanesine yazılmış.","Teslim tarihlerini göster"],
+ ["İlk yardım eğitimi",18,120,"work","eğitim katılımı","Katılmayan birinin adı tamamladı olarak işaretli.","Eğitim tutanağını düzelt"],
+ ["Soyunma odası",18,120,"athlete","takım malzemeleri","Bir malzeme kayıp sanılmış ama başka dolapta.","Dolabı görevliyle kontrol et"],
+ ["Sezon ödülü",18,120,"athlete","sezon ödülü adayları","Bir takım arkadaşının katkısı kayda geçmemiş.","Takım arkadaşının katkısını anlat"],
+ ["Yedek forma",18,120,"athlete","forma teslim listesi","Yedek forma yanlış oyuncuya zimmetlenmiş.","Görevliye forma numarasını göster"],
+ ["Altyapı seçmeleri",18,120,"coach","seçme listesi","Bir oyuncunun derecesi başka oyuncuya yazılmış.","Dereceyi saha ekibiyle doğrula"],
+ ["Maç gözlemcisi",18,120,"coach","teknik ekip raporu","Yardımcının önerisi senin fikrin gibi kayda geçmiş.","Önerinin sahibini belirt"],
+ ["Kulüp malzemeleri",18,120,"coach","kulüp ekipman listesi","İki takımın malzeme sırası çakışmış.","Sıralamayı iki ekiple konuş"],
+ ["Ortak davet",18,120,"partner","ortak davet listesi","Partnerin adına ona sormadan bir davet kabul edilmiş.","Daveti birlikte gözden geçir"],
+ ["Tatil planı",18,120,"partner","tatil masrafları","Rezervasyon masrafı paylaşımdan yanlışlıkla çıkarılmış.","Masrafı partnerinle açıkça konuş"]
+];
+const honorSituationTiers = [
+  {tier:"low", label:"Güveni tazele", intro:subject=>subject+" konusunda geçen sefer üstüne düşeni yapmadığını hatırlatıyorlar.", yes:"Durumu düzelttin. İnsanlar bu kez sözünü tuttuğunu gördü.", no:"Konuyu yine başkalarına bıraktın. Sana duyulan güven biraz daha azaldı.", gain:9, loss:-4},
+  {tier:"middle", label:"Karar sende", intro:subject=>subject+" konusunda yardım istiyorlar. Küçük hata sessiz kalırsan olduğu gibi kalacak.", yes:"Hatayı düzelttin ve emeğin görünür oldu.", no:"Hatayı gördüğün halde bildirmedin.", gain:7, loss:-6},
+  {tier:"high", label:"Sana güveniyorlar", intro:subject=>subject+" konusunda adil davranacağına güvendikleri için son kontrolü sana verdiler.", yes:"İnsanlar kontrolü şeffaf yaptığını gördü ve kararını kabul etti.", no:"Kontrol etmeden onay verince sana güvenenler hayal kırıklığına uğradı.", gain:5, loss:-9}
+];
+for(const [title,min,max,scope,subject,problem,action] of HONOR_SITUATIONS){
+  for(const {tier,label,intro,yes,no,gain,loss} of honorSituationTiers){
+    EV.push({
+      a:[min,max],t:title+" · "+label,d:intro(subject)+" "+problem,
+      f:()=>honorTier()===tier&&chainContext(scope)!==null,
+      c:[
+        {t:action,m:yes,fx:{honor:gain,m:2}},
+        {t:"Karışmadan geç",m:no,fx:{honor:loss,m:-1}}
+      ]
+    });
+  }
+}
+EV.push({
+  a:[18,120],t:"İsimsiz teşekkür",d:"Yardım ettiğin biri teşekkür notunu elden bırakmış. Bir tanıdığın bu notu reklamında kullanmak istiyor.",
+  f:()=>honorTier()==="high",
+  c:[
+    {t:"Notu kendine sakla",m:"Teşekkür notu hatıra olarak sende kaldı.",fx:{honor:5,m:3}},
+    {t:"Önce sahibine sor",m:"Notu yazan kişi isminin saklı kalmasını istedi. Kararına saygı duydun.",fx:{honor:6,m:2}},
+    {t:"İzin almadan ver",m:"Not kamuya açık hale gelince sahibi sana kırıldı.",fx:{honor:-12,m:-3}}
+  ]
+});
