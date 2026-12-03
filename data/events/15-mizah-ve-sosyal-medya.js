@@ -840,10 +840,12 @@ render=function(){
   const label=labels[honorTier()];
   const row=document.createElement("div");
   row.className="sr";
+  row.style.gridColumn="1 / -1";
+  row.title=label+" onur";
   row.innerHTML='<em>Onur</em><u>⚖️</u><div class="sb"><b></b><span></span></div>';
   row.querySelector("b").style.width=score+"%";
-  row.querySelector("b").style.background=score>=65?"#27a844":score<35?"#d1495b":"#e8943a";
-  row.querySelector("span").textContent=score+" · "+label;
+  row.querySelector("b").style.setProperty("background",score>=65?"#60c78a":score<35?"#fa687e":"#e4a650","important");
+  row.querySelector("span").textContent=score+"%";
   bars.appendChild(row);
   return result;
 };
