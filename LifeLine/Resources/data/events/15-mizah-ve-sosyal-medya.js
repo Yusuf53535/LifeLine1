@@ -667,3 +667,104 @@ EV.push(...humorScenarios.map(([context,t,d,...choices])=>({
   a:humorContexts[context].age,t,d,f:humorContexts[context].eligible,
   c:choices.map(([t,m,mood])=>({t,m,fx:{m:mood}}))
 })));
+
+// Her başlangıç olayı, seçilen dalı bir sonraki oyun yılına taşır.
+const LIFE_EVENT_CHAINS = [
+  {
+    start:"Altyapıdan A takıma", scope:"coach",
+    branches:[
+      ["İlk maç şansı","A takımla idmana çıkardığın genç oyuncu ilk maçına hazır. Son bölümde süre istiyor.",
+        ["Süre ver","Genç oyuncu oyuna alıştı ve antrenman grubuna moral verdi.",{m:4},4],
+        ["Biraz daha bekle","Genç oyuncu maç hazırlığında yedek grupla çalışmaya devam etti.",{m:-1},1]],
+      ["Altyapı raporu","Altyapıda izlemeyi sürdürdüğün oyuncu iyi bir sezon geçirdi. Yardımcın onu hazırlık maçında denemeni öneriyor.",
+        ["Hazırlık maçında dene","Genç oyuncuyu düşük baskıyla deneme fırsatı buldun.",{m:2},3],
+        ["Altyapıda kalsın","Gelişimini kendi yaş grubunda sürdürmesine karar verdin.",{},0]]
+    ]
+  },
+  {
+    start:"Tahtadaki penguen", scope:"school",
+    branches:[
+      ["Penguen geri döndü","Geçen yıl isim verdiğin pengueni sınıf arkadaşların okul yarışmasının afişine çizmiş.",
+        ["Afişi birlikte bitir","Şakir sayesinde afişteki geometri sorusunu da çözdünüz.",{m:3,z:2}],
+        ["Çizimi arkadaşlarına bırak","Afiş yetişti, Şakir'in resmi sınıfta kaldı.",{m:1}]],
+      ["Geometri panosu","Geçen yıl kenarları işaretlediğini hatırlayan öğretmenin geometri panosunu hazırlamana yardım istiyor.",
+        ["Bir örnek hazırla","Üçgenleri anlatırken konuyu daha iyi kavradın.",{z:3}],
+        ["Hazır örnek öner","Öğretmen panoda kullanacağı örneği buldu.",{m:1}]]
+    ]
+  },
+  {
+    start:"Takvimde boş toplantı", scope:"work",
+    branches:[
+      ["İki satırlık toplantı","Geçen yıl toplantıyı yazıyla çözmen işe yaramış. Ekibin kısa bir yazılı durum özeti denemek istiyor.",
+        ["Bir hafta dene","Ekip gereksiz toplantıları azaltıp işi daha rahat takip etti.",{m:3},3],
+        ["Mevcut düzeni koru","Ekip eski toplantı takvimine devam etti.",{},0]],
+      ["Gündem sana kaldı","Geçen yıl katıldığın toplantıya bu kez gündemi senin hazırlaman istendi.",
+        ["Tek karar maddesi yaz","Toplantı zamanında bitti. İlk kez takvimde boşluk açıldı.",{m:2},3],
+        ["Gündemi birlikte hazırla","Ekip önceliklerini topladın ama hazırlık biraz uzadı.",{h:-1},2]]
+    ]
+  },
+  {
+    start:"Yanlış hediye paketi", scope:"partner",
+    branches:[
+      ["Paket kontrolü","Partnerin geçen yılki sünger kazasını hatırlayıp bu yıl hediye paketlerini birlikte hazırlamayı öneriyor.",
+        ["Birlikte paketle","Hediyeleri karıştırmadan hazırladınız. Sünger mutfakta kaldı.",{m:3}],
+        ["Sürprizi koru","Paketleri ayrı hazırlayıp üstlerine isim yazdınız.",{m:2}]],
+      ["Sünger geleneği","Partnerin geçen yılki şakayı hatırlamış. Bu yıl hediyenin yanına minik bir sünger koymuş.",
+        ["Geleneği sürdür","İkiniz de asıl hediyeden önce süngeri açtınız.",{m:4}],
+        ["Şakayı emekli et","Sünger son kez hediye masasına çıktı.",{m:1}]]
+    ]
+  },
+  {
+    start:"Islık düellosu", scope:"life",
+    branches:[
+      ["Pencere düeti","Geçen yıl ıslıkla düet yaptığın komşun bir apartman buluşmasında seni tanıdı.",
+        ["Birlikte melodiyi çal","Apartman buluşması kısa bir konsere dönüştü.",{m:4}],
+        ["Sohbetle yetin","Bu kez komşunla tanışmak için ıslığa gerek kalmadı.",{m:2}]],
+      ["Melodinin sahibi","Pencereyi kapattığın gün duyduğun melodiyi komşun merdivende ıslıkla çalıyor.",
+        ["Melodiyi sor","Komşunun yıllardır aynı şarkıyı prova ettiğini öğrendin.",{m:3}],
+        ["Gülümseyip geç","Bu kez düet merdivende başlamadan bitti.",{m:1}]]
+    ]
+  }
+];
+
+function chainContext(scope){
+  if(scope==="coach")return S.job?.coach?.team??null;
+  if(scope==="school")return S.age>=7&&S.age<18?"school":null;
+  if(scope==="work")return hasRegularEmployment()?(S.job.b0||S.job.n||null):null;
+  if(scope==="partner")return S.partner?(S.partner.id??S.partner.n??null):null;
+  return "life";
+}
+
+const chooseBeforeEventChains=choose;
+choose=function(event){
+  const chain=LIFE_EVENT_CHAINS.find(candidate=>candidate.start===event.t);
+  if(!chain)return chooseBeforeEventChains(event);
+  const life=S,context=chainContext(chain.scope);
+  return chooseBeforeEventChains({...event,c:event.c.map((choice,branch)=>({...choice,run:()=>{
+    choice.run?.();
+    if(S!==life||S.dead||context===null||chainContext(chain.scope)!==context||!chain.branches[branch])return;
+    (S.pendingEventChains??=[]).push({start:chain.start,branch,context,due:S.age+1});
+  }}))});
+};
+
+const nextYearBeforeEventChains=nextYear;
+nextYear=function(){
+  const life=S,age=S?.age;
+  const result=nextYearBeforeEventChains();
+  if(S!==life||!S||S.dead||S.age<=age||!S.pendingEventChains?.length)return result;
+  const pending=S.pendingEventChains;
+  S.pendingEventChains=pending.filter(entry=>entry.due>S.age);
+  for(const entry of pending){
+    if(entry.due>S.age)continue;
+    const chain=LIFE_EVENT_CHAINS.find(candidate=>candidate.start===entry.start);
+    const branch=chain?.branches[entry.branch];
+    if(!branch||chainContext(chain.scope)!==entry.context)continue;
+    const [title,description,...choices]=branch;
+    queueLifeChoice(title,description,choices.map(([t,message,fx,performance=0])=>({t,run:()=>{
+      apply(fx);
+      if(performance)S.perf=cl(S.perf+performance);
+      return message;
+    }})),()=>S===life&&!S.dead&&chainContext(chain.scope)===entry.context);
+  }
+  return result;
+};
