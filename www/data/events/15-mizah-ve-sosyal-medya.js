@@ -812,3 +812,86 @@ nextYear=function(){
   }
   return result;
 };
+
+// Eski kayıtlar ilk onur kararına kadar 50 puanla başlar.
+function honorScore(){return Number.isFinite(S?.honor)?cl(S.honor):50}
+function honorTier(){
+  const score=honorScore();
+  return score<35?"low":score>=65?"high":"middle";
+}
+const applyBeforeHonor=apply;
+apply=function(effects){
+  const {honor,...other}=effects;
+  if(Number.isFinite(honor))S.honor=cl(honorScore()+honor);
+  return applyBeforeHonor(other);
+};
+const fxTxtBeforeHonor=fxTxt;
+fxTxt=function(effects){
+  const {honor,...other}=effects;
+  return [fxTxtBeforeHonor(other),honor?((honor>0?"+":"")+honor+" Onur"):""].filter(Boolean).join(", ");
+};
+const renderBeforeHonor=render;
+render=function(){
+  const result=renderBeforeHonor();
+  const bars=$("bars");
+  if(!S||!bars)return result;
+  const score=honorScore();
+  const labels={low:"Düşük",middle:"Orta",high:"Yüksek"};
+  const label=labels[honorTier()];
+  const row=document.createElement("div");
+  row.className="sr";
+  row.innerHTML='<em>Onur</em><u>⚖️</u><div class="sb"><b></b><span></span></div>';
+  row.querySelector("b").style.width=score+"%";
+  row.querySelector("b").style.background=score>=65?"#27a844":score<35?"#d1495b":"#e8943a";
+  row.querySelector("span").textContent=score+" · "+label;
+  bars.appendChild(row);
+  return result;
+};
+
+const HONOR_CHOICES=[
+  ["Sokakta bir cüzdan",{"Sahibine ver":12,"Parayı al":-14}],
+  ["Sınav haftası",{"Kopya çek":-10}],
+  ["Dedikodu",{"Dedikoduya katıl":-9,"Karışma":4}],
+  ["Sokak kedisi",{"Sahiplen":7,"Mama ver, yoluna devam et":5}],
+  ["Altyapıdan A takıma",{"A takımla idmana çıkar":5}]
+];
+for(const [title,choices] of HONOR_CHOICES){
+  const event=EV.find(item=>item.t===title);
+  for(const choice of event?.c||[]){
+    if(Object.hasOwn(choices,choice.t))choice.fx={...choice.fx,honor:choices[choice.t]};
+  }
+}
+
+const HONOR_EVENTS=[
+  ["middle",8,"Fazladan verilen para","Kasiyer para üstünü fazla verdiğini fark etmedi.",
+    ["Fazlasını geri ver","Kasiyer kasasını kontrol edip sana teşekkür etti.",{honor:10,m:2}],
+    ["Cebinde tut","Fazla para sende kaldı. Kasiyer farkı gün sonunda gördü.",{honor:-10}]],
+  ["middle",8,"Kayıp eşya kutusu","Bankın altında anahtarlı bir cüzdan buldun. Yakındaki danışmada kayıp eşya kutusu var.",
+    ["Danışmaya teslim et","Sahibi cüzdanını danışmadan aldı.",{honor:12,m:2}],
+    ["Uğraşmadan geç","Cüzdanı olduğu yerde bıraktın.",{}]],
+  ["middle",10,"Övgünün sahibi","Bir grup işinde başka birinin yaptığı çalışma yanlışlıkla sana yazıldı.",
+    ["Kimin yaptığını söyle","Emeği geçen kişi hak ettiği teşekkürü aldı.",{honor:10,m:2}],
+    ["Övgüyü üstlen","Övgü sende kaldı. Emeği geçen kişi bunu fark etti.",{honor:-12,m:-1}]],
+  ["high",18,"Mahalle kasası","Komşular, ortak harcamaların hesabını tutmak için sana güveniyor.",
+    ["Hesabı herkese aç","Giderleri listeledin ve herkes neye para ödediğini gördü.",{honor:7,m:3}],
+    ["Görevi devret","Komşuların başka bir gönüllü buldu.",{}]],
+  ["high",12,"Anlaşmazlıkta arabulucu","İki tanıdığın tartışmayı büyütmeden konuşabilmek için senden yardım istedi.",
+    ["İkisini de dinle","İkisi de derdini anlatınca yanlış anlaşılma çözüldü.",{honor:6,m:3}],
+    ["Nazikçe geri çekil","Konuyu kendi aralarında konuşmaya karar verdiler.",{}]],
+  ["high",18,"Adını kullanmak istiyorlar","Bir tanıdığın, henüz hesaplarını göstermediği bir yardım kampanyasına adını vermeni istiyor.",
+    ["Önce hesapları sor","Kampanya masraflarını kontrol ettikten sonra kararını verdin.",{honor:5,z:1}],
+    ["Görmeden onayla","Masraflar ortaya çıkınca insanlar imzanı neden attığını sordu.",{honor:-10,m:-3}]],
+  ["low",10,"Kayıp top kime kaldı","Bir top kayboldu. Herkes önce sana sordu, çünkü daha önce sözünü tutmadığını hatırlıyorlar.",
+    ["Aramaya yardım et","Top çalının altından çıktı. Yardımın ortamı yumuşattı.",{honor:9,m:2}],
+    ["Suçu başkasına at","Söylediğinin doğru olmadığı anlaşılınca tartışma büyüdü.",{honor:-6,m:-2}]],
+  ["low",14,"İkinci şans","Bir tanıdığın eski bir kırgınlığı düzeltmek için seninle konuşmak istiyor.",
+    ["Özür dile ve dinle","Hatanı kabul ettin. Güveni yeniden kurmak için ilk adımı attın.",{honor:12,m:3}],
+    ["Konuyu kapat","Konuşma kısa sürdü, kırgınlık devam etti.",{m:-1}]],
+  ["low",18,"Kolay övgü","Bir tanıdığın ortak başarının tamamını üstlenmeni söylüyor.",
+    ["Ekibin hakkını ver","Övgüyü emeği geçenlerle paylaştın.",{honor:10,m:2}],
+    ["Her şeyi ben yaptım de","İnsanlar diğerlerinin de işin içinde olduğunu öğrenince itiraz etti.",{honor:-8,m:-2}]]
+];
+EV.push(...HONOR_EVENTS.map(([tier,minAge,t,d,...choices])=>({
+  a:[minAge,120],t,d,f:()=>honorTier()===tier,
+  c:choices.map(([t,m,fx])=>({t,m,fx}))
+})));
