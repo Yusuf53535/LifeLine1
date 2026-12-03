@@ -50,3 +50,46 @@ const meetBeforeResultBars=meet;
 meet=function(){return runResultBarAction(meetBeforeResultBars,'Yeni bir tanışma')};
 const doActBeforeResultBars=doAct;
 doAct=function(item){return runResultBarAction(()=>doActBeforeResultBars(item),item.t)};
+
+// The finale uses saved life data and the existing continuation actions.
+function lifeRecapMarkup(life){
+ const events=Object.keys(life.eventLastAge||{}).length;
+ const children=(life.people||[]).filter(person=>person.role==="Oğul"||person.role==="Kız").length;
+ const seasons=Object.values(life.sportsStatistics||{}).reduce((sum,sport)=>sum+(Number(sport.seasons)||0),0)
+  +(Number(life.job?.coach?.years)||0);
+ const highlights=[
+  ["Son bakiye",TL(life.p)],
+  ["Onur",honorScore()+"%"],
+  ["Çocuk",children],
+  ["Varlık",life.assets?.length||0]
+ ];
+ if(events)highlights.push(["Karşılaşılan farklı olay",events]);
+ if(seasons)highlights.push(["Spor sezonu",seasons]);
+ const attributes=[["Mutluluk",life.m],["Zekâ",life.z],["Görünüm",life.g]];
+ return '<section class="life-recap" aria-label="Hayat özeti"><style>'+
+ '.life-recap{margin:0 0 16px;display:grid;gap:12px;color:#f5e8d9}'+
+ '.life-recap-hero{padding:20px 16px;border:1px solid #865c34;border-radius:18px;background:radial-gradient(ellipse at top right,#704929,#2c231f 60%,#231e20);overflow-wrap:anywhere}'+
+ '.life-recap-hero strong{display:block;font-size:clamp(34px,8vw,56px);line-height:1;color:#ffd194;margin:8px 0}'+
+ '.life-recap-hero small,.life-recap-tile small{display:block;color:#ddc6aa;font-size:12px}'+
+ '.life-recap-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'+
+ '.life-recap-tile{padding:10px;border:1px solid #56402d;border-radius:12px;background:#242023;overflow-wrap:anywhere}'+
+ '.life-recap-tile b{display:block;margin-top:4px;color:#ffd194;font-size:17px}'+
+ '.life-recap-attributes{display:flex;gap:6px;flex-wrap:wrap}'+
+ '.life-recap-attributes span{font-size:11px;border:1px solid #56402d;padding:5px 8px;border-radius:20px}'+
+ '</style><div class="life-recap-hero"><small>'+esc(life.name)+'</small><strong>'+life.age+' yaş</strong>'+
+ (life.job?.n?'<small>'+esc(life.job.n)+'</small>':'')+
+ (life.cause?'<small>'+esc(life.cause)+'</small>':'')+'</div><div class="life-recap-tiles">'+
+ highlights.map(([label,value])=>'<div class="life-recap-tile"><small>'+esc(label)+'</small><b>'+esc(String(value))+'</b></div>').join('')+
+ '</div><div class="life-recap-attributes">'+attributes.map(([label,score])=>'<span>'+label+' · '+score+'%</span>').join('')+'</div></section>';
+}
+dm=function(){
+ modal("Hayat özeti","",deathBtns());
+ const body=$("sheet").querySelector("p");
+ if(body)body.outerHTML=lifeRecapMarkup(S);
+};
+die=function(cause){
+ S.dead=true;
+ S.cause=cause;
+ line(cause+" "+S.name.split(" ")[0]+" "+S.age+" yaşında hayatını kaybetti.","bad");
+ dm();
+};
