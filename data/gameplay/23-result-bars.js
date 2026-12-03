@@ -50,3 +50,101 @@ const meetBeforeResultBars=meet;
 meet=function(){return runResultBarAction(meetBeforeResultBars,'Yeni bir tanışma')};
 const doActBeforeResultBars=doAct;
 doAct=function(item){return runResultBarAction(()=>doActBeforeResultBars(item),item.t)};
+
+// Save only records observed in this life. Older saves gain tracking as play continues.
+const renderBeforeLifeSummary=render;
+render=function(){
+ if(S&&!S.dead){
+  const friends=(S.people||[]).filter(person=>!person.dead&&/arkadaş/i.test(person.role));
+  for(const friend of friends){
+   const history=S.lifeFriendships??={};
+   const key=friend.id+":"+friend.n;
+   const record=history[key]??={name:friend.n,start:S.age,end:S.age};
+   record.end=S.age;
+  }
+ }
+ return renderBeforeLifeSummary();
+};
+
+const recapHumorTitles=new Set(humorScenarios.map(([,title])=>title));
+const chooseBeforeLifeSummary=choose;
+choose=function(event){
+ if(!recapHumorTitles.has(event.t))return chooseBeforeLifeSummary(event);
+ return chooseBeforeLifeSummary({...event,c:event.c.map(choice=>({...choice,run:()=>{
+  const counts=S.lifeFunnyEvents??={};
+  counts[event.t]=(counts[event.t]||0)+1;
+  choice.run?.();
+ }}))});
+};
+
+const recapFamilyMemories=[
+ ["Birbirimizi anlamak bazen çok zordu.","Aramızdaki mesafeyi kapatamadığımıza üzülüyorum.","Güzel anlarımız oldu ama kırgınlıklarımız da kaldı.","Önemli günlerde yanında olmasını isterdim.","Birbirimize söyleyemediğimiz çok şey vardı."],
+ ["Her konuda anlaşamazdık ama birlikte güldüğümüz günleri unutmayacağım.","Bazen uzak düşerdik. Sonra bir telefonla yeniden konuşmaya başlardık.","Bazen sözünü unutsa da elinden geldiğince yardım ederdi.","Aile yemeklerinde anlattığı hikâyeler aklımda kaldı.","Birlikte yaptığımız küçük şeyleri daha çok hatırlıyorum."],
+ ["Derdimi uzatmadan dinler, ne hissettiğimi anlamaya çalışırdı.","İhtiyacım olduğunda bir telefon kadar yakındı.","Başardığım küçük şeyleri bile kutlamayı bilirdi.","Ne kadar meşgul olursa olsun bana vakit ayırırdı.","En sıradan günlerde bile birlikte gülecek bir şey bulurduk."]
+];
+
+function recapRow(label,value){
+ return '<div><dt>'+esc(label)+'</dt><dd>'+esc(String(value))+'</dd></div>';
+}
+function showLifeSummary(){
+ const life=S,people=life.people||[];
+ const family=people.filter(person=>!person.dead&&/^(Anne|Baba|Oğul|Kız)$|kardeş|torun/i.test(person.role));
+ if(life.partner&&!life.partner.dead)family.unshift({...life.partner,role:life.married?"Eş":"Partner"});
+ const children=people.filter(person=>person.role==="Oğul"||person.role==="Kız");
+ const closest=[...people.filter(p=>!p.dead),...(life.partner&&!life.partner.dead?[life.partner]:[])]
+  .filter(person=>Number.isFinite(person.b)).sort((a,b)=>b.b-a.b)[0];
+ const longest=Object.values(life.lifeFriendships||{}).sort((a,b)=>(b.end-b.start)-(a.end-a.start))[0];
+ const funny=Object.entries(life.lifeFunnyEvents||{}).sort((a,b)=>b[1]-a[1])[0];
+ const assets=(life.assets||[]).reduce((counts,name)=>counts.set(name,(counts.get(name)||0)+1),new Map());
+ let assetTotal=0;
+ const estateRows=[recapRow("Nakit",TL(Math.max(0,life.p)))];
+ for(const [name,count] of assets){
+  const asset=ALLA.find(item=>item.n===name);
+  const value=asset?sellVal(asset)*count:null;
+  if(value!==null)assetTotal+=value;
+  estateRows.push(recapRow(name+(count>1?" × "+count:""),value===null?"Değer kaydı yok":TL(value)));
+ }
+ if(life.p<0)estateRows.push(recapRow("Borç",TL(life.p)));
+ const stats=[recapRow("Son bakiye",TL(life.p)),recapRow("Çocuk",children.length),recapRow("Varlık",(life.assets||[]).length)];
+ if(life.job?.coach?.sport==="football"){
+  stats.push(recapRow("Teknik direktörlük sezonu",life.job.coach.years||0));
+  const table=life.job.coach.table||[];
+  if(table.length){
+   const place=rankFootballTable({table}).findIndex(row=>row.team===life.job.coach.team);
+   if(place>=0)stats.push(recapRow("Son lig sırası",(place+1)+"."));
+  }
+ }
+ if(life.eventLastAge)stats.push(recapRow("Karşılaşılan farklı olay",Object.keys(life.eventLastAge).length));
+ const personal=[];
+ if(closest)personal.push(recapRow("En yakın olduğun kişi",closest.n));
+ if(longest&&longest.end>longest.start)personal.push(recapRow("En uzun dostluğun",longest.name+" · "+(longest.end-longest.start)+" yıl"));
+ if(funny)personal.push(recapRow("Hayatının komik rekoru",funny[0]+" · "+funny[1]+" kez"));
+ const quotes=family.map((person,index)=>{
+  const memories=recapFamilyMemories[person.b<40?0:person.b<70?1:2];
+  return '<li><strong>'+esc(person.n)+'</strong> <small>'+esc(person.role)+'</small><blockquote>“'+esc(memories[(life.age+index)%memories.length])+'”</blockquote></li>';
+ }).join('');
+ const list=(title,rows)=>'<section><h3>'+title+'</h3><dl>'+rows.join('')+'</dl></section>';
+ modal("Hayat Özeti","",deathBtns());
+ const body=$("sheet").querySelector("p");
+ if(!body)return;
+ body.outerHTML='<div class="life-summary"><style>'+
+ '.life-summary{margin-bottom:16px;text-align:left;color:#f5f1eb}.life-summary section{margin-top:18px}'+
+ '.life-summary h3{margin:0 0 8px;font-size:15px}.life-summary-hero{padding:14px;border:1px solid #59452f;border-radius:16px;background:#2a221d}'+
+ '.life-summary-hero strong{font-size:22px;display:block}.life-summary small{color:#e4b57b}.life-summary-hero p{margin:7px 0 0}'+
+ '.life-summary dl,.life-summary ul{margin:0;padding:3px 10px;background:#202124;border:1px solid #343235;border-radius:12px;list-style:none}'+
+ '.life-summary dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0}.life-summary dt{color:#ccc7bf}'+
+ '.life-summary dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}.life-summary li{padding:8px 0}'+
+ '.life-summary dl div+div,.life-summary li+li{border-top:1px solid #343235}.life-summary blockquote{margin:5px 0 0;padding-left:8px;border-left:2px solid #9c7143;color:#d4cec6}'+
+ '.life-summary section:last-child dl div:last-child{color:#f2c280;font-weight:700}'+
+ '</style><div class="life-summary-hero"><strong>'+esc(life.name)+'</strong><small>'+life.age+' yaşında vefat etti</small>'+
+ (life.job?.n?'<p>Son meslek · '+esc(life.job.n)+'</p>':'')+(life.cause?'<p>'+esc(life.cause)+'</p>':'')+'</div>'+
+ list("Hayatından rakamlar",stats)+(personal.length?list("Hayatına özel",personal):'')+
+ (quotes?'<section><h3>Ailesi onu nasıl hatırlıyor?</h3><ul>'+quotes+'</ul></section>':'')+
+ list("Kalan miras",[...estateRows,recapRow("Tahmini net miras",TL(life.p+assetTotal))])+'</div>';
+}
+dm=showLifeSummary;
+die=function(cause){
+ S.dead=true;S.cause=cause;
+ line(cause+" "+S.name.split(" ")[0]+" "+S.age+" yaşında hayatını kaybetti.","bad");
+ dm();
+};
