@@ -171,7 +171,7 @@ EV.push(
     a: [20, 60],
     t: "Sunumda yanlış dosya",
     d: "Toplantıda ekranı yansıtırken bilgisayardaki gündelik fotoğrafların açıldı.",
-    f: () => S.job,
+    f: hasRegularEmployment,
     c: [
       {
         t: "Çabuk kapat",
