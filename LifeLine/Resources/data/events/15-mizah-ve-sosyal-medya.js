@@ -727,7 +727,51 @@ const LIFE_EVENT_CHAINS = [
   }
 ];
 
+LIFE_EVENT_CHAINS.push(
+  {start:"Maskot kadro istiyor",scope:"coach",branches:[
+    ["Maskotun antrenman karnesi","Geçen yıl ısınmaya aldığın maskot bu kez kondisyon çalışmasını tamamlamak istiyor.",["Kısa parkur hazırla","Maskot parkuru tamamladı. Oyuncular son turda ona tempo tuttu.",{m:3},2],["Dinlenmesini söyle","Maskot bu kez antrenmanı kenardan yönetti.",{m:1}]],
+    ["Tribünün kaptanı","Tribüne gönderdiğin maskot ısınma sırasında yeni bir tezahürat denemek istiyor.",["Takımla prova et","Oyuncular tezahüratın sonunu maskottan önce öğrendi.",{m:3}],["Maça sakla","Maskot sürprizi maç gününe sakladı.",{m:1}]]
+  ]},
+  {start:"Ayakkabı dansı",scope:"athlete",branches:[
+    ["Soyunma odası videosu","Takım arkadaşın geçen yılki dansını hatırlayıp sezon sonu videosunda aynı hareketi yapmanı istiyor.",["Ekiple çek","Bu kez ritmi ayakkabı yerine takım arkadaşların tuttu.",{m:4}],["Tribünden izle","Dans sırası takım arkadaşına geçti.",{m:1}]],
+    ["Sessiz ayakkabı sırrı","Geçen yıl tabanını temizlediğini gören takım arkadaşın kendi gıcırdayan ayakkabısıyla geldi.",["Birlikte temizle","İdmanın en gürültülü ayakkabısı sustu.",{m:2},2],["Yedek ayakkabı öner","Arkadaşın bu kez yedek çiftini getirdi.",{m:1}]]
+  ]},
+  {start:"Ek çalışma teklifi",scope:"athlete",branches:[
+    ["Ek idmanın karşılığı","Birlikte çalıştığın takım arkadaşın bu yıl tekniğinizi antrenöre göstermeyi öneriyor.",["Antrenmanda göster","Antrenör çalışmayı takım idmanına ekledi.",{m:3},4],["Kendi aranızda sürdür","Çalışmaya idman sonrasında devam ettiniz.",{m:1},2]],
+    ["Toparlanma programı","Geçen yıl dinlenmeyi seçtiğini bilen kondisyoner sana kısa bir toparlanma programı öneriyor.",["Programa katıl","Yoğun haftalarda dinlenmeye zaman ayırmayı öğrendin.",{h:3}],["Kendi programını sürdür","Dinlenme düzenini korudun.",{h:1}]]
+  ]},
+  {start:"Sınıf bitkisine yoklama",scope:"school",branches:[
+    ["Bitkinin karnesi","Sınıf bitkisine geçen yıl yoklamada cevap verdiğin için arkadaşların onun karnesini sana hazırlatmak istiyor.",["Karne hazırla","Fotosentezden tam not verdin. Teneffüslerdeki sessizliği örnek gösterildi.",{m:3,z:1}],["Sınıfa bırak","Bitki sınıfın ortak kararıyla takdir aldı.",{m:1}]],
+    ["Saksı nöbeti","Geçen yıl bitkiyi yoklamada temsil ettiğin için yeni sınıf saksısını taşımana yardım istiyorlar.",["Saksıyı yerleştir","Güneş alan köşeyi buldunuz. Bitkinin yeni sırası belli oldu.",{m:2}],["Bakım çizelgesi yap","Sınıf sulama günlerini sırayla paylaştı.",{z:2}]]
+  ]},
+  {start:"Ödevde ayak izi",scope:"school",branches:[
+    ["İkinci imza","Öğretmenin geçen yılki pati izini hatırlayıp okul dergisi için kısa bir çizim istiyor.",["Pati logosu çiz","Derginin köşesinde pati izinden esinlenen bir logo çıktı.",{m:3,z:1}],["Fikri arkadaşına ver","Arkadaşın pati fikrinden bir çizim çıkardı.",{m:1}]],
+    ["Temiz kopya","Geçen yıl ödevi baştan yazdığını gören arkadaşın kâğıtlarını evde nasıl koruduğunu soruyor.",["Dosya düzenini anlat","Birlikte ödevler için renkli dosyalar hazırladınız.",{z:2}],["Yedek kâğıt ver","Arkadaşın buruşturmadan yeni bir sayfaya geçti.",{m:1}]]
+  ]},
+  {start:"Yazıcı izin istedi",scope:"work",branches:[
+    ["Yazıcı geri döndü","Geçen yıl molaya çıkan yazıcı şimdi her sayfadan sonra hazır olduğunu ilan ediyor.",["Uyarı sesini kıs","Ofiste sayfa başına kutlama dönemi sona erdi.",{m:3},2],["Olduğu gibi bırak","Ekip bir süre sonra yazıcıyı alkışlamayı bıraktı.",{m:1}]],
+    ["Kâğıt sıkışması kılavuzu","Geçen yıl yazıcıyı açıp sorunu bulduğun için ekip basit bir kılavuz hazırlamanı istiyor.",["Bir sayfalık kılavuz yaz","Ekip küçük arızalarda seni çağırmadan sorunu çözmeye başladı.",{m:2},3],["Bakım ekibine yönlendir","Yazıcı için düzenli bakım planı oluşturuldu.",{m:1}]]
+  ]},
+  {start:"Masanın kayıp kaşığı",scope:"work",branches:[
+    ["Kaşık iade kutusu","Kaşığı kahve kutusunda bulduktan sonra ekip ortak mutfak eşyaları için öneri istiyor.",["İade kutusu koy","Kaşıklar ilk kez iş çıkışında topluca evine döndü.",{m:3}],["Kahve kutusuna etiket yapıştır","Kutunun üzerinde artık yalnızca kahve yazıyor.",{m:1}]],
+    ["Robotun beraati","Robot çizimini savunduğunuzu hatırlayan ekip, bu kez kayıp kupadan onu sorumlu tutuyor.",["Gerçek kupayı ara","Kupa toplantı odasında bulundu. Robot tekrar beraat etti.",{m:3}],["Çizimi mutfağa as","Robot artık kayıp eşya köşesinin maskotu.",{m:2}]]
+  ]},
+  {start:"Birlikte çekilen fotoğraf",scope:"partner",branches:[
+    ["Sandalye albümü","Sakladığın fotoğraftan sonra partnerin bu yıl albüme bir sandalye fotoğrafı daha koymak istiyor.",["Aynı pozu canlandır","Sandalyenin yıllık fotoğraf serisi başladı.",{m:4}],["Yeni bir poz bul","Bu yıl koltuk albüme girdi.",{m:2}]],
+    ["Zamanlayıcı sınavı","Geçen yıl fotoğrafı tekrar çektiğiniz için partnerin bu kez zamanlayıcı ayarını sana bırakıyor.",["Prova yap","Herkes ve bütün sandalyeler zamanında yerini aldı.",{m:3}],["Fotoğrafı ona bırak","Bu kez sen düğmeye yetişmek zorunda kalmadın.",{m:2}]]
+  ]},
+  {start:"Apartman grubunda tek harf",scope:"life",branches:[
+    ["Grubun kısaltma rehberi","Geçen yıl tek harflik mesajı açıkladıktan sonra yönetici grup için küçük bir kısaltma listesi hazırlamış.",["Listeye yardım et","Aidat hatırlatmaları sonunda herkes için anlaşılır oldu.",{m:3}],["Listeyi oku","Listede ‘ğ’ için ayrılmış bir satır buldun.",{m:1}]],
+    ["Ğündem toplantısı","Geçen yılki şakadan sonra yönetici yeni toplantının başlığını yine ‘Ğündem’ koymuş.",["Toplantıya katıl","Başlık şakaydı ama apartman nihayet bisiklet yerini belirledi.",{m:3}],["Bir gündem maddesi gönder","Mesajın bu kez bir harften daha uzundu.",{m:2}]]
+  ]},
+  {start:"Radyodaki isim benzerliği",scope:"life",branches:[
+    ["Papağan yayına döndü","Geçen yıl radyodan duyduğun papağan bulunmuş. Sunucu dinleyicilerden kısa bir karşılama sesi istiyor.",["Islık kaydet","Islığın yayında papağanın ötüşünden hemen önce çaldı.",{m:4}],["Yayını dinle","Papağan mikrofonu görünce sadece kendi adını söyledi.",{m:2}]],
+    ["Papağanın kartpostalı","İlanı dinlediğin papağanın sahibi radyoya teşekkür etmek için fotoğraf göndermiş.",["Fotoğrafı paylaş","Arkadaşların papağanın ceketini senden daha çok beğendi.",{m:3}],["Mesaj yaz","Sahibi papağanın evine sağ salim döndüğünü doğruladı.",{m:2}]]
+  ]}
+);
+
 function chainContext(scope){
+  if(scope==="athlete")return S.job?.football?.team??S.job?.teamSport?.team??null;
   if(scope==="coach")return S.job?.coach?.team??null;
   if(scope==="school")return S.age>=7&&S.age<18?"school":null;
   if(scope==="work")return hasRegularEmployment()?(S.job.b0||S.job.n||null):null;
