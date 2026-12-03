@@ -10,7 +10,7 @@ const W = (t) => H().wev.push(t),
     "World markets crashed and companies are laying people off.",
     () => {
       mkt(0.7);
-      if (S.job && !S.job.mil && Math.random() < 0.25) {
+      if (hasRegularEmployment() && Math.random() < 0.25) {
         S.job = null;
         line(LX("Krizde işten çıkarıldın.", "You were laid off in the crisis."), "bad");
       }
