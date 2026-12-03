@@ -1,3 +1,7 @@
+function hasRegularEmployment(){
+  const job=S?.job;
+  return Boolean(job&&!job.mil&&!job.sport&&!job.football&&!job.teamSport&&!job.coach);
+}
 // Olay tanımları. Alan açıklamaları: data/README.md
 // Kayıt uyumluluğu için mevcut olay başlıklarını (t) değiştirirken dikkat edin.
 const bd = (d) => () => {
@@ -165,7 +169,7 @@ EV.push(
     a: [20, 64],
     t: "Patronla tartışma",
     d: "Patron toplantıda seni herkesin önünde eleştirdi.",
-    f: () => S.job,
+    f: hasRegularEmployment,
     c: [
       { t: "Sus", m: "Sessiz kaldın, canın sıkıldı.", fx: { m: -4 } },
       {
@@ -180,7 +184,7 @@ EV.push(
     a: [22, 60],
     t: "Terfi teklifi",
     d: "Müdür sana yeni bir pozisyon öneriyor.",
-    f: () => S.job,
+    f: hasRegularEmployment,
     c: [
       {
         t: "Kabul et",
@@ -197,7 +201,7 @@ EV.push(
     a: [25, 60],
     t: "Şirket küçülüyor",
     d: "Şirkette işten çıkarmalar konuşuluyor.",
-    f: () => S.job,
+    f: hasRegularEmployment,
     c: [
       {
         t: "Kal",
