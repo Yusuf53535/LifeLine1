@@ -751,6 +751,7 @@ function eventAllowedForAge(ev,age){
 function choose(ev){
   if(!eventAllowedForAge(ev,S.age))return;
   S.seen.push(ev.t);if(S.seen.length>10)S.seen.shift();
+  (S.eventLastAge??={})[ev.t]=S.age;
   if(ev.once)S.once.push(ev.t);
   modal(ev.t,typeof ev.d==="function"?ev.d():ev.d,ev.c.map(c=>({t:c.t,sub:c.w?"Riskli":(c.fx?fxTxt(c.fx):""),f:()=>{
     let fx=c.fx||{},m=c.m;
@@ -813,12 +814,12 @@ function nextYear(){
   else if(S.uni&&a>=(S.uniEnd||22)){S.uni=false;S.famPays=false;S.grad=true;S.cls=[];line("Üniversiteden mezun oldun! Artık iyi işlere başvurabilirsin.","gold");S.z=cl(S.z+8)}
   // rastgele olay
   const pool=EV.filter(e=>eventAllowedForAge(e,a)&&a>=e.a[0]&&a<=e.a[1]&&!S.once.includes(e.t)&&(!TRO.includes(e.t)||!S.home||S.home==="Türkiye")&&(!e.f||e.f()));
-  const fresh=pool.filter(e=>!S.seen.includes(e.t));
+  const fresh=pool.filter(e=>!S.seen.includes(e.t)&&a-(S.eventLastAge?.[e.t]??-Infinity)>=15);
   const forced=pool.find(e=>e.a[0]===e.a[1]);
   render();
   if(forced){choose(forced);return}
   if(S.partner&&a>=18&&Math.random()<cheatP()){choose(cheatEv());return}
-  if(Math.random()<.65&&pool.length){choose(R(fresh.length?fresh:pool));return}
+  if(fresh.length&&Math.random()<.65){choose(R(fresh));return}
   line(R(["Sakin bir yıl geçirdin.","Hayat olağan akışında.","Bu yıl pek bir şey olmadı.","Günler birbirini kovaladı."]));
   check();
 }
