@@ -1,6 +1,6 @@
 // Olay tanımları. Alan açıklamaları: data/README.md
 // Kayıt uyumluluğu için mevcut olay başlıklarını (t) değiştirirken dikkat edin.
-const jobOk = () => S.job && !S.job.mil;
+const jobOk = hasRegularEmployment;
 EV.push(
   {
     a: [21, 62],
@@ -127,4 +127,42 @@ EV.push(
       },
     ],
   },
+);
+
+function careerEvent(title, description, eligible, choices){
+  return {
+    a:[18,120], t:title, d:description, f:eligible,
+    c:choices.map(([t,m,performance,fx])=>({
+      t,m,fx,run:()=>{S.perf=cl(S.perf+performance)}
+    }))
+  };
+}
+const coachingEvent = () => Boolean(S.job?.coach);
+const athleteEvent = () => Boolean(S.job?.football||S.job?.teamSport);
+EV.push(
+  careerEvent("Kaptan rotasyon istiyor",
+    "Kaptan, yoğun fikstür yüzünden yedeklere daha fazla süre vermeni istiyor.",coachingEvent,[
+      ["Rotasyon yap","Antrenmanda yedekleri as kadroyla çalıştırdın.",4,{m:2}],
+      ["As kadroyu koru","Maç hazırlığında mevcut kadronun uyumuna odaklandın.",2,{m:-1}]
+    ]),
+  careerEvent("Altyapıdan A takıma",
+    "Altyapı antrenörü, formda bir oyuncuyu A takım idmanına çıkarmayı öneriyor.",coachingEvent,[
+      ["A takımla idmana çıkar","Genç oyuncuyu üst seviyede görme fırsatı buldun.",3,{m:2}],
+      ["Altyapıda takip et","Oyuncunun düzenli süre almasını istedin ve gelişimini izlemeye devam ettin.",1,{z:1}]
+    ]),
+  careerEvent("Rakibin maç kaydı",
+    "Yardımcın sıradaki rakibin son maçının görüntülerini hazırladı.",coachingEvent,[
+      ["Ekiple birlikte izle","Rakibin tekrar eden hamlelerini antrenmanda çalıştın.",5,{h:-2}],
+      ["Özet rapor iste","Ekibin önemli pozisyonları ayırıp sana sundu.",2,{h:1}]
+    ]),
+  careerEvent("Ek çalışma teklifi",
+    "Bir takım arkadaşın idman çıkışında birlikte teknik çalışma yapmayı öneriyor.",athleteEvent,[
+      ["Birlikte çalış","Normal idmandan sonra tekniğin üzerinde çalıştın.",4,{h:-2}],
+      ["Dinlenmeye geç","Toparlanmak için eve erken döndün.",0,{h:3}]
+    ]),
+  careerEvent("Takımda yeni oyuncu",
+    "Yeni transfer soyunma odasında kimseyi tanımıyor. Takıma alışmasına destek olabilirsin.",athleteEvent,[
+      ["Takımla tanıştır","Yeni takım arkadaşını gruba dahil ettin.",2,{m:3}],
+      ["Hazırlığına dön","Sonraki idmana hazırlanmak için programına döndün.",1,{h:1}]
+    ])
 );
