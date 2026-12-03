@@ -6,10 +6,27 @@ function familyTreeCard(person,tag,highlight){
   return '<article class="family-person '+(highlight?'family-person-self ':'')+(person.dead?'family-person-dead':'')+'"><span class="family-person-face">'+face+'</span><span class="family-person-info"><b>'+esc(person.n)+'</b><small><span aria-hidden="true">♡</span> '+esc(tag||person.role||"Aile üyesi")+'</small>'+(person.job?'<small><span aria-hidden="true">▣</span> '+esc(person.job)+'</small>':'')+(age!==null?'<small><span aria-hidden="true">▦</span> '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</small>':person.dead?'<small>Vefat etti</small>':'')+'</span></article>';
 }
 function familyTreeConnector(split){return '<div class="family-connector '+(split?'family-connector-fork':'')+'" aria-hidden="true"><i></i><span></span></div>'}
+const familyTreeTheme=`<style>
+#pg[data-page-title="SOY AĞACI"] .oh h2{color:#e4a650;letter-spacing:1px}
+.family-tree-vertical{--family-line:#80613e;--family-border:#38312b;--family-muted:#aaa8af;color:#f2ece3;padding:6px 0 28px}
+.family-tree-vertical .family-person{background:linear-gradient(145deg,#262322,#1b1b1e);border-radius:14px;min-height:74px;box-sizing:border-box}
+.family-tree-vertical .family-person-face{background:#31271e;border-color:#785937}
+.family-tree-vertical .family-person-info small>span{color:#d5a569}
+.family-tree-vertical h3{color:#d5a569;line-height:1.4;overflow-wrap:anywhere}
+.family-tree-vertical .family-side h3::before,.family-tree-vertical .family-side h3::after{background:var(--family-line);opacity:.55}
+.family-tree-vertical .family-connector span{background:#d5a569}
+.family-tree-vertical .family-person-self{border-color:#c08e54;background:linear-gradient(145deg,#3b2d20,#242023);box-shadow:0 5px 18px #0005}
+.family-tree-vertical .family-person-self .family-person-face{border-color:#e4a650;box-shadow:none}
+.family-tree-vertical .family-person-self b{color:#f1c28b}
+.family-tree-vertical .family-person-dead{background:#1b1b1e}
+.family-tree-vertical .family-person-dead .family-person-info small:last-child{color:#aaa8af}
+.family-tree-vertical .family-tree-pair>.family-person:only-child{width:min(245px,80%)}
+.family-tree-vertical .family-siblings{margin:0 0 16px}
+</style>`;
 treeHtml=function(){
   const ancestors=S.anc||[],current={me:{n:S.name,f:S.f,age:S.age,dead:S.dead,job:S.job?S.job.n:""},spouse:S.partner?{n:S.partner.n,f:pfOf(S.partner),married:S.married,age:typeof relationshipAge==="function"?relationshipAge(S.partner):null}:null,sibs:(S.people||[]).filter(p=>/kardeş/.test(p.role)).map(nodeOf),kids:(S.people||[]).filter(p=>p.role==="Oğul"||p.role==="Kız").map(nodeOf)};
   const generations=[...ancestors,current],parents=ancestors.length?ancestors[0].parents||[]:(S.people||[]).filter(p=>p.role==="Anne"||p.role==="Baba").map(nodeOf),grandparents=ancestors.length?ancestors[0].gp||[]:gpNodes();
-  let html='<div class="family-tree-vertical">';
+  let html=familyTreeTheme+'<div class="family-tree-vertical">';
   if(grandparents.length){
     const sides=[grandparents.slice(0,2),grandparents.slice(2)];
     html+='<div class="family-grandparents">'+sides.map((side,index)=>'<section class="family-side"><h3>'+esc(familyTreeSurname(side,index?'Anne tarafı':'Baba tarafı'))+' ailesi</h3>'+side.map(p=>familyTreeCard(p)).join('')+'</section>').join('')+'</div>';
