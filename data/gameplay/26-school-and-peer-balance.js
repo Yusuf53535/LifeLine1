@@ -8,11 +8,13 @@ function presidencyState(){
 function presidencyEligible(){
  return !S.dead&&S.age>=35&&!S.uni&&!(S.jail>0)&&!S.job&&!S.biz;
 }
+const specialCareerRow=ROWS.find(row=>row[3]===spec);
 spec=function(){
  pgOpen(()=>({title:"ÖZEL KARİYERLER",rows:[
   {ic:"🏛️",t:"Cumhurbaşkanlığı",d:"Aday ol, kampanya yürüt ve seçime gir",f:openPresidency}
  ]}));
 };
+if(specialCareerRow)specialCareerRow[3]=spec;
 function openPresidency(){
  if(S.job?.president)return presidentOffice();
  pgOpen(()=>{
