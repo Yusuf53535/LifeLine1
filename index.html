@@ -2899,7 +2899,8 @@ document.addEventListener("click",event=>{
   const button=event.target.closest("button");
   if(!button||button.id==="next")return;
   const action={life:S,messages:[],version:resultModalVersion,before:resultStatSnapshot(S),noticeCount:resultNotices.length};resultAction=action;
-  queueMicrotask(()=>{
+  // Finish after the click handler, including handlers that redraw the clicked button.
+  setTimeout(()=>{
     if(resultAction===action)resultAction=null;
     if(action.life!==S||!S||S.dead)return;
     const changes=resultStatChanges(action.before,S);
