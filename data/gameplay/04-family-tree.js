@@ -20,8 +20,28 @@ const familyTreeTheme=`<style>
 .family-tree-vertical .family-person-self b{color:#f1c28b}
 .family-tree-vertical .family-person-dead{background:#1b1b1e}
 .family-tree-vertical .family-person-dead .family-person-info small:last-child{color:#aaa8af}
-.family-tree-vertical .family-tree-pair>.family-person:only-child{width:min(245px,80%)}
+.family-tree-vertical .family-tree-pair>.family-person:only-child{width:min(245px,85%)}
 .family-tree-vertical .family-siblings{margin:0 0 16px}
+
+.family-tree-vertical{padding:14px 0 30px}
+.family-tree-vertical .family-grandparents,.family-tree-vertical .family-tree-pair{gap:10px}
+.family-tree-vertical .family-side{padding:8px;box-sizing:border-box;border:1px solid #342b24;border-radius:18px;background:#171617}
+.family-tree-vertical .family-side h3{flex-direction:column;gap:4px;margin:2px 0 4px;letter-spacing:.55px}
+.family-tree-vertical .family-side h3::before,.family-tree-vertical .family-side h3::after{display:none}
+.family-tree-vertical .family-side-label{color:#b9b0a5;font-size:9px;font-weight:500;letter-spacing:0;text-transform:none}
+.family-tree-vertical .family-person{gap:8px;min-height:66px;padding:9px 8px;background:linear-gradient(150deg,#292422,#1b1a1d)}
+.family-tree-vertical .family-person-face{width:34px;height:34px;font-size:23px}
+.family-tree-vertical .family-person-info b{font-size:12px}
+.family-tree-vertical .family-person-info small{margin-top:3px}
+.family-tree-vertical .family-generation-label{margin:0 0 8px;text-align:center;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.family-tree-vertical .family-person-self{width:min(290px,94%);min-height:84px;padding:12px;background:linear-gradient(135deg,#493520,#241e20);border-color:#d6a260}
+.family-tree-vertical .family-person-self .family-person-face{width:44px;height:44px;font-size:28px}
+.family-tree-vertical .family-person-self b{font-size:15px}
+@media(max-width:360px){
+ .family-tree-vertical .family-side{padding:5px}
+ .family-tree-vertical .family-person{padding:7px 5px;gap:5px}
+ .family-tree-vertical .family-person-face{width:28px;height:28px;font-size:19px}
+}
 </style>`;
 treeHtml=function(){
   const ancestors=S.anc||[],current={me:{n:S.name,f:S.f,age:S.age,dead:S.dead,job:S.job?S.job.n:""},spouse:S.partner?{n:S.partner.n,f:pfOf(S.partner),married:S.married,age:typeof relationshipAge==="function"?relationshipAge(S.partner):null}:null,sibs:(S.people||[]).filter(p=>/kardeş/.test(p.role)).map(nodeOf),kids:(S.people||[]).filter(p=>p.role==="Oğul"||p.role==="Kız").map(nodeOf)};
@@ -29,12 +49,12 @@ treeHtml=function(){
   let html=familyTreeTheme+'<div class="family-tree-vertical">';
   if(grandparents.length){
     const sides=[grandparents.slice(0,2),grandparents.slice(2)];
-    html+='<div class="family-grandparents">'+sides.map((side,index)=>'<section class="family-side"><h3>'+esc(familyTreeSurname(side,index?'Anne tarafı':'Baba tarafı'))+' ailesi</h3>'+side.map(p=>familyTreeCard(p)).join('')+'</section>').join('')+'</div>';
+    html+='<div class="family-grandparents">'+sides.map((side,index)=>'<section class="family-side"><h3>'+esc(familyTreeSurname(side,index?'Anne tarafı':'Baba tarafı'))+' ailesi<span class="family-side-label">'+(index?'Anne tarafı':'Baba tarafı')+'</span></h3>'+side.map(p=>familyTreeCard(p)).join('')+'</section>').join('')+'</div>';
     html+=familyTreeConnector(true);
   }
   if(parents.length){
     const ordered=parents.slice().sort((a,b)=>(a.role==='Baba'?-1:a.role==='Anne'?1:0)-(b.role==='Baba'?-1:b.role==='Anne'?1:0));
-    html+='<div class="family-tree-pair">'+ordered.map(p=>familyTreeCard(p)).join('')+'</div>'+familyTreeConnector(true);
+    html+='<h3 class="family-generation-label">Ebeveynler</h3><div class="family-tree-pair">'+ordered.map(p=>familyTreeCard(p)).join('')+'</div>'+familyTreeConnector(true);
   }
   generations.forEach((generation,index)=>{
     const isCurrent=index===generations.length-1;
