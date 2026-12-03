@@ -8,7 +8,7 @@ function presidencyState(){
 function presidencyEligible(){
  return !S.dead&&S.age>=35&&!S.uni&&!(S.jail>0)&&!S.job&&!S.biz;
 }
-const specialCareerRow=ROWS.find(row=>row[3]===spec);
+const specialCareerRow=ROWS.find(row=>row[1]==="Özel Kariyerler");
 spec=function(){
  pgOpen(()=>({title:"ÖZEL KARİYERLER",rows:[
   {ic:"🏛️",t:"Cumhurbaşkanlığı",d:"Aday ol, kampanya yürüt ve seçime gir",f:openPresidency}
