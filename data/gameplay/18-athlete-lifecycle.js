@@ -30,7 +30,80 @@ function startSportsCoaching(sport){
  const old=S.retiredSports[sport],id=ids.find(id=>leagues[id].teams.includes(old.team))||ids[0],team=leagues[id].teams.includes(old.team)?old.team:R(leagues[id].teams);
  S.job={n:(sport==='football'?'Futbol':sport==='basketball'?'Basketbol':'Voleybol')+' antrenörü · '+team,s:Math.round((240000+old.performance*3500)*wm()),coach:{sport,league:id,country,team,table:[],years:0}};S.perf=cl(old.performance*.7);line(team+' için antrenör olarak çalışmaya başladın.','gold');render();drawOcc();coachJobPage();
 }
-function coachJobPage(){const life=S,job=S.job;PG=[];pgOpen(()=>{const j=S.job,c=j&&j.coach;if(!c||S!==life||S.job!==job)return{title:'ANTRENÖRLÜK',rows:[]};return{title:'ANTRENÖRLÜK',jobDetails:true,intro:'<div class="sports-stats"><b>'+esc(c.team)+'</b><p>Antrenörlük yılı: '+c.years+' · Performans: '+S.perf+'%</p></div>',rows:[{ic:'📋',t:'Takım antrenmanı',d:'Yılda 1 · Performans +6',f:()=>{if(S!==life||S.job!==job||S.dead)return;if(S.worked)return modal('Antrenman','Bu yıl zaten çalıştın.',[{t:'Kapat',p:1}]);S.worked=true;S.perf=cl(S.perf+6);line('Takımının hazırlığını geliştirdin.','good');render();pgDraw()}},{ic:'🏆',t:'Lig tablosu',d:'Takımının son sezon sonuçları',f:()=>pgOpen(()=>({title:'LİG TABLOSU',intro:c.table.length?europeanTableHtml(c.table,c.team):'<div class="sports-stats"><p>İlk sezon sonunda tablo görünecek.</p></div>',rows:[]}))},{ic:'🚪',t:'İstifa et',d:'Antrenörlükten ayrıl',f:()=>{if(S!==life||S.job!==job||S.dead)return;S.job=null;PG=[];render();drawOcc();pgDraw()}}]}})}
+const FOOTBALL_COACH_STYLES={
+ balanced:{label:'Dengeli',description:'Standart gol temposu',tempo:1},
+ attacking:{label:'Hücum futbolu',description:'İki takım da daha fazla gol fırsatı bulur',tempo:1.16},
+ defensive:{label:'Savunma futbolu',description:'İki takım da daha az gol fırsatı bulur',tempo:.84}
+};
+const FOOTBALL_COACH_TRAINING={
+ attack:{label:'Bitiricilik',description:'Takımın gol üretimini artırır',attack:1.08},
+ defense:{label:'Savunma organizasyonu',description:'Rakibin gol üretimini azaltır',defense:.92},
+ fitness:{label:'Kondisyon',description:'Sezon boyunca takım gücüne +2',strength:2}
+};
+const FOOTBALL_FORMATIONS={
+ '4-3-3':{label:'4-3-3',description:'Hücum +%7 · Rakip hücumu +%5',attack:1.07,defense:1.05},
+ '4-2-3-1':{label:'4-2-3-1',description:'Dengeli diziliş',attack:1,defense:1},
+ '5-3-2':{label:'5-3-2',description:'Hücum −%5 · Rakip hücumu −%7',attack:.95,defense:.93}
+};
+const FOOTBALL_TRANSFER_MARKET=[
+ {name:'Deniz Akın',position:'Santrfor',rating:80,fee:3600000,strength:1.8,attack:1.04},
+ {name:'Kerem Erdem',position:'Orta saha',rating:75,fee:2400000,strength:1.4},
+ {name:'Mert Kaya',position:'Stoper',rating:78,fee:3000000,strength:1.6,defense:.96}
+];
+function footballTransferBudget(coach){
+ return Math.round((clubStrength('football',coach.team)-20)*120000);
+}
+function footballTransferPage(life,job){
+ const coach=job.coach;
+ const valid=()=>S===life&&S.job===job&&!S.dead;
+ pgOpen(()=>{
+  if(!valid())return {title:'TRANSFER',rows:[]};
+  const squad=coach.signings||[];
+  const available=()=>footballTransferBudget(coach)-(coach.spendingYear===coach.years?coach.spent:0);
+  return {title:'TRANSFER',intro:'<div class="sports-stats"><p>Kalan kulüp bütçesi: '+TL(available())+'</p></div>',rows:FOOTBALL_TRANSFER_MARKET.map(player=>{
+   const signed=squad.includes(player.name);
+   return {ic:'👤',t:player.name,d:player.position+' · '+player.rating+'/100 · '+(signed?'Kadrodaki oyuncu':TL(player.fee)),disabled:signed||player.fee>available(),f:()=>modal('Transferi onayla',player.name+' · '+TL(player.fee),[
+    {t:'Transfer et',p:1,f:()=>{
+     if(!valid()||coach.signings?.includes(player.name)||player.fee>available())return;
+     if(coach.spendingYear!==coach.years){coach.spendingYear=coach.years;coach.spent=0}
+     coach.spent+=player.fee;
+     (coach.signings??=[]).push(player.name);
+     line(player.name+' takıma katıldı.','good');render();pgDraw();
+    }},
+    {t:'Vazgeç'}
+   ])};
+  })};
+ });
+}
+function footballCoachPlan(coach,age){
+ return {
+  style:FOOTBALL_COACH_STYLES[coach.style]||FOOTBALL_COACH_STYLES.balanced,
+  formation:FOOTBALL_FORMATIONS[coach.formation]||FOOTBALL_FORMATIONS['4-2-3-1'],
+  signings:FOOTBALL_TRANSFER_MARKET.filter(player=>coach.signings?.includes(player.name)),
+  training:coach.trainingAge===age?FOOTBALL_COACH_TRAINING[coach.training]:null
+ };
+}
+function footballCoachRows(life,job){
+ const coach=job.coach;
+ const valid=()=>S===life&&S.job===job&&!S.dead;
+ const select=(title,options,save)=>modal(title,'Gelecek sezon için bir seçenek belirle.',Object.entries(options).map(([key,option])=>({
+  t:option.label+' · '+option.description,f:()=>{if(valid()){save(key);render();pgDraw()}}
+ })).concat([{t:'Vazgeç',p:1}]));
+ const plan=footballCoachPlan(coach,S.age);
+ return [
+  {ic:'📐',t:'Diziliş',d:plan.formation.label,f:()=>select('Diziliş',FOOTBALL_FORMATIONS,key=>{coach.formation=key})},
+  {ic:'🤝',t:'Transfer ve kadro',d:plan.signings.length+' yeni oyuncu',f:()=>footballTransferPage(life,job)},
+  {ic:'⚙️',t:'Oyun anlayışı',d:plan.style.label,f:()=>select('Oyun anlayışı',FOOTBALL_COACH_STYLES,key=>{coach.style=key})},
+  {ic:'🎯',t:'Antrenman odağı',d:plan.training?.label||'Gelecek sezon için bir alan seç',f:()=>select('Antrenman odağı',FOOTBALL_COACH_TRAINING,key=>{coach.training=key;coach.trainingAge=S.age})},
+  {ic:'📊',t:'Rakip analizi',d:'Ligindeki takımların güç sıralaması',f:()=>pgOpen(()=>({
+   title:'RAKİP ANALİZİ',rows:(!valid()?[]:FOOTBALL_LEAGUES[coach.league].teams)
+    .map(team=>({team,strength:clubStrength('football',team)}))
+    .sort((a,b)=>b.strength-a.strength)
+    .map(({team,strength})=>({ic:'⚽',t:team,d:'Takım gücü · '+Math.round(strength)+'/100'}))
+  }))}
+ ];
+}
+function coachJobPage(){const life=S,job=S.job;PG=[];pgOpen(()=>{const j=S.job,c=j&&j.coach;if(!c||S!==life||S.job!==job)return{title:'ANTRENÖRLÜK',rows:[]};return{title:c.sport==='football'?'TEKNİK DİREKTÖRLÜK':'ANTRENÖRLÜK',jobDetails:true,intro:'<div class="sports-stats"><b>'+esc(c.team)+'</b><p>Antrenörlük yılı: '+c.years+' · Performans: '+S.perf+'%</p></div>',rows:[...(c.sport==='football'?footballCoachRows(life,job):[]),{ic:'📋',t:'Takım antrenmanı',d:'Yılda 1 · Performans +6',f:()=>{if(S!==life||S.job!==job||S.dead)return;if(S.worked)return modal('Antrenman','Bu yıl zaten çalıştın.',[{t:'Kapat',p:1}]);S.worked=true;S.perf=cl(S.perf+6);line('Takımının hazırlığını geliştirdin.','good');render();pgDraw()}},{ic:'🏆',t:'Lig tablosu',d:'Takımının son sezon sonuçları',f:()=>pgOpen(()=>({title:'LİG TABLOSU',intro:c.table.length?europeanTableHtml(c.table,c.team):'<div class="sports-stats"><p>İlk sezon sonunda tablo görünecek.</p></div>',rows:[]}))},{ic:'🚪',t:'İstifa et',d:'Antrenörlükten ayrıl',f:()=>{if(S!==life||S.job!==job||S.dead)return;S.job=null;PG=[];render();drawOcc();pgDraw()}}]}})}
 function finishAthleteSeason(){
  const c=athleteState();if(!c)return;const f=c.career,sport=c.job.football?'football':f.sport;
  const maxAge=sport==='football'?42:sport==='basketball'?45:43;
