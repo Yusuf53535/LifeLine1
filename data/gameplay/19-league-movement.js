@@ -65,7 +65,7 @@ function processLeagueMovement(activeJob){
  line(own.team+(own.up?' üst lige yükseldi: ':' alt lige düştü: ')+leagues[own.to].name,'gold');queueResultNotice(own.up?'Takımın üst lige yükseldi!':'Takımın küme düştü',own.team+' gelecek sezon '+leagues[own.to].name+' liginde oynayacak.',[{t:'Kapat',p:1}]);}
 }
 const clubStrengthBeforeDevelopment=clubStrength;
-clubStrength=function(sport,team){return Math.max(25,Math.min(98,clubStrengthBeforeDevelopment(sport,team)+(S&&S.clubDevelopment&&S.clubDevelopment[sport+':'+team]||0)))};
+clubStrength=function(sport,team){const development=S?.clubDevelopment?.[sport+':'+team]||0;const limit=sport==='football'?3:8;return Math.max(25,Math.min(98,clubStrengthBeforeDevelopment(sport,team)+Math.max(-limit,Math.min(limit,development))))};
 const browsableFootballBeforeWorld=browsableFootballTable;
 browsableFootballTable=function(id){ensureLeagueWorld();return browsableFootballBeforeWorld(id)};
 const renderBeforeLeagueWorld=render;
