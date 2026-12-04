@@ -242,3 +242,13 @@ EV.push(...localSatireStories.map(([country,t,d,first,firstResult,second,secondR
  a:[12,120],t,d,f:()=>S.home===country,
  c:[{t:first,m:firstResult,fx:{z:1}},{t:second,m:secondResult,fx:{m:1}}]
 })));
+
+EV.push({
+ a:[18,120], t:"Gece sirenleri", adultOnly:true, once:true,
+ f:()=>S.home==="Afganistan"&&(S.loc?.ctry||S.home)==="Afganistan"&&Math.random()<.08,
+ d:"Gece mahallede sirenler çaldı. Yakınlarda patlamalar duyuluyor.",
+ c:[
+  {t:"Devam et",m:"Bombardımandan sağ çıktın, ama o gecenin korkusu kolay geçmedi.",fx:{m:-8},
+   run:()=>{if(Math.random()<.15)die("Bombardımanda hayatını kaybetti.");}}
+ ]
+});
