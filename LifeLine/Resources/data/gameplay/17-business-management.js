@@ -9,23 +9,6 @@ function businessManagementAction(b,key,cost,action){
  if(cost>0&&S.p<cost)return modal('Yetersiz bakiye','Bu karar için '+TL(cost)+' gerekiyor.',[{t:'Kapat',p:1}]);
  state.actions[key]=S.age;S.p-=cost;const text=action(state);line(text,'good');render();pgDraw();modal('İşletme kararı',text+(cost?' Maliyet: '+TL(cost):''),[{t:'Kapat',p:1}]);
 }
-function businessInteractionRows(b,state){
- const rows=[
-  ['📋','Müşteri anketi','İtibar +2', 'survey',.004,()=>{b.rep=cl((b.rep??50)+2);return 'Ankette en sık dile getirilen sorunu belirleyip müşterilere çözüm planını açıkladın.'}],
-  ['🎟️','Sadakat kampanyası','Sonraki yıl satış etkisi +%4','loyalty',.014,()=>{state.nextRevenue=(state.nextRevenue||0)+.04;return 'Tekrar gelen müşterilere özel bir kampanya başlattın.'}],
-  ['📦','Tedarikçiyle pazarlık','Sonraki yıl ürün maliyeti −%4','supplier',0,()=>{state.nextCosts=(state.nextCosts||0)-.04;return 'Düzenli sipariş karşılığında tedarikçiden indirim aldın.'}],
-  ['🧰','Önleyici bakım','Sonraki yıl ürün maliyeti −%3','maintenance',.008,()=>{state.nextCosts=(state.nextCosts||0)-.03;return 'Ekipmanı bakımdan geçirdin ve üretimdeki israfı azalttın.'}],
-  ['💬','Ekiple bire bir görüş','Çalışan morali +4','meet',0,()=>{b.mor=cl((b.mor??60)+4);return 'Çalışanların iş yüküyle ilgili önerilerini dinleyip vardiyaları düzenledin.'}],
-  ['🎁','Çalışanlara prim ver','Çalışan morali +9','bonus',.018,()=>{b.mor=cl((b.mor??60)+9);return 'Ekibe prim dağıttın. Çalışan morali yükseldi.'}]
- ];
- return rows.map(([ic,t,effect,key,rate,action])=>{
-  const cost=Math.round(b.inv*rate);
-  const needsStaff=key==='meet'||key==='bonus';
-  return {ic,t,d:needsStaff&&!(b.emp>0)?'En az bir çalışan gerekli':state.actions[key]===S.age?'Bu yıl uygulandı':effect+(cost?' · '+TL(cost):''),
-   disabled:state.actions[key]===S.age||needsStaff&&!(b.emp>0),
-   f:()=>{if(!needsStaff||b.emp>0)businessManagementAction(b,key,cost,action)}};
- });
-}
 function openBusinessManagement(){
  const life=S,b=S.biz;if(!b)return;
  pgOpen(()=>{if(S!==life||S.biz!==b)return{title:'İŞLETME YÖNETİMİ',rows:[]};const state=businessManagementState(b);return{title:'İŞLETME YÖNETİMİ',intro:'<div class="sports-stats"><b>'+esc(b.n)+'</b><p>Ürün/hizmet kalitesi: '+state.quality+'/5 · Rekabet: '+state.competition+'/3</p></div>',rows:[
@@ -33,7 +16,7 @@ function openBusinessManagement(){
  {ic:'⭐',t:'Müşteri yorumları',d:state.reviews.length+' yorum · Geri bildirimleri incele',f:()=>openBusinessReviews(b)},
  {ic:'👥',t:'Çalışan eğitimi ve toplantısı',d:'Moral +6 · '+TL(Math.round(b.inv*.008)),disabled:!(b.emp>0),f:()=>businessManagementAction(b,'staff',Math.round(b.inv*.008),()=>{b.mor=cl((b.mor||60)+6);b.rep=cl((b.rep||50)+1);return 'Ekibin yeni beceriler öğrendi; çalışan morali yükseldi.'})},
  {ic:'🏪',t:'Rakip analizi',d:'Rekabete hazırlan · '+TL(Math.round(b.inv*.005)),f:()=>businessManagementAction(b,'rival',Math.round(b.inv*.005),s=>{s.competition=Math.max(0,s.competition-1);b.rep=cl((b.rep||50)+2);return 'Rakiplerin tekliflerini inceleyip işletmeni farklılaştırdın. Rekabetin satışlara etkisi azaldı.'})},
- ...businessInteractionRows(b,state)
+ {ic:'📦',t:'Tedarikçiyle pazarlık',d:state.actions.supplier===S.age?'Bu yıl uygulandı':'Sonraki yıl ürün maliyeti −%4',disabled:state.actions.supplier===S.age,f:()=>businessManagementAction(b,'supplier',0,s=>{s.nextCosts=(s.nextCosts||0)-.04;return 'Düzenli sipariş karşılığında tedarikçiden indirim aldın.'})}
  ]}});
 }
 function openBusinessReviews(b){
