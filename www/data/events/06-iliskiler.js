@@ -34,8 +34,7 @@ const propEv = {
       m: "Evet dedin! Evlendiniz.",
       fx: { m: 14, p: -150000 },
       run: () => {
-        S.married = true;
-        S.partner.b = cl(S.partner.b + 15);
+        if(S.partner)offerMarriageTerms(S,S.partner,0);
       },
     },
     {
@@ -59,7 +58,7 @@ const propEv = {
 EV.push(askEv, askEv, propEv, propEv, propEv);
 function cheatP() {
   const P = S.partner;
-  if (!P || S.age < 18) return 0;
+  if (!P || S.age < 18 || (P.lastCheatAge!=null&&S.age-P.lastCheatAge<8)) return 0;
   P.tr = P.tr || R(TRAITS);
   const k =
     P.tr === "Sadık"
@@ -71,20 +70,12 @@ function cheatP() {
           : P.tr === "Kıskanç"
             ? 0.8
             : 1;
-  return (S.married ? 0.05 : 0.06) * k * (1.5 - P.b / 100);
+  return (S.married ? 0.012 : 0.025) * k * (1.5 - P.b / 100);
 }
 function cheatEv() {
   const P = S.partner;
-  const end = () => {
-    const was = S.married;
-    S.partner = null;
-    S.married = false;
-    if (was && S.p > 0) {
-      const loss = Math.round(S.p * 0.25);
-      S.p -= loss;
-      line("Boşanma sürecinde mal varlığının bir kısmını kaybettin. (-" + TL(loss) + ")", "bad");
-    }
-  };
+  P.lastCheatAge=S.age;
+  const end=()=>{if(S.partner===P)endPlayerRelationship()};
   return {
     t: "Aldatıldın",
     d: P.n + " seni aldatıyormuş. Mesajlarını buldun.",
