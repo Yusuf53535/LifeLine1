@@ -76,3 +76,10 @@ pgOpen = function (builder) {
     return page;
   });
 };
+
+// Keep the fictional character picker as the single direct action.
+const illegalActivities=ACTS.find(category=>category.t==="İllegal").items;
+const randomKillIndex=illegalActivities.findIndex(item=>item.crime?.kill);
+if(randomKillIndex>=0)illegalActivities.splice(randomKillIndex,1);
+const chooseKillAction=illegalActivities.find(item=>item.special==="kill");
+if(chooseKillAction)chooseKillAction.t="Birini öldür";
