@@ -374,3 +374,40 @@ nextYear=function(){
  return result;
 };
 $("next").onclick=nextYear;
+
+function reactToAdultAccount(life,spouse,id,account){
+ const platform=id==="lifefans"?"LifeFans":"LifeHub";
+ const valid=()=>S===life&&!S.dead&&S.age>=18&&S.married&&S.partner===spouse&&S.socialMedia?.[id]===account;
+ if(!valid())return;
+ const concerned=spouse.b<65;
+ queueLifeChoice("Eşin "+platform+" hesabını öğrendi",
+  spouse.n+(concerned?" hesabı görünce bunu neden önceden konuşmadığınızı sordu.":" hesabı fark etti ve ilişkinizde hangi sınırların önemli olduğunu konuşmak istiyor."),[
+  {t:"Açıkça konuş",p:1,run:()=>{
+   spouse.b=cl(spouse.b+(concerned?-4:2));
+   return concerned?"Eşin dinledi ama konunun kapanması için zamana ihtiyacı olduğunu söyledi.":"Birbirinizi dinlediniz ve paylaşım sınırlarınızı konuştunuz.";
+  }},
+  {t:"Hesabı kapat",run:()=>{
+   delete S.socialMedia[id];spouse.b=cl(spouse.b+3);
+   PG.pop();pgDraw();
+   return platform+" hesabını kapattın. Eşin konuyu birlikte ele aldığınız için rahatladı.";
+  }},
+  {t:"Hesabı açık tutacağını söyle",run:()=>{
+   spouse.b=cl(spouse.b-(concerned?15:7));
+   return "Hesap açık kaldı. Eşin bu kararın aranızdaki güveni etkilediğini söyledi.";
+  }}
+ ],valid);
+}
+
+const modalBeforeSpouseAccountReaction=modal;
+modal=function(title,text,buttons){
+ const id=title==="LifeFans hesabı aç"?"lifefans":title==="LifeHub hesabı aç"?"lifehub":null;
+ const life=S,spouse=life?.married?life.partner:null;
+ if(!id||!spouse||life.socialMedia?.[id])return modalBeforeSpouseAccountReaction(title,text,buttons);
+ return modalBeforeSpouseAccountReaction(title,text,buttons.map(button=>button.t!=="Hesap aç"||!button.f?button:{
+  ...button,f:()=>{
+   button.f();
+   const account=life.socialMedia?.[id];
+   if(account)reactToAdultAccount(life,spouse,id,account);
+  }
+ }));
+};
