@@ -29,8 +29,14 @@ function naturalResultTitle(title){
  const names={'İşlem sonucu':'Hayatından bir an','İlişki sonucu':'Aranızda geçenler','Tanışma sonucu':'Yeni bir tanışma','Olay sonucu':'Hayatından bir an'};
  return names[title]||String(title).replace(/ sonucu$/,'');
 }
+// Keep prices and warnings while removing numeric stat previews from choice captions.
+function popupChoiceCaption(caption){
+ if(!caption)return caption;
+ const stat=/^[+−-]\s*\d[\d.,]*\s*%?\s*(?:mutluluk|sağlık|zekâ|zeka|görünüm|onur|bağ|ilişki|stres|performans|şöhret|itibar|happiness|health|smarts|looks|honor|bond|relationship|stress|performance|fame|reputation)$/i;
+ return String(caption).split(/\s*(?:[,;](?!\d)|·)\s*/).filter(part=>!stat.test(part.trim())).join(' · ');
+}
 const modalBeforeResultBars=modal;
-modal=function(title,text,buttons){const changes=currentResultChanges(),result=modalBeforeResultBars(naturalResultTitle(title),naturalResultText(text),buttons);if(changes.length&&buttons.length===1&&!buttons[0].f)drawResultBars(changes);return result};
+modal=function(title,text,buttons){const changes=currentResultChanges(),result=modalBeforeResultBars(naturalResultTitle(title),naturalResultText(text),buttons.map(button=>button.sub?{...button,sub:popupChoiceCaption(button.sub)}:button));if(changes.length&&buttons.length===1&&!buttons[0].f)drawResultBars(changes);return result};
 
 // Tanışma, aktiviteler ve kişi eylemleri sonucu doğrudan kuyruğa alınır.
 function runResultBarAction(callback,title){
