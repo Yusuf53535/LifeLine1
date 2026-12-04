@@ -19,7 +19,7 @@ function openPresidency(){
  if(S.job?.president)return presidentOffice();
  pgOpen(()=>{
   const state=presidencyState();
-  return {title:"CUMHURBAŞKANLIĞI",intro:'<div class="sports-stats"><b>Halk desteği %'+state.support+'</b><p>Adaylık için 35 yaşını doldurmalı, işinden ayrılmış olmalı ve aktif bir işletme yönetmemelisin.</p></div>',rows:[
+  return {title:"CUMHURBAŞKANLIĞI",intro:'<div class="sports-stats">'+(state.candidate?'<b>Aday anketi %'+state.support+'</b>':'')+'<p>Adaylık için 35 yaşını doldurmalı, işinden ayrılmış olmalı ve aktif bir işletme yönetmemelisin.</p></div>',rows:!state.candidate?[{ic:"🗳️",t:"Adaylığını açıkla",d:"Kampanya ve anketleri aç",f:()=>{if(!presidencyEligible())return modal("Adaylık","Adaylık koşullarını karşılamalısın.",[{t:"Kapat",p:1}]);state.candidate=true;render();pgDraw()}}]:[
    {ic:"📣",t:"Meydan buluşması",d:"Yılda bir · Halk desteği +8",f:()=>campaignPresidency(8,"Meydan buluşması")},
    {ic:"🎙️",t:"Açık oturum",d:"Yılda bir · Destek zekâya göre değişir",f:()=>campaignPresidency(S.z>=60?11:4,"Açık oturum")},
    {ic:"🗳️",t:"Seçime gir",d:"Yılda bir · Kazanma ihtimali halk desteğine bağlı",f:runPresidencyElection}
@@ -42,7 +42,7 @@ function runPresidencyElection(){
    const vote=Math.min(99,Math.max(1,state.support+rnd(-10,10)));
    if(vote>50){
     S.job={n:"Cumhurbaşkanı",s:Math.round(1800000*wm()),president:true};
-    state.termEnd=S.age+5;S.perf=50;
+    state.candidate=false;state.termEnd=S.age+5;S.perf=50;
     line("%"+vote+" oyla Cumhurbaşkanı seçildin.","gold");
     PG=[];render();drawOcc();presidentOffice();
    }else{
@@ -101,3 +101,64 @@ nextYear=function(){
  return result;
 };
 $("next").onclick=nextYear;
+
+// Kurgu ülkedeki bürokrasi ve yönetim üzerine siyasi hiciv.
+const presidentialSatire=[
+ ["Boş vaat deposu","Arşiv, eski vaatlerin kutularına yer kalmadığını bildirdi."],
+ ["Acil toplantı ihalesi","Acil toplantının aciliyetini değerlendirmek için ihale açılmış."],
+ ["İstatistik makası","Danışman kötü görünen grafiğin alt yarısını kesmeyi öneriyor."],
+ ["Kayıp istifa dilekçesi","İstifa dilekçesi, çalışan bağlılığı dosyasına kaldırılmış."],
+ ["Tasarruf töreni","Tasarruf planının açılışına orkestralı bir tören yazılmış."],
+ ["Koltuk devir teslimi","Yeni devlet dairesinin ilk bütçesi makam koltuklarına ayrılmış."],
+ ["Yolun açılışının açılışı","Bitmemiş yol için üçüncü kurdele kesimi planlanıyor."],
+ ["Vergi makbuzu müzesi","Mükellefler hizmet alamayınca makbuzlarını sergilemeye başladı."],
+ ["Sessizlik komisyonu","Gürültüyü inceleyen komisyon üç megafon satın aldı."],
+ ["İsrafla mücadele kataloğu","İsraf raporu yaldızlı özel baskıyla masaya geldi."],
+ ["Kötü haber zarfı","Zarfın üstünde 'Açılmazsa kriz sayılmaz' yazıyor."],
+ ["Bütçe açığının portresi","Açık o kadar büyüdü ki basın fotoğrafında kendisine yer ayrıldı."],
+ ["Enflasyon pastası","Geçen yılın bütçesiyle bu yıl açılış pastasının yalnızca mumu alınabiliyor."],
+ ["Banttan alkış","Bir danışman toplantı tutanağına alkış sesleri eklemiş."],
+ ["Kriz raf ömrü","Rafa kaldırılan kriz dosyasının son kullanma tarihi geçmiş."],
+ ["Şeffaflık perdesi","Şeffaflık oturumu, kalın bir perde arkasında yapılacak."],
+ ["Sanal kuyruk","Dijital hizmet sırasındaki vatandaşlar fiziksel kuyrukta buluştu."],
+ ["Hedef cetveli","Hedef tutmayınca panodaki cetvelin ölçeğini değiştirmişler."],
+ ["Basın çevirisi","Bülten, 'aksama' kelimesini 'esnek çalışma' diye çevirmiş."],
+ ["Halkla ilişkiler asansörü","Şikâyet kutusu bakım gerekçesiyle yalnızca yukarı çıkıyor."],
+ ["İş bitirme belgesi","İnşaat alanındaki tek tamamlanmış şey iş bitirme belgesi."],
+ ["Müfettişin masası","Müfettiş kendi masasını bulmak için tutanak yazdı."],
+ ["Kamu bankı","Yeni parkta ilk bank, oturma izni tabelasıyla açıldı."],
+ ["Otobüs durağı rekoru","Durağa hiç otobüs gelmediği için gecikme sayısı sıfır."],
+ ["Evrak taşıma arabası","Kâğıtsız ofis projesi, yeni evrak arabası satın aldı."],
+ ["Danışmanın danışmanı","Danışman, danışmanlık yükünü azaltmak için bir danışman tuttu."],
+ ["Kapanış raporu açılışı","Kapanış raporunu tanıtmak için yeni çalışma grubu kurulmuş."],
+ ["Mühür mesaisi","İşler bitti ama mühürden sorumlu daire mesaiye kaldı."],
+ ["Çukur belgeseli","Belediye tamir edemediği çukur için tarihçe hazırlamış."],
+ ["Tutanak mezarlığı","Bodrumdaki eski tutanaklara raf numarası yerine mezar taşı kodu vermişler."],
+ ["Beyan konfetisi","Formun reddedildiğini bildiren ekranda yanlışlıkla konfeti patlıyor."],
+ ["Klima diplomasisi","İki heyet sıcaklığı 22 dereceye indirmeyi yılın anlaşması ilan etti."],
+ ["Tarafsız çay","İki birim ortak toplantıda çayın hangi dairenin demliğinde demleneceğini tartışıyor."],
+ ["Karar defteri tatilde","Karar defteri kayıp. Evrak servisi yıllık izinde olduğunu yazmış."],
+ ["Şikâyet kuyruğu ödülü","En uzun süre bekleyen vatandaşa bekleme salonunun adı verilecek."],
+ ["Aydınlatma projesi","Enerji tasarrufu sunumu için binanın bütün ışıklarını açmışlar."],
+ ["Yedek plan arşivi","A planı çalışmayınca B planının da yıllardır fotokopide beklediği ortaya çıktı."],
+ ["Görev tanımı yoklaması","Üç birim aynı odadan sorumlu. Hiçbirinde anahtar yok."],
+ ["Kamera karşısında icraat","Kamera kapanınca çukurun kapatılmadığı görüldü."],
+ ["Gecikme bülteni","Gecikmeye ilişkin açıklama da gecikmiş."],
+ ["Makam saksısı","Sulama talimatı dört imza beklerken saksıdaki bitki kurudu."],
+ ["Kâğıt tasarrufu yarışı","Tasarruf yarışmasına başvuru için on iki sayfalık form gerekiyor."],
+ ["Duyuru alt yazısı","Hükümet sözcüsünün 'yakında' sözü ekranda 'belirsiz bir gelecekte' diye çevrildi."],
+ ["Sıfır hata panosu","Hataları kaydeden sistem çalışmadığı için pano tertemiz."],
+ ["Geri dönüşüm ödülü","Daire geçen yılın raporunu yeni kapakla tekrar bastı ve ödüle başvurdu."],
+ ["Bütçe hesap makinesi","Hazine hesap makinesinin eksi tuşu aşınmış."],
+ ["Acil telefon numarası","Acil hattın telesekreteri önce üç dakikalık başarı özeti okutuyor."],
+ ["Kurdele stoğu","İnşaatlar gecikince kurdele stoğu inşaata ayrılan alanı kaplamış."],
+ ["Gölge bütçe","Yaz sıcağında bekleyen vatandaşlara gölge gerekmiş. Bütçede yalnızca tente açılışı var."],
+ ["Takvim değişikliği","Hedef tarihini kaçıran birim, takvimden o günü çıkarmayı teklif etti."]
+];
+EV.push(...presidentialSatire.map(([t,d])=>({
+ a:[35,120],t,d,f:()=>Boolean(S.job?.president&&S.age<presidencyState().termEnd),
+ c:[
+  {t:"Sorunu açıkla ve düzelt",m:"Sorunu kabul edip düzeltme işini başlattın.",fx:{m:1},run:()=>{const state=presidencyState();state.support=cl(state.support+2);state.treasury=cl(state.treasury-1)}},
+  {t:"Başarı bülteni çıkar",m:"Bülten olumlu çıktı. Konuyu ilk duyan vatandaşlar aynı fikirde değildi.",fx:{m:-1},run:()=>{const state=presidencyState();state.support=cl(state.support-3)}}
+ ]
+})));
