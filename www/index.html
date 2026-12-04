@@ -1059,7 +1059,7 @@ function runFootballTrial(position){
   if(!leagues.length)return modal("Futbol seçmeleri","Bu ülkede futbol seçmeleri bulunamadı.",[{t:"Tamam",p:1}]);
   if(Math.random()>=Math.min(.9,.65+(S.h-70)/100)){line("Futbol seçmelerinden bu kez geçemedin.","bad");render();return modal("Seçme sonucu","Bu kez bir takımdan teklif gelmedi. Sağlığını geliştirip tekrar deneyebilirsin.",[{t:"Tamam",p:1}])}
   const roll=Math.random(),hasSuper=leagues.some(k=>FOOTBALL_LEAGUES[k].tier===0),tier=roll<.9?2:hasSuper&&roll>=.98?0:1,league=R(leagues.filter(k=>FOOTBALL_LEAGUES[k].tier===tier));
-  const team=R(FOOTBALL_LEAGUES[league].teams),salary=Math.round((tier===0?rnd(3600000,7200000):tier===1?rnd(1800000,4800000):rnd(480000,1200000))*(CD[country]||CD["Türkiye"]).w*countryEconomy(country).wages);
+  const team=R(FOOTBALL_LEAGUES[league].teams),salary=Math.round((tier===0?rnd(1500000,3300000):tier===1?rnd(650000,1400000):rnd(300000,700000))*(CD[country]||CD["Türkiye"]).w*countryEconomy(country).wages);
   modal("Takım teklifi",team+" seni "+position+" olarak kadrosuna istiyor! "+country+" · "+FOOTBALL_LEAGUES[league].name+" · Yıllık maaş: "+TL(salary),[{t:"Takıma katıl",p:1,f:()=>{
     if(S!==life||!footballEligibility())return;
     if(footballCountry()!==country)return modal("Takım teklifi","Seçmelere katıldığın ülkeye geri dönmelisin.",[{t:"Tamam",p:1}]);
@@ -1126,7 +1126,7 @@ function runTeamSportTrial(sport,position){
   if(Math.random()>=Math.min(.9,.65+(S.h-cfg.health)/100))return modal("Seçme sonucu","Bu kez teklif gelmedi. Tekrar deneyebilirsin.",[{t:"Tamam",p:1}]);
   const tier=Math.random()<.9?2:1,ids=Object.keys(TEAM_SPORT_LEAGUES).filter(id=>{const l=TEAM_SPORT_LEAGUES[id];return l.country===country&&l.sport===sport&&l.tier===tier});
   if(!ids.length)return modal("Seçmeler","Bu ülkede takım bulunamadı.",[{t:"Tamam",p:1}]);
-  const league=R(ids),l=TEAM_SPORT_LEAGUES[league],team=R(l.teams),salary=Math.round(cfg.salary*(tier===1?(.3+Math.random()*.45):(.08+Math.random()*.12))*(CD[country]||CD["Türkiye"]).w*countryEconomy(country).wages);
+  const league=R(ids),l=TEAM_SPORT_LEAGUES[league],team=R(l.teams),salary=Math.round(cfg.salary*(tier===1?(.20+Math.random()*.28):(.05+Math.random()*.08))*(CD[country]||CD["Türkiye"]).w*countryEconomy(country).wages);
   modal("Takım teklifi",team+" seni "+position+" olarak istiyor! "+country+" · "+l.name+" · Yıllık "+TL(salary),[{t:"Takıma katıl",p:1,f:()=>{
     if(S!==life||!canStartCareer()||S.dead)return;
     if(LOC().ctry!==country||S.age<18||S.uni||S.jail>0)return modal("Takım teklifi","Teklifi kabul etmek için seçmelere katıldığın ülkede ve seçmelere uygun durumda olmalısın.",[{t:"Tamam",p:1}]);
@@ -2068,9 +2068,19 @@ function deathBtns(){
 function contAs(kid){
   const old=S,rec=genRec(),anc=[...(old.anc||[]),rec],L=old.people;
   const kids=L.filter(x=>x.role==="Oğul"||x.role==="Kız"),live=kids.filter(x=>!x.dead);
-  const share=Math.max(0,Math.round(old.p/Math.max(1,live.length)));
+  const multipleHeirs=live.length>1;
+  const assets=(old.assets||[]).slice();
+  const saleValue=assets.reduce((sum,name)=>{
+    const asset=ALLA.find(item=>item.n===name);
+    return sum+(asset?sellVal(asset):0);
+  },0);
+  const net=Math.max(0,Math.round(old.p+(multipleHeirs?saleValue:0)));
+  const baseShare=Math.floor(net/Math.max(1,live.length));
+  const remainder=net%Math.max(1,live.length);
+  const shareFor=child=>baseShare+(live.indexOf(child)<remainder?1:0);
+  const share=shareFor(kid);
   const oldPar=L.filter(x=>x.role==="Anne"||x.role==="Baba"),oldSib=L.filter(x=>/kardeş/.test(x.role));
-  const home=old.home||"Türkiye",loc=old.loc||{city:old.city,ctry:home},asm=(old.assets||[]).slice();
+  const home=old.home||"Türkiye",loc=old.loc||{city:old.city,ctry:home},asm=multipleHeirs?[]:assets;
   const oz=old.z,ofam=old.p>3000000?2:old.p>300000?1:0,oname=old.name,oage=old.age,of=old.f;
   const opf=old.partner?pfOf(old.partner):!of,opn=old.partner?old.partner.n:null;
   start({name:kid.n,f:!!kid.f,city:old.city,country:home});
@@ -2080,13 +2090,14 @@ function contAs(kid){
   const op=Pn(of?"Anne":"Baba",oname,of?1:0,oage,80);op.dead=true;op.died=S.age;P.push(op);
   const pf=kid.parF!==undefined?kid.parF:opf,pn0=kid.par||opn||FN(pf),pn=pn0.indexOf(" ")<0?pn0+" "+SN():pn0;
   P.push(Pn(pf?"Anne":"Baba",pn,pf?1:0,Math.max(S.age+18,oage+rnd(-4,3)),70));
-  kids.filter(x=>x!==kid).forEach(x=>{const q=Pn(x.f?"Kız kardeş":"Erkek kardeş",x.n,x.f,x.pa,60);q.dead=x.dead;q.died=x.died;P.push(q)});
+  kids.filter(x=>x!==kid).forEach(x=>{const q=Pn(x.f?"Kız kardeş":"Erkek kardeş",x.n,x.f,x.pa,60);q.dead=x.dead;q.died=x.died;if(!x.dead)q.inheritedFromPreviousLife=shareFor(x);P.push(q)});
   oldPar.forEach(x=>{const q=Pn(x.f?"Büyükanne":"Büyükbaba",x.n,x.f,x.pa,50);q.dead=x.dead;q.died=x.died;P.push(q)});
   oldSib.forEach(x=>{const r=of?(x.f?"Teyze":"Dayı"):(x.f?"Hala":"Amca");const q=Pn(r,x.n,x.f,x.pa,45);q.dead=x.dead;q.died=x.died;P.push(q)});
   S.people=P;S.cls=[];
   if(S.age>=6&&S.age<18)mkClass(1);
   $("log").innerHTML="";yr();
   line(oname+" hayatını kaybetti. Artık "+kid.n+" olarak devam ediyorsun.","gold");
+  if(multipleHeirs)line("Miras "+live.length+" çocuk arasında paylaştırıldı. Kişi başına yaklaşık "+TL(baseShare)+".","gold");
   if(share>0||asm.length)line("Miras: "+TL(share)+(asm.length?" + "+asm.length+" varlık":"")+" sana kaldı.","gold");
   ["mnu","occ","rls"].forEach(i=>$(i).classList.remove("on"));
   render();
@@ -2776,8 +2787,10 @@ bizYear=function(b){
   b.price=b.price==null?1:b.price;b.wage=b.wage==null?1:b.wage;b.mor=b.mor==null?60:b.mor;b.loan=b.loan||0;b.share=b.share||0;
   const bt=btOf(b),md=b.mod||{rev:0,exp:0};b.mod=null;
   const eco=Math.pow(S.eco||1,bt[4]),revF=[1.1,1,b.rep>=60?1.08:.8][b.price],cg=[.5,.4,.3][b.price],wg=[.8,1,1.3][b.wage];
-  let rev=Math.round(b.inv*b.r*(1-bt[3]/2+Math.random()*bt[3])*(1+.25*b.emp)*(1+.8*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+(md.rev||0)));
-  const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.1+.05*(b.br-1))),pay=Math.round(b.emp*(354000*wm())*wg),
+  const demandRoll=Math.random(),demand=demandRoll<.16?.42:demandRoll<.45?.79:1.08;
+  if(demandRoll<.16)line(L8("Talep sert düştü, satışlar yavaşladı.","Demand dropped sharply and sales slowed."),"bad");
+  let rev=Math.round(b.inv*b.r*demand*(.82+Math.random()*.36)*(1+.12*b.emp)*(1+.32*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+Math.max(-.4,Math.min(.4,md.rev||0))));
+  const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.19+.10*(b.br-1))),pay=Math.round(b.emp*(354000*wm())*wg),
     adc=b.ad?Math.round(b.inv*.03):0,ins=b.ins?Math.round(b.inv*.015):0,intr=Math.round(b.loan*countryEconomy(S.home||"Türkiye").loanRate);
   let extra=0;const r=Math.random();
   if(r<.07){extra=Math.round(b.inv*.05);line(L8("Vergi denetiminde ceza yedin. (-","You were fined in a tax audit. (-")+TL(extra)+")","bad")}
