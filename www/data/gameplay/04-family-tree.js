@@ -96,9 +96,10 @@ const lifePersonalityGroups=[
  [life=>(life.people||[]).filter(p=>p.role==="Oğul"||p.role==="Kız").length>=2,
   "Aile Grubu Moderatörü|Bebek Bezi Gazisi|Pazar Kahvaltısı Mareşali|Koltuk Kumandası Arabulucusu|Oyuncak Enkazı Uzmanı|Uyku Borcu Koleksiyoncusu|Ev Ödevi Denetçisi|Çocuk Koltuğu Ustası|Doğum Günü Takvimi Bekçisi|Evden Çıkış Komitesi Başkanı|Son Kurabiye Hakemi|Aile Albümü Arşivcisi|Gece Nöbeti Müdavimi|Beslenme Çantası Filozofu|Kardeş Kavgaları Hakemi|Kaybolan Çorap Sorumlusu|Çocukça Pazarlık Uzmanı|Bayram Harçlığı Bakanı|Aile Mesaisi Şampiyonu|Salon Tabanı Oyuncak Mayıncısı"],
  [()=>true,
-  "Sessizce Yaşlandı|Uzaktan Kumanda Dedektifi|Son Çayı Bekleyen|Sakin Yıl Koleksiyoncusu|Asansör Komşusu|Oturma Odası Filozofu|Yanlış Kata İnen|Geç Kalmaya Erken Başlayan|Çorap Eşleştirme Gazisi|Dolapta Kahve Arayan|Kendine Mesaj Atan|Takvim Yaprağı Biriktiren|Kahvaltıyı Toplantıya Çeviren|Pencere Düeti Ustası|Gündelik Hayat Müdavimi|Markette Fiş Bekçisi|Komşu Zili Şüphelisi|Yarım Kalan Liste Yazarı|Çay Molası Savunucusu|Son Lokma Diplomatı"]
+  "Sessizce Yaşlandı|Uzaktan Kumanda Dedektifi|Son Çayı Bekleyen|Mahallenin Çay Müdavimi|Asansör Komşusu|Oturma Odası Filozofu|Yanlış Kata İnen|Geç Kalmaya Erken Başlayan|Çorap Eşleştirme Gazisi|Dolapta Kahve Arayan|Kendine Mesaj Atan|Takvim Yaprağı Biriktiren|Kahvaltıyı Toplantıya Çeviren|Pencere Düeti Ustası|Gündelik Hayat Müdavimi|Markette Fiş Bekçisi|Komşu Zili Şüphelisi|Yarım Kalan Liste Yazarı|Çay Molası Savunucusu|Son Lokma Diplomatı"]
 ];
 function lifePersonality(life){
+ if(life.age<18)return "";
  const titles=lifePersonalityGroups.find(([matches])=>matches(life))[1].split("|");
  const seed=[...String(life.name||"")].reduce((hash,char)=>(Math.imul(hash,31)+char.codePointAt(0))>>>0,0);
  return titles[seed%titles.length];

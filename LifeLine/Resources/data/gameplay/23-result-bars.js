@@ -143,7 +143,7 @@ function showLifeSummary(){
  '.life-summary dl div+div,.life-summary li+li{border-top:1px solid #343235}.life-summary blockquote{margin:5px 0 0;padding-left:8px;border-left:2px solid #9c7143;color:#d4cec6}'+
  '.life-summary section:last-child dl div:last-child{color:#f2c280;font-weight:700}'+
  '</style><div class="life-summary-hero"><strong>'+esc(life.name)+'</strong><small>'+life.age+' yaşında vefat etti</small>'+
- '<p><small>'+esc(lifePersonality(life))+'</small></p>'+
+ (lifePersonality(life)?'<p><small>'+esc(lifePersonality(life))+'</small></p>':'')+
  (life.job?.n?'<p>Son meslek · '+esc(life.job.n)+'</p>':'')+(life.cause?'<p>'+esc(life.cause)+'</p>':'')+'</div>'+
  list("Hayatından rakamlar",stats)+(personal.length?list("Hayatına özel",personal):'')+
  (quotes?'<section><h3>Ailesi onu nasıl hatırlıyor?</h3><ul>'+quotes+'</ul></section>':'')+
