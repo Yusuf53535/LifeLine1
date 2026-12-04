@@ -45,41 +45,17 @@ const FOOTBALL_FORMATIONS={
  '4-2-3-1':{label:'4-2-3-1',description:'Dengeli diziliş',attack:1,defense:1},
  '5-3-2':{label:'5-3-2',description:'Hücum −%5 · Rakip hücumu −%7',attack:.95,defense:.93}
 };
-const FOOTBALL_TRANSFER_MARKET=[
+// Mevcut kayıtlardaki transferlerin sezon etkisini korur.
+const LEGACY_FOOTBALL_SIGNINGS=[
  {name:'Deniz Akın',position:'Santrfor',rating:80,fee:3600000,strength:1.8,attack:1.04},
  {name:'Kerem Erdem',position:'Orta saha',rating:75,fee:2400000,strength:1.4},
  {name:'Mert Kaya',position:'Stoper',rating:78,fee:3000000,strength:1.6,defense:.96}
 ];
-function footballTransferBudget(coach){
- return Math.round((clubStrength('football',coach.team)-20)*120000);
-}
-function footballTransferPage(life,job){
- const coach=job.coach;
- const valid=()=>S===life&&S.job===job&&!S.dead;
- pgOpen(()=>{
-  if(!valid())return {title:'TRANSFER',rows:[]};
-  const squad=coach.signings||[];
-  const available=()=>footballTransferBudget(coach)-(coach.spendingYear===coach.years?coach.spent:0);
-  return {title:'TRANSFER',intro:'<div class="sports-stats"><p>Kalan kulüp bütçesi: '+TL(available())+'</p></div>',rows:FOOTBALL_TRANSFER_MARKET.map(player=>{
-   const signed=squad.includes(player.name);
-   return {ic:'👤',t:player.name,d:player.position+' · '+player.rating+'/100 · '+(signed?'Kadrodaki oyuncu':TL(player.fee)),disabled:signed||player.fee>available(),f:()=>modal('Transferi onayla',player.name+' · '+TL(player.fee),[
-    {t:'Transfer et',p:1,f:()=>{
-     if(!valid()||coach.signings?.includes(player.name)||player.fee>available())return;
-     if(coach.spendingYear!==coach.years){coach.spendingYear=coach.years;coach.spent=0}
-     coach.spent+=player.fee;
-     (coach.signings??=[]).push(player.name);
-     line(player.name+' takıma katıldı.','good');render();pgDraw();
-    }},
-    {t:'Vazgeç'}
-   ])};
-  })};
- });
-}
 function footballCoachPlan(coach,age){
  return {
   style:FOOTBALL_COACH_STYLES[coach.style]||FOOTBALL_COACH_STYLES.balanced,
   formation:FOOTBALL_FORMATIONS[coach.formation]||FOOTBALL_FORMATIONS['4-2-3-1'],
-  signings:FOOTBALL_TRANSFER_MARKET.filter(player=>coach.signings?.includes(player.name)),
+  signings:LEGACY_FOOTBALL_SIGNINGS.filter(player=>coach.signings?.includes(player.name)),
   training:coach.trainingAge===age?FOOTBALL_COACH_TRAINING[coach.training]:null
  };
 }
@@ -92,7 +68,6 @@ function footballCoachRows(life,job){
  const plan=footballCoachPlan(coach,S.age);
  return [
   {ic:'📐',t:'Diziliş',d:plan.formation.label,f:()=>select('Diziliş',FOOTBALL_FORMATIONS,key=>{coach.formation=key})},
-  {ic:'🤝',t:'Transfer ve kadro',d:plan.signings.length+' yeni oyuncu',f:()=>footballTransferPage(life,job)},
   {ic:'⚙️',t:'Oyun anlayışı',d:plan.style.label,f:()=>select('Oyun anlayışı',FOOTBALL_COACH_STYLES,key=>{coach.style=key})},
   {ic:'🎯',t:'Antrenman odağı',d:plan.training?.label||'Gelecek sezon için bir alan seç',f:()=>select('Antrenman odağı',FOOTBALL_COACH_TRAINING,key=>{coach.training=key;coach.trainingAge=S.age})},
   {ic:'📊',t:'Rakip analizi',d:'Ligindeki takımların güç sıralaması',f:()=>pgOpen(()=>({
@@ -133,3 +108,115 @@ pgOpen=function(builder){return pgOpenBeforeAthleteLife(()=>{const page=builder(
  if(page.title==='SPOR KARİYERİ'&&!page.jobDetails&&!S.job&&S.retiredSports)Object.keys(S.retiredSports).forEach(sport=>page.rows.push({ic:'🧢',t:({football:'Futbol',basketball:'Basketbol',volleyball:'Voleybol'})[sport]+' antrenörlüğü',d:'Oyunculuk deneyimini takımına aktar',f:()=>startSportsCoaching(sport)}));
  return page;
 })};
+
+const coachSatireStories=[
+ ["Yenilmezlik serisi","Yönetim, mağlubiyetleri arşivden kaldırıp yenilmezlik serisi başlatmış."],
+ ["Kupa gölgesi","Vitrin boş kalınca kulüp duvara kupa gölgesi boyatıyor."],
+ ["Başarı primi","Yönetim galibiyet primlerini ödemediği için muhasebeye tasarruf primi veriyor."],
+ ["Boş tribün rekoru","Satılmayan koltukları da biletli sayan sistem, boş tribüne gişe rekoru yazmış."],
+ ["Taktik cenazesi","Yardımcın çöpe attığın taktik kâğıdına siyah kurdele bağlamış."],
+ ["Isınma şampiyonluğu","Ligde son sıradaki takım için en iyi ısınma kupası yaptırılmış."],
+ ["Sponsorluk molası","Sponsor, oyuncular su içerken şişeye dönüp teşekkür etmelerini istiyor."],
+ ["Yönetim kurulu penaltısı","Başkan oyuncuya penaltı öğreteceğini söyledi. İlk şutu toplantı odasının camına gitti."],
+ ["İkinci yarı raporu","Yardımcın kötü geçen ilk yarıyı 'sezon öncesi çalışma' diye işaretlemiş."],
+ ["Çimlerin istifası","Saha görevlisi su bütçesi kesilince çimlere kıdem tazminatı hesaplamış."],
+ ["Yağmur protokolü","Çatı akıyor. Yönetim yağmurun stada protokolsüz girdiğini tutanağa geçirdi."],
+ ["Kaptanın gömleği","Kaptan pazarlamaya forma için poz verdi. Maaşı gecikince fotoğrafın ücretini istedi."],
+ ["Geciken otobüs","Takım otobüsü gelmedi. Yönetim bunu deplasmanda gol yemediğimiz ilk hafta diye duyurdu."],
+ ["Yedek kulübesi primi","Yedek kulübesinin yeni koltukları, bütün rezerv kadrodan pahalıya mal olmuş."],
+ ["Duvar pası sigortası","Duvar antrenmanda çatladı. Sigorta hasarın takım oyunu kapsamına girmediğini söylüyor."],
+ ["Derbi sessizliği","Basın görevlisi derbi sonrası üç dakikalık sessizliği kapsamlı maç analizi olarak yükledi."],
+ ["Skor tabelası bakımı","Tabela bizim golleri gösteriyor ama rakibin gollerinde sigorta atıyor. Başkan garantiye vermek istemiyor."],
+ ["Pilot takım","Yönetim altyapıya pilot takım demiş. Malzemeci ertesi gün kokpit koltuğu sipariş etmiş."],
+ ["Şut raporu","Topların yarısı tesisin dışına gitti. Şut isabeti raporunda komşu otopark hedef sayılmış."],
+ ["Kamp listesi","Deplasman kampı için yastık listesi hazırlanmış. Otel rezervasyonu listede yok."],
+ ["Kara liste","Takımın taktik tahtası karaya boyanmış. Yardımcın bunu savunma planı sanıp rakibe karşı uygulamak istiyor."],
+ ["Botların bileti","Sahte hesaplar galibiyeti kutladı. Bilet gişesi ilk kez botlara loca satmaya hazırlanıyor."],
+ ["Resmî özür formu","Taraftarın özrünü kabul etmesi için kulüp beş sayfalık başvuru formu çıkardı."],
+ ["Yanlış rakip videosu","İki saat rakip analizi yaptınız. Video aynı formalı bir okul takımına ait çıktı."],
+ ["Stadyum koridoru","Kulüp yönetimi uzun vadeli planını koridora astı. Duvar badanası ertesi güne sipariş verilmiş."],
+ ["Kondisyon testi ihalesi","Kondisyon testi için alınan yeni saat, oyunculardan daha erken yoruluyor."],
+ ["Hakem raporu fotokopisi","İtiraz dilekçesinin yanlışlıkla 40 kopyası basıldı. Hepsini imzalamanı bekliyorlar."],
+ ["Formanın yası","Malzemeci küçülen formaları siyah poşete koyup depo defterinden düşmüş."],
+ ["Rakipsiz taktik","Analist rakibin otobüsü bozulursa kusursuz işleyecek bir plan hazırladı."],
+ ["Açılış maçının açılışı","Yönetim açılış maçı öncesi saha açılışı, onun öncesi kurdele açılışı istiyor."],
+ ["Çift vardiyalı maskot","Maskot ödeme almayınca ikinci yarıda rakip takımın maskotu olarak çıktı."],
+ ["Gizli antrenman","Kulüp gizli idmanın yerini pankarta yazmış. Pankartı oyunculara göstermeyi unutmuşlar."],
+ ["Reklam panosu savunması","Pano, antrenman sırasında iki şutu durdurdu. Sponsor ilk on bire girmek istiyor."],
+ ["Kornerin tapusu","Stadyum işletmesi korner köşesini ayrı kiralayıp her kullanımda fatura kesmek istiyor."],
+ ["Protokol tribünü","En iyi görüş açısını protokole ayırdılar. Protokolün maçı izlemeye gelmeyeceği bildirildi."],
+ ["Kadro toplantısı yemekli","Başkan ilk kadroyu açıklamadan önce üç çeşit tatlı sipariş etti. Oyuncular hâlâ kapıda."],
+ ["Kamera açısı","Yenilgi videosundan kaleyi kesince yayın ekibi savunmayı kusursuz buldu."],
+ ["Soğuk duş ihalesi","Sıcak su bozuldu. Yönetim bunu kurumsal dayanıklılık eğitimi diye duyurdu."],
+ ["Saha çizgisi tasarrufu","Boyadan tasarruf etmek için ceza sahasının yarısını çizmişler."],
+ ["Kayıp antrenman topu","Çalının altındaki top, dört sezon sonra kulüp envanterine yeni alım olarak kaydedildi."],
+ ["Moral yoklaması","Morali düşük olan oyuncular ankete katılmadığı için takım moral rekoru kırmış."],
+ ["Sarı kart panosu","Yönetim disiplin tablosundaki sarıları sponsorun marka rengi diye kutluyor."],
+ ["Gol sevinci provası","Pazarlama ekibi gol sevincini üç haftadır prova ettiriyor. Gol çalışmasına vakit kalmadı."],
+ ["Bilet indirimi","Biletin fiyatını ikiye katlayıp yarı fiyat kampanyası ilan etmişler."],
+ ["Altın krampon standı","Kulüp gol kralı çıkaramadı ama satış ekibi kramponu altına boyayıp standa koydu."],
+ ["Form raporu diyeti","Analist tüm kötü istatistikleri silerek raporu bir sayfaya indirdi."],
+ ["Fikstür takvimi","Kulüp, kendi evindeki maçı deplasman diye basıp taraftara yolculuk paketi sattı."],
+ ["Saha lambası nöbeti","Bozuk projektör için nöbet yazılmış. Nöbetçi el fenerini kaleye tutmakla görevli."],
+ ["Malzeme odası devir teslimi","Depoyu teslim alan görevli eksik topu odanın manevi mirası olarak kayda geçirdi."],
+ ["Menajerlik kahvesi","Toplantıya oyuncu gelmedi. Menajer kahveyi imza bonusu olarak hesabına yazdırmak istiyor."],
+ ["Maaş takvimi","Muhasebe takviminde maaş günü yalnızca örnek ekran görüntüsü olarak var."],
+ ["Lig puanı taksidi","Finans müdürü puan silme cezasını taksite bağlamak için dilekçe hazırlamış."],
+ ["Boş soyunma odası","Gazeteci odadaki sessizliği disiplin sandı. Oyuncular yanlış tesise gitmişti."],
+ ["Servis yemini","Takım şoförü navigasyonda rakibin stat adını görünce buna deplasman yemini dedi."],
+ ["Kulüp marşı denetimi","Denetim, marşın ikinci kıtasının bütçesiz seslendirildiğini tespit etti."],
+ ["Haftanın oyuncusu baskısı","Matbaa oyuncunun adını yanlış bastı. Kulüp ödülü o isimde birini bularak vermeyi düşünüyor."],
+ ["Ölü top çalışması","Kulübün duran top planı o kadar eski ki arşiv görevlisi ona ölüm belgesi hazırladı."],
+ ["Kadro planı rehin","Oyuncu planı çekmecede kilitli. Kırtasiye bütçesi açılmadan yedek anahtar yapılamıyor."],
+ ["Ses yalıtımlı basın odası","Basın odasına ses yalıtımı yapıldı. Mikrofonu içeri almayı unutmuşlar."],
+ ["Sakatlık raporunun sakatlığı","Sağlık raporunun yazıcısı bozuldu. Rapor için üç hafta rapor istendi."],
+ ["Formanın suçu","Yeni forma uğursuz ilan edildi. Yönetim aynı desenin deplasman versiyonunu sipariş etti."],
+ ["Rekabet bütçesi","Başkan rakipten daha iyi görünmek için skorbordu iki kat büyüttürdü. Sonuç artık iki kat uzaktan okunuyor."],
+ ["Gölge antrenmanı","Sıcak günlerde oyuncuları gölgeye çağırdın. Sponsor gölgenin üstünde logosu yok diye itiraz etti."],
+ ["Kupa kargoda","Sergi kupasının kutusu kayıp. Kulüp, boş vitrinin altına kargo takip kodu yazmış."],
+ ["Son dakika kahvesi","Yardımcın son dakikada değişiklik diye bağırdı. Elindeki liste kahve siparişiydi."],
+ ["Köşe bayrağı terfisi","Kulüp personel açığını kapatmak için bir köşe bayrağını saha sorumlusu ilan etti."],
+ ["Manşet taslağı","Basın ekibi yenilgi için 'üç puana başka açıdan bakış' başlığını hazırladı."],
+ ["Saha fotoğrafı","Saha fotoğrafındaki çamur dijital olarak silindi. Oyuncular ertesi gün hâlâ çamura battı."],
+ ["Yönetim toplantısı kaptanı","Toplantıyı kimin yöneteceği tartışılırken maç başladı. Teknik ekip kararı devre arasına bıraktı."],
+ ["Takımın nabzı","Kulüp nabız ölçerleri test etti. En yüksek değer prim bordrosu açılınca görüldü."],
+ ["Kırık sandalyenin sözleşmesi","Bir sandalye devrildi. Demirbaş sorumlusu sözleşmesi bitmeden kadro dışı bırakamayız diyor."],
+ ["Federasyon zarfı","Kulüp cezanın yazılı olduğu zarfı açılış davetiyesi sanıp tören düzenledi."],
+ ["Pas yüzdesi makyajı","Analist kaleciye yapılan geri pasları gol hazırlığı diye etiketledi."],
+ ["Kaygan zemin tabelası","Tabelayı sahaya koydular. Antrenman boyunca en etkili presi tabela yaptı."],
+ ["Takım yemeği yoklaması","Takım yemeğine sponsordan çok kişi geldi. Futbolcular menünün arka sayfasına sığdı."],
+ ["Dış saha ağırlama paketi","Deplasman otelinde herkes için oda vardı. Otel başka şehirdeydi."],
+ ["Kırmızı halı provası","Oyunculara kırmızı halıda nasıl duracaklarını öğrettiler. Halı saha çizgisini kapatıyor."],
+ ["Bir dakikalık strateji","Yönetim strateji toplantısına bir dakika ayırdı. Sunum videosunun reklamı otuz saniye sürdü."],
+ ["Bedava deneme idmanı","Kulüp ücretsiz antrenman duyurdu. Ücret, çıkışta yıkanan çorap başına alınıyor."],
+ ["Rakip gözlem bütçesi","Gözlemciye dürbün almak pahalı bulundu. Yöneticiler rakibin özetini kendi sponsor reklamlarından çıkardı."],
+ ["Kadro silgisi","Bir oyuncunun ismini listeden silince yanlışlıkla mevkisini de silmişler. Maç boyunca o mevki boş kaldı."],
+ ["Yaşlanan gol ağı","Ağ delindi. Yönetim, ağın topu geçirmesini açık oyun felsefesiyle açıklıyor."],
+ ["Ertelenen özür","Geçen haftaki özür metni, kime özür dileneceği konusunda mutabakat çıkmadığı için ertelendi."],
+ ["Pano aboneliği","Taktik tahtasının markeri abonelik istiyor. İlk hamle ücretsiz, ikinci hamle ücretli."],
+ ["Zamlı aidat","Taraftara daha iyi kulüp deneyimi için aidat zammı yapıldı. Yeni deneyim, daha uzun çağrı kuyruğu."],
+ ["Yedek kalecinin eldiveni","Yedek eldiven kiralandı. Sözleşmede topa dokunursa temizlik ücreti var."],
+ ["Protokolsüz yağmurluk","Yağmurluklar locaya dağıtıldı. Oyun alanındaki tek kuru şey dikişleri su geçiren kulüp bayrağı."],
+ ["Fazladan soyunma dolabı","Yeni dolabı kupa için yaptırdılar. Malzemeci içinde eski tazminat dilekçelerini buldu."],
+ ["Çıkış röportajı","Kulüp soyunma odasının çıkışına röportaj masası koydu. İstifa eden yardımcı trafik nedeniyle çıkamadı."],
+ ["İlk galibiyet davetiyesi","Başkan ilk galibiyetin kutlaması için tarih bastırdı. Matbaa tarihi sezon sonrasına yazmış."],
+ ["Kiralık çim gölgesi","Bakım şirketi sahadaki gölgenin çim kullanımına dahil olmadığını bildirdi."],
+ ["Takım dizilimi provası","Oyuncular dizilimi sahada doğru kurdu. Başkan, fotoğrafta uzunlar arkada diye taktiği değiştirmek istedi."],
+ ["Büyüklük söyleşisi","Yönetim kulübün büyüklüğünü göstermek için bütün borçları aynı slayta sığdırmayı denedi."],
+ ["Uzatma süresi lokantası","Stattaki lokanta uzatma dakikalarına ek servis ücreti koydu."],
+ ["Çıkmayan skor fişi","Tabela kâğıdı bitince skor yazılamadı. Yönetim mağlubiyetin resmî belgesi olmadığını savunuyor."],
+ ["Teslim edilmeyen deplasman","Servis takip uygulaması takımı teslim edildi gösteriyor. Takım mola tesisinde hâlâ otobüsü bekliyor."],
+ ["Maç sonrası enkaz toplantısı","Yönetim mağlubiyeti değerlendirmek için toplandı. Tek alınan karar, bir sonraki yenilgiye daha büyük salon tutmak."],
+ ["Yeni sezonun eski planı","Plan dosyası yeni diye geldi. İçinden üç yıl önce kovulan antrenörün yapışkan notu çıktı."],
+ ["Soyunma odası bütçe açığı","Buz paketi bütçesi bitti. Muhasebe oyuncuların birbirine soğuk davranmasını ücretsiz çözüm olarak yazdı."],
+ ["Son düdüğün emekliliği","Düdük yıllardır aynı. Görevli, kulübün sözünü tuttuğu tek şeyin onun emeklilik yaşı olduğunu söylüyor."]
+];
+EV.push(...coachSatireStories.map(([t,d],index)=>({
+ a:[18,120],t,d,f:()=>Boolean(S.job?.coach),
+ c:[
+  {t:["Hatayı açıkça kabul et","Ekiple işi düzelt","Kulüp yönetiminden açıklama iste","Taraftara gerçeği anlat"][index%4],
+   m:"Meseleyi saklamadan ele aldın. Kulüp içinde homurdananlar oldu ama ekip kararını destekledi.",fx:{m:1},run:()=>{if(S.job?.coach)S.perf=cl(S.perf+2)}},
+  {t:["Basına başarı diye anlat","Bir sonraki toplantıya ertele","Raporun üstünü kapat","Bunu kulüp geleneği ilan et"][index%4],
+   m:"Yönetim açıklamayı alkışladı. Ekip, sorunun yanı sıra artık açıklamayla da uğraşıyor.",fx:{m:-1},run:()=>{if(S.job?.coach)S.perf=cl(S.perf-2)}}
+ ]
+})));
