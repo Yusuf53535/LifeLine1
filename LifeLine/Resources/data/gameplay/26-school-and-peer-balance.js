@@ -162,3 +162,83 @@ EV.push(...presidentialSatire.map(([t,d])=>({
   {t:"Başarı bülteni çıkar",m:"Bülten olumlu çıktı. Konuyu ilk duyan vatandaşlar aynı fikirde değildi.",fx:{m:-1},run:()=>{const state=presidencyState();state.support=cl(state.support-3)}}
  ]
 })));
+
+// Additional destinations use the neutral simulation economy until locally balanced.
+const additionalBirthCountries=[
+ ["AF","Afganistan","Kabil","Herat"],["DZ","Cezayir","Cezayir","Oran"],["AD","Andorra","Andorra la Vella","Escaldes-Engordany"],
+ ["AO","Angola","Luanda","Benguela"],["AR","Arjantin","Buenos Aires","Córdoba"],["AW","Aruba","Oranjestad","San Nicolas"],
+ ["AU","Avustralya","Sidney","Melbourne"],["AT","Avusturya","Viyana","Salzburg"],["BS","Bahamalar","Nassau","Freeport"],
+ ["BD","Bangladeş","Dakka","Chattogram"],["BE","Belçika","Brüksel","Anvers"],["BZ","Belize","Belmopan","Belize City"],
+ ["BO","Bolivya","La Paz","Sucre"],["BR","Brezilya","São Paulo","Rio de Janeiro"],["CA","Kanada","Toronto","Vancouver"],
+ ["CL","Şili","Santiago","Valparaíso"],["CN","Çin","Pekin","Şanghay"],["CO","Kolombiya","Bogotá","Medellín"],
+ ["CR","Kosta Rika","San José","Cartago"],["HR","Hırvatistan","Zagreb","Split"],["CU","Küba","Havana","Santiago de Cuba"],
+ ["CZ","Çekya","Prag","Brno"],["DK","Danimarka","Kopenhag","Aarhus"],["DJ","Cibuti","Cibuti","Tadjoura"],
+ ["DO","Dominik Cumhuriyeti","Santo Domingo","Santiago de los Caballeros"],["CD","Demokratik Kongo Cumhuriyeti","Kinşasa","Lubumbashi"],
+ ["EC","Ekvador","Quito","Guayaquil"],["EG","Mısır","Kahire","İskenderiye"],["SV","El Salvador","San Salvador","Santa Ana"],
+ ["EE","Estonya","Tallinn","Tartu"],["ET","Etiyopya","Addis Ababa","Dire Dawa"],["FI","Finlandiya","Helsinki","Tampere"],
+ ["GE","Gürcistan","Tiflis","Batum"],["GR","Yunanistan","Atina","Selanik"],["GT","Guatemala","Guatemala City","Quetzaltenango"],
+ ["GY","Guyana","Georgetown","Linden"],["HT","Haiti","Port-au-Prince","Cap-Haïtien"],["HK","Hong Kong","Hong Kong"],
+ ["HU","Macaristan","Budapeşte","Debrecen"],["IN","Hindistan","Yeni Delhi","Mumbai"],["ID","Endonezya","Cakarta","Surabaya"],
+ ["IR","İran","Tahran","Şiraz"],["IQ","Irak","Bağdat","Basra"],["IE","İrlanda","Dublin","Cork"],
+ ["IL","İsrail","Tel Aviv","Hayfa"],["JM","Jamaika","Kingston","Montego Bay"],["JO","Ürdün","Amman","Akabe"],
+ ["KZ","Kazakistan","Astana","Almatı"],["KE","Kenya","Nairobi","Mombasa"],["KW","Kuveyt","Kuveyt","Havalli"],
+ ["LB","Lübnan","Beyrut","Trablusşam"],["MY","Malezya","Kuala Lumpur","George Town"],["MX","Meksika","Mexico City","Guadalajara"],
+ ["MC","Monako","Monako"],["MN","Moğolistan","Ulan Batur","Erdenet"],["MA","Fas","Rabat","Kazablanka"],
+ ["NP","Nepal","Katmandu","Pokhara"],["NZ","Yeni Zelanda","Wellington","Auckland"],["NI","Nikaragua","Managua","León"],
+ ["NG","Nijerya","Abuja","Lagos"],["NO","Norveç","Oslo","Bergen"],["PK","Pakistan","İslamabad","Lahor"],
+ ["PA","Panama","Panama City","Colón"],["PG","Papua Yeni Gine","Port Moresby","Lae"],["PY","Paraguay","Asunción","Encarnación"],
+ ["PE","Peru","Lima","Cusco"],["PH","Filipinler","Manila","Cebu"],["PL","Polonya","Varşova","Kraków"],
+ ["PT","Portekiz","Lizbon","Porto"],["PR","Porto Riko","San Juan","Ponce"],["QA","Katar","Doha","Al Wakrah"],
+ ["RO","Romanya","Bükreş","Cluj-Napoca"],["RU","Rusya","Moskova","St. Petersburg"],["WS","Samoa","Apia","Salelologa"],
+ ["SA","Suudi Arabistan","Riyad","Cidde"],["RS","Sırbistan","Belgrad","Novi Sad"],["SG","Singapur","Singapur"],
+ ["SK","Slovakya","Bratislava","Košice"],["ZA","Güney Afrika","Cape Town","Johannesburg"],["KR","Güney Kore","Seul","Busan"],
+ ["SE","İsveç","Stockholm","Göteborg"],["CH","İsviçre","Bern","Zürih"],["SY","Suriye","Şam","Halep"],
+ ["TW","Tayvan","Taipei","Kaohsiung"],["TH","Tayland","Bangkok","Chiang Mai"],["TN","Tunus","Tunus","Sfax"],
+ ["UG","Uganda","Kampala","Entebbe"],["UA","Ukrayna","Kyiv","Lviv"],["UY","Uruguay","Montevideo","Salto"],
+ ["VE","Venezuela","Karakas","Maracaibo"],["VN","Vietnam","Hanoi","Ho Chi Minh City"],["ZW","Zimbabve","Harare","Bulawayo"]
+];
+for(const [code,country,...cities] of additionalBirthCountries){
+ if(CD[country])continue;
+ const flag=String.fromCodePoint(...[...code].map(letter=>127397+letter.charCodeAt(0)));
+ CD[country]={cities,flag,w:1.15,cf:1.1,rent:24000,fare:30000};
+ FLAG[country]=flag;
+ CTR[country]={c:"₺",r:1};
+ ECON_PROFILES[country]={...ECON_PROFILES["Türkiye"],inflation:.045};
+}
+
+const localSatireStories=[
+ ["Türkiye","Metrobüste hayalet durak","Ulaşım raporu, aracın boş olduğu tek anı buldu. Fotoğraf sabaha karşı bakım garajında çekilmiş.",
+  "Fotoğrafın saatini sor","Garajın şehir içi durak olmadığı ortaya çıktı. Raporun kapağını değiştirdiler.",
+  "Fotoğrafı hatıra diye sakla","Bir daha o kadar boş bir metrobüs görmedin."],
+ ["Japonya","Gecikme belgesinin gecikmesi","Tren gecikince iş yerine göstermek için belge istedin. Sistemde belge yaklaşık bir saat sonra açılacak.",
+  "Saatin ekran görüntüsünü al","Puantaj görevlisi ekran görüntüsünde saati görünce belgeyi beklemedi.",
+  "Belgenin gelmesini bekle","İş yerine trenin gecikmesinden uzun süren bir belge süreci anlatmak zorunda kaldın."],
+ ["Hollanda","Bisikletin otopark cezası","İstasyondaki bisiklet otoparkı o kadar dolu ki sistem senin bisikleti, yanındaki bisiklete park etmiş sayıyor.",
+  "Görevliye yer numarasını göster","Görevli çizgiyi tekrar ölçtü. İkinizin de park cezası iptal oldu.",
+  "Bisikleti başka çıkışa taşı","Bisikleti bulmak için tren yolculuğundan daha uzun yürüdün."],
+ ["Fransa","Baget boyu ihale cetveli","Mahalle şenliği için tek bir baget ölçüsü istenmiş. Fırıncılar süre dolmadan cetveli bitirememiş.",
+  "Boy yerine tadı oylat","Yarışma kurtuldu. Ölçüm masasında kalan tek şey birkaç kırıntı.",
+  "Cetveli ödül olarak ver","Jüri cetveli kazanana verdi. Kazanan onu mutfakta hamur kesmek için kullanıyor."],
+ ["İngiltere","Yağmurun evrakı","Belediye, çatıdan akan suyu bildirmek için sızıntının tarihini istiyor. Forma tek bir gün yazılabiliyor.",
+  "En son damlayı kaydet","Yetkili bunu yeni başvuru sayınca eski dosyayı kapattı.",
+  "Başlangıç gününü yaz","Yetkili olayın çok eski olduğunu söyledi. Tavandaki leke itiraz için hâlâ yerinde."],
+ ["Almanya","Kayıp bavulun dakikliği","Trenin iptal edildi ama bagaj takip sistemi bavulun perona tam vaktinde ulaştığını gösteriyor.",
+  "Bavulun bulunduğu perona git","Bavulu görevli odasında buldun. Sistemde bir sonraki trenle seyahat ediyor görünüyordu.",
+  "İptal kaydını göster","Görevli bavulu sistemden düşürdü. Sonra onu raftan indirmek için ikinci bir kayıt açtı."],
+ ["İtalya","Eski taşın yeni ruhsatı","Mahallede kaldırım onarılırken eski taş ortaya çıktı. Onarım durdu, çukur için geçici gezi rotası çizildi.",
+  "Rotaya açıklama ekle","‘Ayağınıza dikkat edin’ yazısı kazının ilk kalıcı eseri oldu.",
+  "Mahalle toplantısına katıl","Toplantıda herkes taşın korunmasını istedi. Kimse çukurun adresini üstlenmedi."],
+ ["İspanya","Gölgenin açılışı","Yaz sıcağında beklenen gölgelik için tören var. Gölgelik, tören saati güneş öte yanda olduğu için tek kişiyi gölgelemiyor.",
+  "Açılış saatini değiştir","Günün ilerleyen saatinde ilk kez gerçek gölgeye kurdele bağlandı.",
+  "Gölgeyi gösteren fotoğraf iste","Fotoğrafçı boş kaldırıma şemsiye tutup resmi kayda geçirdi."],
+ ["ABD","Toplantı otoparkı","Belediye, park yeri azlığı için toplantı yaptı. Katılanların yarısı park yeri bulamadığı için toplantıya yetişemedi.",
+  "Uzaktan katılım öner","Bir sonraki toplantıda insanlar arabalarından bağlanarak ilk kez yeterli çoğunluğu sağladı.",
+  "Arabayla gelenleri say","Tutanakta katılım düşük göründü. Otoparkın dışındaki kuyruk tutanağa girmedi."],
+ ["BAE","Klimanın dışarı testi","Alışveriş merkezinin enerji raporunda iç ve dış sıcaklık karşılaştırılmış. Dış ölçüm de klimalı girişte alınmış.",
+  "Sensörün yerini göster","Görevliler sensörü dışarı taşıyınca raporun başlığını değiştirmek zorunda kaldı.",
+  "Ölçümü yeniden iste","İkinci ölçümde sensör güneşte ısındı. Raporun üzerindeki ‘ılıman koşullar’ satırı silindi."]
+];
+EV.push(...localSatireStories.map(([country,t,d,first,firstResult,second,secondResult])=>({
+ a:[12,120],t,d,f:()=>S.home===country,
+ c:[{t:first,m:firstResult,fx:{z:1}},{t:second,m:secondResult,fx:{m:1}}]
+})));
