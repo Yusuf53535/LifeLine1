@@ -76,7 +76,7 @@ function openRelationshipPerson(original) {
       age = relationshipAge(person, original),
       family = relationshipFamily(original),
       adult = S.age >= 18 && age >= 18,
-      role = partner ? (S.married ? "Eşin" : "Sevgilin") : person.role || "Tanıdığın";
+      role = partner ? (S.married ? "Eşin" : "Sevgilin") : person.enemy?"Düşman":person.role || "Tanıdığın";
     const bond = cl(person.b || 0),
       face = pface({ pa: age, f: person.f, dead: person.dead });
     const intro='<section class="relationship-profile"><span class="relationship-avatar">'+face+'</span><div class="relationship-profile-info"><strong>'+esc(person.n)+'</strong><div class="relationship-detail"><span aria-hidden="true">♡</span><span>'+esc(role)+' · '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</span></div><div class="relationship-detail relationship-detail-job"><span aria-hidden="true">💼</span><span>'+esc(typeof pjob==="function"?pjob(person):"")+'</span></div><div class="relationship-bond-box"><span>İlişki</span><div class="relationship-bond-track"><i style="width:'+bond+'%"></i></div><b>'+bond+'%</b></div></div></section>';
@@ -173,23 +173,18 @@ function openRelationshipPerson(original) {
               line(p.n + " evlenme teklifini reddetti. İlişkinizi güçlendirip tekrar deneyebilirsin.", "bad");
               return modal("Evlenme teklifi", p.n + " şu an evlenmeye hazır olmadığını söyledi.", [{ t: "Kapat", p: 1 }]);
             }
-            S.p -= 400000;
-            S.married = true;
-            p.b = cl(p.b + 10);
-            apply({ m: 10 });
-            line(p.n + " ile evlendiniz!", "good");
+            offerMarriageTerms(life,p);
           }, !adult || S.age < 20),
         );
       rows.push(
-        action("💔", "İlişkiyi bitir", "Ayrılmak istediğini söyle", "breakup", (p) =>
+        action("💔", S.married?"Boşan":"İlişkiyi bitir", S.married?"Boşanma ve mal paylaşımı":"Ayrılmak istediğini söyle", "breakup", (p) =>
           modal("İlişkiyi bitir", p.n + " ile ayrılmak istiyor musun?", [
             {
               t: "Ayrıl",
               p: 1,
               f: () => {
                 if (S !== life || S.partner !== p) return;
-                S.partner = null;
-                S.married = false;
+                endPlayerRelationship();
                 apply({ m: -8 });
                 line(p.n + " ile ayrıldınız.", "bad");
                 PG.pop();
@@ -214,6 +209,26 @@ function openRelationshipPerson(original) {
           S.relationshipMoneyYear === S.age,
         ),
       );
+    if(adult&&S.married&&S.partner&&!partner&&!family&&!person.enemy&&person!==S.affair){
+      rows.push(action("💌","Gizli ilişki teklif et","Eşin öğrenebilir","affair",p=>startAffair(p),Boolean(S.affair)));
+    }
+    if(person===S.affair){
+      rows.push(action("💞","Gizlice buluş","Bağ artar, fark edilme ihtimali yükselir","secret-date",p=>{
+        if(p.lastDate===S.age)return;
+        p.lastDate=S.age;p.b=cl(p.b+8);p.exposure=Math.min(4,(p.exposure||0)+1);
+        apply({m:3});line(p.n+" ile gizlice buluştun.","good");
+      },person.lastDate===S.age));
+      rows.push(action("💔","Gizli ilişkiyi bitir","Buluşmaları sonlandır","end-affair",()=>{
+        S.affair=null;PG.pop();drawRel();line("Gizli ilişkiyi bitirdin.","bad");
+      }));
+    }
+    if(!partner&&!family&&person!==S.affair&&age>=18&&S.age>=18){
+      rows.push(action(person.enemy?"🤝":"⚡",person.enemy?"Barışmayı dene":"Düşman ilan et",
+        person.enemy?"Aranızdaki gerilimi azalt":"Aranızdaki husumeti açıkça kabul et","enemy",p=>{
+          if(p.enemy){if(Math.random()<.55){p.enemy=false;p.b=Math.max(35,p.b);line(p.n+" barışmayı kabul etti.","good")}else line(p.n+" barışmayı reddetti.","bad")}
+          else makeLifeEnemy(p);
+        }));
+    }
     return { title: "KİŞİ", intro, rows };
   });
 }
@@ -227,4 +242,135 @@ partnerMenu = function () {
 // Partnerin bilinen yaşı da yıl ilerledikçe güncellenir.
 const nextYearBeforeRelationshipAges=nextYear;
 nextYear=function(){const life=S,age=S&&S.age,partner=S&&S.partner,result=nextYearBeforeRelationshipAges();if(S&&S===life&&S.age>age&&S.partner===partner&&partner&&Number.isFinite(partner.pa))partner.pa+=S.age-age;return result};
+$("next").onclick=nextYear;
+
+// Marriage terms use game values. Legacy marriages use the default shared arrangement.
+function marriageAssetValue(name){
+ const asset=ALLA.find(item=>item.n===name);
+ return asset?sellVal(asset):0;
+}
+function recordMarriageTerms(protectedAssets){
+ S.marriageTerms={protectedAssets,protectedCash:protectedAssets?Math.max(0,S.p):0,
+  protectedItems:protectedAssets?(S.assets||[]).slice():[]};
+}
+function offerMarriageTerms(life,partner,fee=400000){
+ modal("Evlilik şartları","Mal paylaşımını seç. Sözleşme, evlilik öncesi birikim ve eşyaları korur. Evlilik sırasında biriken değer yine paylaşılır.",[
+  {t:"Evlilik sözleşmesi yap",p:1,f:()=>finishMarriage(life,partner,true,fee)},
+  {t:"Standart paylaşımı seç",f:()=>finishMarriage(life,partner,false,fee)},
+  {t:"Vazgeç"}
+ ]);
+}
+function finishMarriage(life,partner,protectedAssets,fee){
+ if(S!==life||S.dead||S.partner!==partner||S.married||S.p<fee)return;
+ S.p-=fee;S.married=true;recordMarriageTerms(protectedAssets);
+ partner.b=cl(partner.b+10);apply({m:10});
+ line(partner.n+" ile evlendiniz. "+(protectedAssets?"Evlilik sözleşmesi kaydedildi.":"Standart mal paylaşımı seçildi."),"good");
+ render();pgDraw();drawRel();
+}
+function settlePlayerDivorce(){
+ const terms=S.marriageTerms,protectedItems=new Map();
+ for(const name of terms?.protectedItems||[])protectedItems.set(name,(protectedItems.get(name)||0)+1);
+ const shared=(S.assets||[]).map((name,index)=>({name,index})).filter(({name})=>{
+  const exempt=protectedItems.get(name)||0;
+  if(exempt)protectedItems.set(name,exempt-1);
+  return !exempt;
+ });
+ const spendable=Math.max(0,S.p-(terms?.protectedCash||0));
+ const target=Math.floor((spendable+shared.reduce((sum,item)=>sum+marriageAssetValue(item.name),0))/2);
+ let available=spendable;
+ const sold=[];
+ while(available<target&&shared.length){
+  const item=shared.pop(),value=marriageAssetValue(item.name);
+  if(value<=0)continue;
+  available+=value;S.p+=value;sold.push(item.index);
+ }
+ if(sold.length)S.assets=S.assets.filter((_,index)=>!sold.includes(index));
+ S.p-=target;S.marriageTerms=null;
+ line("Boşanma paylaşımı: "+TL(target)+" eşine ayrıldı."+(sold.length?" Payı karşılamak için "+sold.length+" varlık satıldı.":""),"bad");
+}
+function endPlayerRelationship(){
+ if(S.married)settlePlayerDivorce();
+ S.partner=null;S.married=false;S.affair=null;
+}
+function startAffair(person){
+ if(!S.married||!S.partner||S.affair||person.dead||relationshipFamily(person))return;
+ if(Math.random()>.25+cl(person.b||0)/120){
+  line(person.n+" teklifini reddetti.","bad");return;
+ }
+ S.affair={n:person.n,f:person.f,pa:relationshipAge(person),b:cl(person.b||50),role:"Gizli sevgili",exposure:0,sourceId:person.id};
+ line(person.n+" ile gizli bir ilişkiye başladın.","good");drawRel();
+}
+const drawRelBeforeAffair=drawRel;
+drawRel=function(){
+ const result=drawRelBeforeAffair();
+ if(!S.married||!S.affair)return result;
+ const body=$("rls").querySelector(".ol");
+ if(!body)return result;
+ const button=document.createElement("button");
+ button.className="row";
+ button.innerHTML='<span class="ic">💌</span><span class="tx"><b>'+esc(S.affair.n)+'</b><small>Gizli sevgili</small></span><span class="ch">›</span>';
+ button.onclick=()=>{if(S.affair)openRelationshipPerson(S.affair)};
+ body.prepend(button);
+ return result;
+};
+function announceAffairDiscovery(spouse){
+ const affair=S.affair,life=S;
+ queueLifeChoice("Eşin gizli ilişkiyi öğrendi",spouse.n+" ile konuşman gerekiyor. Gizli ilişkiniz ortaya çıktı.",[
+  {t:"Kalması için yalvar",p:1,run:()=>{
+   S.affair=null;
+   if(Math.random()<.15+cl(spouse.b)/140){spouse.b=cl(spouse.b-25);return "Eşin bir şans daha verdi. Güvenini geri kazanman zaman alacak."}
+   endPlayerRelationship();return "Eşin ayrılmaya karar verdi. Boşanma paylaşımı yapıldı.";
+  }},
+  {t:"Zaman iste",run:()=>{
+   spouse.b=cl(spouse.b-18);
+   if(spouse.b<28){endPlayerRelationship();return "Eşin beklemek istemedi. Boşandınız."}
+   affair.exposure=0;return "Eşin düşünmek için zaman tanıdı ama aranızdaki güven sarsıldı.";
+  }},
+  {t:"Boşanmayı kabul et",run:()=>{endPlayerRelationship();return "Evliliğiniz sona erdi. Mal paylaşımı yapıldı."}}
+ ],()=>S===life&&S.married&&S.partner===spouse&&S.affair===affair);
+}
+function makeLifeEnemy(person){
+ person.enemy=true;person.b=Math.min(person.b??20,20);
+ if(!(S.people||[]).includes(person))S.people.push(person);
+ line(person.n+" artık sana düşman.","bad");
+}
+function annualLifeEnemy(){
+ if(S.age<18)return;
+ const others=(S.people||[]).filter(p=>!p.dead&&!relationshipFamily(p));
+ let enemy=others.find(p=>p.enemy);
+ if(!enemy&&Math.random()<.055){
+  enemy=others.length?R(others):Pn("Tanıdık",FN(false)+" "+SN(),0,S.age,15);
+  makeLifeEnemy(enemy);
+  queueResultNotice("Yeni bir düşman",enemy.n+" ufak bir yanlış anlaşılmayı kişisel bir meseleye çevirdi.");
+  return;
+ }
+ if(!enemy)return;
+ const roll=Math.random();
+ if(roll<.006){
+  queueLifeChoice("Düşmanın saldırdı",enemy.n+" seni öldürmeye çalıştı. Çevrendekiler saldırıyı fark etti.",[
+   {t:"Yardım iste",p:1,run:()=>{apply({h:-8,m:-5});return "Çevredekiler yardım çağırdı. Olayı yaralı atlattın."}},
+   {t:"Oradan uzaklaş",run:()=>{apply({h:-5,m:-7});return "Güvenli bir yere ulaştın, ama yaşadığın korku kolay geçmedi."}}
+  ],()=>enemy.enemy&&!enemy.dead);
+ }else if(roll<.18){
+  queueLifeChoice("Düşmanın sana sataştı",enemy.n+" hakkında asılsız bir söylenti yayıyor.",[
+   {t:"Sakin kal",p:1,run:()=>{apply({m:-2});return "Söylentiye karşılık vermedin. Konu bir süre sonra dağıldı."}},
+   {t:"Doğrudan konuş",run:()=>{enemy.b=cl(enemy.b+5);return "Söylentinin doğru olmadığını söyledin. Gerginlik biraz azaldı."}}
+  ],()=>enemy.enemy&&!enemy.dead);
+ }
+}
+const nextYearBeforeMarriageAndEnemies=nextYear;
+nextYear=function(){
+ const life=S,age=S?.age,spouse=S?.partner,wasMarried=S?.married;
+ const result=nextYearBeforeMarriageAndEnemies();
+ if(S!==life||!S||S.dead||S.age<=age)return result;
+ if(wasMarried&&spouse&&!S.partner){
+  settlePlayerDivorce();S.affair=null;
+ }
+ if(S.married&&S.affair){
+  if(Number.isFinite(S.affair.pa))S.affair.pa+=S.age-age;
+  if(Math.random()<.07+.04*(S.affair.exposure||0))announceAffairDiscovery(S.partner);
+ }
+ annualLifeEnemy();render();
+ return result;
+};
 $("next").onclick=nextYear;
