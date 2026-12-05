@@ -278,6 +278,24 @@ nav button i{background:linear-gradient(145deg,rgba(255,255,255,.45),rgba(167,13
 .family-tree-vertical .family-person-dead .family-person-info small:last-child{color:#aaa8af}
 .family-tree-vertical .family-tree-pair>.family-person:only-child{width:min(245px,80%)}
 .family-tree-vertical .family-siblings{margin:0 0 16px}
+
+/* Mobile readability and touch targets */
+#pg .row,#occ .row,#rls .row,#mnu .row{min-height:52px}
+#pg .row .tx,#occ .row .tx,#rls .row .tx,#mnu .row .tx{min-width:0;overflow-wrap:anywhere}
+#pg .row small,#occ .row small,#rls .row small,#mnu .row small{line-height:1.45;color:#b6b3b8}
+#sheet{max-height:calc(100dvh - 36px);overscroll-behavior:contain;scrollbar-color:#786044 #191a1c}
+#sheet button{min-height:48px;overflow-wrap:anywhere}
+#jobb,#ast,#rel,#act{min-height:44px}
+button:focus-visible{outline:2px solid #f2c280;outline-offset:2px}
+@media(max-width:380px){
+  #modal{padding:12px}
+  #sheet{max-height:calc(100dvh - 24px)}
+  #pg .row,#occ .row,#rls .row,#mnu .row{column-gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #modal,#pg,#occ,#rls,#mnu{transition:none!important}
+  #sheet,.ln{animation:none!important}
+}
 </style>
 
 <style>
