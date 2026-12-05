@@ -92,7 +92,7 @@ const recapFamilyMemories=[
 function recapRow(label,value){
  return '<div><dt>'+esc(label)+'</dt><dd>'+esc(String(value))+'</dd></div>';
 }
-function showLifeSummary(){
+function showLifeSummary(actions=deathBtns()){
  const life=S,people=life.people||[];
  const family=people.filter(person=>!person.dead&&/^(Anne|Baba|Oğul|Kız)$|kardeş|torun/i.test(person.role));
  if(life.partner&&!life.partner.dead)family.unshift({...life.partner,role:life.married?"Eş":"Partner"});
@@ -130,7 +130,7 @@ function showLifeSummary(){
   return '<li><strong>'+esc(person.n)+'</strong> <small>'+esc(person.role)+'</small><blockquote>“'+esc(memories[(life.age+index)%memories.length])+'”</blockquote></li>';
  }).join('');
  const list=(title,rows)=>'<section><h3>'+title+'</h3><dl>'+rows.join('')+'</dl></section>';
- modal("Hayat Özeti","",deathBtns());
+ modal("Hayat Özeti","",actions);
  const body=$("sheet").querySelector("p");
  if(!body)return;
  body.outerHTML='<div class="life-summary"><style>'+

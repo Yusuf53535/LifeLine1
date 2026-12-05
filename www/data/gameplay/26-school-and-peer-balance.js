@@ -519,3 +519,57 @@ contAs=function(child){
  }
  return result;
 };
+
+function openDeveloperMenu(){
+ if(!S||S.dead)return;
+ const life=S;
+ const edit=(title,current,min,max,save)=>{
+  modal(title,"Bir sayı gir.",[{t:"Uygula",p:1,f:()=>{
+   const value=input.valueAsNumber;
+   if(S!==life||S.dead||!Number.isInteger(value)||value<min||value>max)return;
+   save(value);render();pgDraw();
+  }},{t:"Vazgeç"}]);
+  const input=document.createElement("input");
+  input.type="number";input.min=min;input.max=max;input.value=current;
+  input.setAttribute("aria-label",title);
+  $("sheet").querySelector("p").after(input);
+ };
+ pgOpen(()=>({title:"DEV MENÜSÜ",rows:[
+  {ic:"⏳",t:"Yaş",d:String(S.age),f:()=>edit("Yaş",S.age,0,120,v=>{S.age=v})},
+  {ic:"💰",t:"Bakiye",d:TL(S.p),f:()=>edit("Bakiye",S.p,-1000000000,1000000000,v=>{S.p=v})},
+  {ic:"⚖️",t:"Onur",d:honorScore()+"%",f:()=>edit("Onur",honorScore(),0,100,v=>{S.honor=v})},
+  {ic:"🌍",t:"Ülke değiştir",d:S.home,f:()=>pgOpen(()=>({title:"TEST ÜLKESİ",rows:Object.entries(CD).map(([country,data])=>({
+   ic:data.flag,t:country,d:data.cities[0],f:()=>{
+    if(S!==life||S.dead)return;
+    HOME=country;S.home=country;S.city=data.cities[0];S.loc={city:S.city,ctry:country};render();PG.pop();pgDraw();
+   }
+  }))}))},
+  {ic:"🧪",t:"Olay tetikle",d:"Yaşa ve duruma uygun olaylar",f:()=>pgOpen(()=>({title:"TEST OLAYLARI",rows:[...new Map(EV.filter(e=>eventAllowedForAge(e,S.age)&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!TRO.includes(e.t)||S.home==="Türkiye")&&(!e.f||e.f())).map(e=>[e.t,e])).values()].map(e=>({
+   ic:"📋",t:e.t,d:"Olayı aç",f:()=>{if(S===life&&!S.dead)choose(e)}
+  }))}))},
+  {ic:"🏛️",t:"Cumhurbaşkanlığı",d:"Adaylık ekranını aç",f:openPresidency},
+  {ic:"📖",t:"Hayat Özeti",d:"Test önizlemesi",f:()=>{
+   showLifeSummary([{t:"Kapat",p:1}]);
+   const hero=$("sheet").querySelector(".life-summary-hero small");
+   if(hero)hero.textContent=S.age+" yaş · Test önizlemesi";
+  }}
+ ]}));
+}
+const drawMenuBeforeDeveloperTools=drawMenu;
+drawMenu=function(){
+ const result=drawMenuBeforeDeveloperTools();
+ if(mv!=="settings")return result;
+ const list=$("mnu").querySelector(".ol");
+ if(!list)return result;
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="row";
+ button.innerHTML='<span class="ic">🧪</span><span class="tx"><b>Dev Menüsü</b><small>Test araçlarını aç</small></span><span class="ch">›</span>';
+ button.onclick=()=>{
+  if(!S||S.dead)return;
+  $("mnu").classList.remove("on");
+  PG=[];openDeveloperMenu();
+ };
+ list.appendChild(button);
+ return result;
+};
