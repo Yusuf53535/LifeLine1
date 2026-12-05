@@ -1,6 +1,6 @@
 function hasRegularEmployment(){
   const job=S?.job;
-  return Boolean(job&&!job.mil&&!job.sport&&!job.football&&!job.teamSport&&!job.coach&&!job.president);
+  return Boolean(job&&!job.mil&&!job.sport&&!job.football&&!job.teamSport&&!job.coach&&!job.president&&!job.specialCareer);
 }
 // Olay tanımları. Alan açıklamaları: data/README.md
 // Kayıt uyumluluğu için mevcut olay başlıklarını (t) değiştirirken dikkat edin.

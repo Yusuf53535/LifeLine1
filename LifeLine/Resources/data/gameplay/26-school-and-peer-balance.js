@@ -252,3 +252,122 @@ EV.push({
    run:()=>{if(Math.random()<.15)die("Bombardımanda hayatını kaybetti.");}}
  ]
 });
+
+// Original career loops with short annual decisions.
+const extraSpecialCareers=[
+ {id:"actor",name:"Oyunculuk",icon:"🎬",skill:"z",entry:"Seçmeye gir",projects:["Reklam rolü","Dizi rolü","Film başrolü"]},
+ {id:"model",name:"Modellik",icon:"📸",skill:"g",entry:"Ajans görüşmesine git",projects:["Katalog çekimi","Kampanya çekimi","Podyum işi"]},
+ {id:"mafia",name:"Mafya",icon:"🕶️",skill:"z",entry:"Grupla tanış",projects:["Alt kademe görevi","Ekip sorumluluğu","Yönetim görevi"]}
+];
+const specialCareerCatalog=()=>[
+ {ic:"🏛️",t:"Cumhurbaşkanlığı",d:"Aday ol ve seçime gir",f:openPresidency},
+ ...extraSpecialCareers.map(c=>({ic:c.icon,t:c.name,d:"Kariyere başla ve teklifler al",f:()=>openExtraCareer(c)}))
+];
+spec=function(){pgOpen(()=>({title:"ÖZEL KARİYERLER",rows:specialCareerCatalog()}))};
+if(specialCareerRow)specialCareerRow[3]=spec;
+
+function openExtraCareer(c){
+ const life=S;
+ const message=(title,body)=>modal(title,body,[{t:"Kapat",p:1}]);
+ const active=()=>S===life&&!S.dead&&S.job?.specialCareer?.id===c.id;
+ pgOpen(()=>{
+  if(S!==life||S.dead)return{title:c.name.toUpperCase(),rows:[]};
+  const state=S.job?.specialCareer;
+  if(!active())return{title:c.name.toUpperCase(),rows:[{ic:c.icon,t:c.entry,d:"18 yaş ve üzeri · Yılda bir deneme",f:()=>{
+   if(S!==life||S.dead||S.age<18||S.jail>0||S.uni||S.job||S.biz)return message(c.name,"Başlamak için yetişkin, işsiz ve serbest olmalısın.");
+   const attempts=S.specialCareerAttempts??={};
+   if(attempts[c.id]===S.age)return message(c.name,"Bu yıl zaten başvurdun.");
+   attempts[c.id]=S.age;
+   if(Math.random()>=.25+cl(S[c.skill])/150)return message(c.name,"Bu yıl başvurun kabul edilmedi.");
+   S.job={n:c.id==="actor"?"Oyuncu":c.id==="model"?"Model":"Yeraltı grubu üyesi",s:0,specialCareer:{id:c.id,experience:0}};
+   S.perf=55;line(c.name+" kariyerine başladın.","good");render();drawOcc();pgDraw();
+  }}]};
+  const rank=Math.min(2,Math.floor(state.experience/3));
+  return{title:c.name.toUpperCase(),jobDetails:true,intro:'<div class="sports-stats"><p>Tamamlanan işler: '+state.experience+' · Seviye '+(rank+1)+'</p></div>',rows:[
+   {ic:"📋",t:c.id==="mafia"?"Görevleri incele":"Teklifleri incele",d:"Yılda bir proje",f:()=>{
+    if(!active()||state.workAge===S.age)return message(c.name,"Bu yıl yeni bir iş alamazsın.");
+    modal("Gelen teklifler","İşi seç. Ücret ve deneyim sonuca bağlı.",c.projects.slice(0,rank+1).map((name,index)=>({
+     t:name,f:()=>{
+      if(!active()||state.workAge===S.age)return;
+      state.workAge=S.age;
+      if(c.id==="mafia"&&Math.random()<.07+index*.045){
+       jailTerm(rnd(1,3),"Yeraltı görevi soruşturması");render();drawOcc();pgDraw();
+       return message("Soruşturma","Mahkeme ceza verdi ve gruptaki görevin sona erdi.");
+      }
+      const success=Math.random()<.43+cl(S[c.skill])/210-index*.035;
+      const payout=Math.round((success?70000+index*85000:15000)*wm());
+      S.p+=payout;state.experience+=success?1:0;S.perf=cl(S.perf+(success?5:-4));
+      if(c.id!=="mafia"&&success)changePublicity(2+index);
+      const result=success?"İşi başarıyla tamamladın.":"İş beklediğin gibi gitmedi. Yalnızca temel ücret ödendi.";
+      line(result+" "+TL(payout),success?"good":"bad");render();pgDraw();
+      message(name,result+" Ücret: "+TL(payout)+".");
+     }
+    })).concat([{t:"Vazgeç",p:1}]));
+   }},
+   {ic:"🚪",t:"Kariyerden ayrıl",d:"Mevcut görevini bırak",f:()=>modal("Kariyerden ayrıl","Bu kariyeri bırakmak istiyor musun?",[
+    {t:"Ayrıl",f:()=>{if(active()){S.job=null;render();drawOcc();pgDraw()}}},{t:"Vazgeç",p:1}
+   ])}
+  ]};
+ });
+}
+const jobWorkBeforeExtraCareers=jobWork;
+jobWork=function(){
+ const career=extraSpecialCareers.find(c=>c.id===S.job?.specialCareer?.id);
+ if(career){PG=[];return openExtraCareer(career)}
+ return jobWorkBeforeExtraCareers();
+};
+const hasEmploymentBeforeExtraCareers=hasRegularEmployment;
+hasRegularEmployment=function(){return !S.job?.specialCareer&&hasEmploymentBeforeExtraCareers()};
+
+const tenantPlans=[
+ {label:"Düzenli ödemeli kiracı",rate:.85,defaultChance:.025,damage:.04},
+ {label:"Standart teklif",rate:1,defaultChance:.065,damage:.09},
+ {label:"Yüksek kira teklifi",rate:1.2,defaultChance:.17,damage:.15}
+];
+function openTenantManagement(){
+ const life=S;
+ pgOpen(()=>({title:"KİRACI YÖNETİMİ",rows:S!==life?[]:syncPropertyUnits().map(unit=>({
+  ic:"🔑",t:unit.name+" · #"+unit.id,
+  d:unit.rented?(tenantPlans[unit.tenant]?.label||"Mevcut kiracı")+" · Yıllık "+TL(tenantRent(unit)):"Boş · Durum %"+unit.condition,
+  f:()=>manageTenant(life,unit)
+ }))}));
+}
+function tenantRent(unit){return Math.round(propertyRent(unit)*(tenantPlans[unit.tenant]?.rate||1))}
+function manageTenant(life,unit){
+ const valid=()=>S===life&&!S.dead&&syncPropertyUnits().includes(unit);
+ if(!valid())return;
+ if(unit.rented)return modal("Kiracın","Yıllık kira: "+TL(tenantRent(unit)),[
+  {t:"Kira sözleşmesini bitir",f:()=>{if(valid()){unit.rented=false;delete unit.tenant;updatePropertyRentFlags();line("Kira sözleşmesi sona erdi.");render();pgDraw()}}},
+  {t:"Kapat",p:1}
+ ]);
+ if(unit.condition<30)return modal("Kiraya ver","Aday kabul etmeden önce evi restore et.",[{t:"Kapat",p:1}]);
+ modal("Kiracı seç","Yüksek kira teklifinde ödeme ve bakım riski artıyor.",tenantPlans.map((plan,index)=>({
+  t:plan.label,sub:"Yıllık "+TL(Math.round(propertyRent(unit)*plan.rate)),f:()=>{
+   if(!valid()||unit.rented||unit.condition<30)return;
+   unit.tenant=index;unit.rented=true;updatePropertyRentFlags();line(unit.name+" için yeni kiracıyla anlaştın.","good");render();pgDraw();
+  }
+ })).concat([{t:"Vazgeç",p:1}]));
+}
+collectPropertyRent=function(){
+ if(!S||S.propertyRentAge===S.age)return 0;
+ S.propertyRentAge=S.age;
+ let sum=0;
+ for(const unit of syncPropertyUnits()){
+  if(!unit.rented){delete unit.tenant;continue}
+  const plan=tenantPlans[unit.tenant]||tenantPlans[1];
+  if(Math.random()<plan.defaultChance){line(unit.name+" kiracısı bu yıl ödeme yapmadı.","bad");continue}
+  if(Math.random()<plan.damage){unit.condition=Math.max(5,unit.condition-rnd(8,18));line(unit.name+" bakım gerektiriyor.","bad")}
+  sum+=tenantRent(unit);
+ }
+ return sum;
+};
+const pgOpenBeforeTenantManagement=pgOpen;
+pgOpen=function(builder){
+ return pgOpenBeforeTenantManagement(()=>{
+  const page=builder();
+  if(S&&!S.dead&&["VARLIKLAR","MÜLKLERİM","ASSETS","MY PROPERTIES"].includes(page.title)&&syncPropertyUnits().length){
+   page.rows.push({ic:"🔑",t:"Kiracı yönetimi",d:"Kiracı seç, sözleşmeleri ve kira gelirini gör",f:openTenantManagement});
+  }
+  return page;
+ });
+};
