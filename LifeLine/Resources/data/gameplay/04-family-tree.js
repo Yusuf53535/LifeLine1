@@ -3,7 +3,7 @@ function familyTreeSurname(people,fallback){const person=people.find(p=>p&&p.n);
 function familyTreeCard(person,tag,highlight){
   const age=Number.isFinite(person.age)?person.age:Number.isFinite(person.pa)?person.pa:null;
   const face=pface({f:person.f,pa:age===null?30:age,dead:false});
-  return '<article class="family-person '+(highlight?'family-person-self ':'')+(person.dead?'family-person-dead':'')+'"><span class="family-person-face">'+face+'</span><span class="family-person-info"><b>'+esc(person.n)+'</b><small><span aria-hidden="true">♡</span> '+esc(tag||person.role||"Aile üyesi")+'</small>'+(person.job?'<small><span aria-hidden="true">▣</span> '+esc(person.job)+'</small>':'')+(age!==null?'<small><span aria-hidden="true">▦</span> '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</small>':person.dead?'<small>Vefat etti</small>':'')+(person.trait?'<small class="family-trait">'+esc(person.trait)+'</small>':'')+'</span></article>';
+  return '<article class="family-person '+(highlight?'family-person-self ':'')+(person.dead?'family-person-dead':'')+'"><span class="family-person-face">'+face+'</span><span class="family-person-info"><b>'+esc(person.n)+'</b><small><span aria-hidden="true">♡</span> '+esc(tag||person.role||"Aile üyesi")+'</small>'+(person.job?'<small><span aria-hidden="true">▣</span> '+esc(person.job)+'</small>':'')+(age!==null?'<small><span aria-hidden="true">▦</span> '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</small>':person.dead?'<small>Vefat etti</small>':'') +(person.familyLife?'<small>'+esc([person.familyLife.job,person.familyLife.city,person.familyLife.romance].filter(Boolean).join(' · '))+'</small>':'')+(person.trait?'<small class="family-trait">'+esc(person.trait)+'</small>':'')+'</span></article>';
 }
 function familyTreeConnector(split){return '<div class="family-connector '+(split?'family-connector-fork':'')+'" aria-hidden="true"><i></i><span></span></div>'}
 const familyTreeTheme=`<style>
@@ -49,8 +49,8 @@ const familyTreeTheme=`<style>
 .family-tree-vertical .family-person-info .family-trait{color:#f1c28b}
 </style>`;
 treeHtml=function(){
-  const ancestors=S.anc||[],current={me:{n:S.name,f:S.f,age:S.age,dead:S.dead,trait:lifePersonality(S),job:S.job?S.job.n:""},spouse:S.partner?{n:S.partner.n,f:pfOf(S.partner),married:S.married,age:typeof relationshipAge==="function"?relationshipAge(S.partner):null}:null,sibs:(S.people||[]).filter(p=>/kardeş/.test(p.role)).map(nodeOf),kids:(S.people||[]).filter(p=>p.role==="Oğul"||p.role==="Kız").map(nodeOf)};
-  const generations=[...ancestors,current],parents=ancestors.length?ancestors[0].parents||[]:(S.people||[]).filter(p=>p.role==="Anne"||p.role==="Baba").map(nodeOf),grandparents=ancestors.length?ancestors[0].gp||[]:gpNodes();
+  const ancestors=S.anc||[],current={me:{n:S.name,f:S.f,age:S.age,dead:S.dead,trait:lifePersonality(S),job:S.job?S.job.n:""},spouse:S.partner?{n:S.partner.n,f:pfOf(S.partner),married:S.married,age:typeof relationshipAge==="function"?relationshipAge(S.partner):null}:null,sibs:(S.people||[]).filter(p=>/kardeş/.test(p.role)).map(familyLifeTreeNode),kids:(S.people||[]).filter(p=>p.role==="Oğul"||p.role==="Kız").map(familyLifeTreeNode)};
+  const generations=[...ancestors,current],parents=ancestors.length?ancestors[0].parents||[]:(S.people||[]).filter(p=>p.role==="Anne"||p.role==="Baba").map(familyLifeTreeNode),grandparents=ancestors.length?ancestors[0].gp||[]:gpNodes();
   let html=familyTreeTheme+'<div class="family-tree-vertical">';
   if(grandparents.length){
     const sides=[grandparents.slice(0,2),grandparents.slice(2)];
@@ -108,5 +108,19 @@ const genRecBeforePersonality=genRec;
 genRec=function(){
  const record=genRecBeforePersonality();
  record.me.trait=lifePersonality(S);
+ return record;
+};
+
+function familyLifeTreeNode(person){
+ const node=nodeOf(person);
+ if(person.familyLife)node.familyLife={...person.familyLife};
+ return node;
+}
+const genRecBeforeFamilyProfiles=genRec;
+genRec=function(){
+ const record=genRecBeforeFamilyProfiles();
+ for(const [key,filter] of [["sibs",p=>/kardeş/.test(p.role)],["kids",p=>p.role==="Oğul"||p.role==="Kız"]]){
+  record[key]=(S.people||[]).filter(filter).map(familyLifeTreeNode);
+ }
  return record;
 };
