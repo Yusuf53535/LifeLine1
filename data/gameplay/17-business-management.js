@@ -13,14 +13,9 @@ function openBusinessManagement(){
  const life=S,b=S.biz;if(!b)return;
  pgOpen(()=>{if(S!==life||S.biz!==b)return{title:'İŞLETME YÖNETİMİ',rows:[]};const state=businessManagementState(b);return{title:'İŞLETME YÖNETİMİ',intro:'<div class="sports-stats"><b>'+esc(b.n)+'</b><p>Ürün/hizmet kalitesi: '+state.quality+'/5 · Rekabet: '+state.competition+'/3</p></div>',rows:[
  {ic:'💡',t:'Ürün / hizmet geliştir',d:'Kaliteyi artır · '+TL(Math.round(b.inv*.015)),disabled:state.quality>=5,f:()=>businessManagementAction(b,'product',Math.round(b.inv*.015),s=>{s.quality=Math.min(5,s.quality+1);b.rep=cl((b.rep||50)+2);return 'Ürün ve hizmet kaliten gelişti; gelecek yıllarda müşterilerin ilgisi artacak.'})},
- {ic:'⭐',t:'Müşteri yorumları',d:state.reviews.length+' yorum · Geri bildirimleri incele',f:()=>openBusinessReviews(b)},
  {ic:'👥',t:'Çalışan eğitimi ve toplantısı',d:'Moral +6 · '+TL(Math.round(b.inv*.008)),disabled:!(b.emp>0),f:()=>businessManagementAction(b,'staff',Math.round(b.inv*.008),()=>{b.mor=cl((b.mor||60)+6);b.rep=cl((b.rep||50)+1);return 'Ekibin yeni beceriler öğrendi; çalışan morali yükseldi.'})},
- {ic:'🏪',t:'Rakip analizi',d:'Rekabete hazırlan · '+TL(Math.round(b.inv*.005)),f:()=>businessManagementAction(b,'rival',Math.round(b.inv*.005),s=>{s.competition=Math.max(0,s.competition-1);b.rep=cl((b.rep||50)+2);return 'Rakiplerin tekliflerini inceleyip işletmeni farklılaştırdın. Rekabetin satışlara etkisi azaldı.'})},
  {ic:'📦',t:'Tedarikçiyle pazarlık',d:state.actions.supplier===S.age?'Bu yıl uygulandı':'Sonraki yıl ürün maliyeti −%4',disabled:state.actions.supplier===S.age,f:()=>businessManagementAction(b,'supplier',0,s=>{s.nextCosts=(s.nextCosts||0)-.04;return 'Düzenli sipariş karşılığında tedarikçiden indirim aldın.'})}
  ]}});
-}
-function openBusinessReviews(b){
- pgOpen(()=>S.biz!==b?{title:'MÜŞTERİ YORUMLARI',rows:[]}:{title:'MÜŞTERİ YORUMLARI',intro:'<div class="sports-stats"><b>Müşterilerin ne düşünüyor?</b><p>'+businessManagementState(b).reviews.map(r=>esc(r.stars+' / 5 · '+r.text)).join('</p><p>')+'</p></div>',rows:[{ic:'💬',t:'Geri bildirimlere yanıt ver',d:'Yılda bir kez · İtibar +3',f:()=>businessManagementAction(b,'reviews',0,()=>{b.rep=cl((b.rep||50)+3);return 'Müşterilerin görüşlerini dinleyip çözüm önerilerini paylaştın.'})}]});
 }
 function annualBusinessDecision(b){
  const state=businessManagementState(b),stars=Math.max(1,Math.min(5,Math.round((b.rep||50)/25+1+(Math.random()-.5))));
@@ -38,4 +33,4 @@ bizYear=function(b){b.ins=false;const state=businessManagementState(b);if(state.
  b.mod.exp=(b.mod.exp||0)+(state.nextCosts||0);state.nextRevenue=0;state.nextCosts=0}
  const result=bizYearBeforeManagement(b);if(S.biz===b&&!S.dead)annualBusinessDecision(b);return result};
 const pgOpenBeforeBusinessManagement=pgOpen;
-pgOpen=function(builder){return pgOpenBeforeBusinessManagement(()=>{const page=builder();if(S.biz&&page.title===S.biz.n)page.rows.unshift({ic:'🧑‍💼',t:'İşletme yönetimi',d:'Ürünler, müşteri yorumları, çalışanlar ve rakipler',f:openBusinessManagement});if(S.biz&&[S.biz.n,'İŞLETME YÖNETİMİ','MÜŞTERİ YORUMLARI'].includes(page.title))page.rows.forEach(row=>row.cardClass=(row.cardClass||'')+' business-compact-row');return page})};
+pgOpen=function(builder){return pgOpenBeforeBusinessManagement(()=>{const page=builder();if(S.biz&&page.title===S.biz.n)page.rows.unshift({ic:'🧑‍💼',t:'İşletme yönetimi',d:'Ürün, çalışan ve tedarikçi kararları',f:openBusinessManagement});if(S.biz&&[S.biz.n,'İŞLETME YÖNETİMİ','MÜŞTERİ YORUMLARI'].includes(page.title))page.rows.forEach(row=>row.cardClass=(row.cardClass||'')+' business-compact-row');return page})};
