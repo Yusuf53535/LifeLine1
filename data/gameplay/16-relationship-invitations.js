@@ -47,3 +47,70 @@ function annualRelationshipInvitation(){
   else queueLifeChoice('Aile buluşması',p.n+' ailece birlikte yemek yiyip sohbet etmeyi öneriyor.',[{t:'Katıl',p:1,run:()=>{p.b=cl(p.b+5);apply({m:4});return 'Ailenle keyifli bir buluşma yaptın.'}},{t:'Bu kez katılma',run:()=> 'Bir sonraki buluşmada görüşmek üzere haber verdin.'}],()=>S.people.includes(p)&&!p.dead);
  }
 }
+
+// Family members don't need the player's permission to live their lives.
+const independentFamilyJobs=["Teknisyen","Aşçı","Ofis çalışanı","Satış danışmanı","Grafik tasarımcı","Muhasebe çalışanı"];
+function familyLifeMember(person){
+ return /^(Oğul|Kız|Kız kardeş|Erkek kardeş)$/.test(person.role);
+}
+function annualIndependentFamily(){
+ for(const person of S.people||[]){
+  if(person.dead||person.pa<18||!familyLifeMember(person))continue;
+  const profile=person.familyLife??={country:S.home,city:S.city};
+  const roll=Math.random();
+  if(!profile.job&&person.pa<65&&roll<.32){
+   profile.job=R(independentFamilyJobs);
+   line(person.n+" yeni işe başladı · "+profile.job,"good");
+  }else if(!profile.romance&&roll>=.32&&roll<.43){
+   profile.romance="İlişkisi var";
+   line(person.n+" yeni bir ilişkiye başladı.");
+  }else if(profile.romance==="İlişkisi var"&&person.pa>=23&&roll>=.43&&roll<.48){
+   profile.romance="Evli";
+   line(person.n+" evlendi.","good");
+  }else if(roll>=.48&&roll<.54){
+   const cities=CD[profile.country]?.cities||[];
+   const options=cities.filter(city=>city!==profile.city);
+   if(options.length){profile.city=R(options);line(person.n+" "+profile.city+" şehrine taşındı.")}
+  }else if(profile.job&&person.pa>=65){
+   profile.job="Emekli";
+  }
+ }
+ const relative=(S.people||[]).find(p=>!p.dead&&p.familyLife?.job&&p.familyLife.job!=="Emekli"&&p.b>=45);
+ if(!relative||Math.random()>=.15)return;
+ const fee=Math.round(3000*wm());
+ queueLifeChoice("Aileden taşınma desteği",relative.n+" eşyalarını taşımak için yardım istiyor.",[
+  {t:"Taşımaya yardım et",p:1,run:()=>{relative.b=cl(relative.b+6);apply({h:-2});return relative.n+" ile kutuları birlikte taşıdın."}},
+  {t:"Masrafa katkı yap",run:()=>{
+   if(S.p<fee)return "Masrafa katkı yapabilecek bakiyen yoktu.";
+   S.p-=fee;relative.b=cl(relative.b+5);return TL(fee)+" tutarında destek verdin.";
+  }},
+  {t:"Bu kez yardım edemem",run:()=>{relative.b=cl(relative.b-2);return "Başka birinden yardım istemesi gerekti."}}
+ ],()=>S.people.includes(relative)&&!relative.dead);
+}
+const nextYearBeforeIndependentFamily=nextYear;
+nextYear=function(){
+ const life=S,age=S?.age,result=nextYearBeforeIndependentFamily();
+ if(S===life&&S&&!S.dead&&S.age>age){annualIndependentFamily();render();pgDraw()}
+ return result;
+};
+$('next').onclick=nextYear;
+
+const continueBeforeIndependentFamily=contAs;
+contAs=function(child){
+ const life=S;
+ const siblings=(S.people||[]).filter(person=>person!==child&&(person.role==="Oğul"||person.role==="Kız"));
+ const result=continueBeforeIndependentFamily(child);
+ if(S===life)return result;
+ const carried=(S.people||[]).filter(person=>/kardeş/.test(person.role));
+ carried.forEach((person,index)=>{
+  const previous=siblings[index];
+  if(previous?.familyLife)person.familyLife={...previous.familyLife};
+  if(Number.isFinite(previous?.b))person.b=cl(previous.b);
+ });
+ if(child.familyLife?.job&&child.familyLife.job!=="Emekli"&&S.age>=18){
+  S.job={n:child.familyLife.job,s:Math.round(300000*wm())};
+  S.perf=50;
+ }
+ render();
+ return result;
+};
