@@ -1250,3 +1250,25 @@ for(const [premise,description] of darkSatirePremises){
   });
  }
 }
+
+// Rare fictional emergencies use their own selection chance, outside the ordinary pool.
+const rareLifeEmergencies=[
+ ["Yamaçta çökme","Yürüyüş yolunun bir kısmı çöktü. Toz bulutu yüzünden ileride ne olduğunu göremiyorsun.","Geri dön","Güvenli bir yerde bekle","Yamaç çökmesinde hayatını kaybettin."],
+ ["Gece tahliyesi","Kaldığın binada alarm çaldı. Koridorda hafif duman var.","Görevliye haber ver","Tahliye yönünü takip et","Bina yangınında hayatını kaybettin."],
+ ["Tünelde elektrik kesintisi","Tünelde trafik durdu ve ışıklar söndü. Acil durum anonsu bekleniyor.","Acil hattı ara","Anonsu dinle","Tüneldeki kazada hayatını kaybettin."],
+ ["Sahil tahliyesi","Fırtına nedeniyle sahil yolunun kapanacağı duyuruldu. Dalgalar kıyı duvarını aşıyor.","İç kesime yönel","Tahliye noktasına git","Kıyı taşkınında hayatını kaybettin."],
+ ["Sarsılan çatı","Bekleme salonunda tavandan parçalar düşmeye başladı.","Görevliye seslen","Tahliye çıkışına yönel","Çatı çökmesinde hayatını kaybettin."],
+ ["Sisli sefer","Feribot yoğun siste sertçe sarsıldı. Mürettebat yolculara anons yapıyor.","Mürettebatı dinle","Yolcu toplanma alanına geç","Deniz kazasında hayatını kaybettin."],
+ ["Sular yükseliyor","Şiddetli yağmurda alt geçide hızla su dolmaya başladı.","Geri çık","Yardım çağır","Ani su baskınında hayatını kaybettin."],
+ ["Kopan fırtına","Fırtına sırasında beklediğin durakta camlar çatladı.","Kapalı bir alana geç","Yardım ekiplerine haber ver","Fırtınada hayatını kaybettin."],
+ ["Raylarda duruş","Tren aniden durdu. Görevli acil tahliye için hazırlanmanızı istiyor.","Görevlinin yanında bekle","Tahliye anonsunu takip et","Demiryolu kazasında hayatını kaybettin."],
+ ["Dağ yolunda kar","Yoğun kar yüzünden yol kapandı. Yakındaki araçlardan yardım çağrısı geliyor.","Kurtarma ekibini ara","Belirlenen bekleme noktasına git","Kar fırtınasında hayatını kaybettin."],
+ ["Meydan boşaltılıyor","Meydandaki eski cephenin bir parçası koptu. Görevliler alanı boşaltıyor.","Uyarıyı yakındakilere ilet","Görevlilerin yönlendirmesine uy","Meydandaki yapı kazasında hayatını kaybettin."],
+ ["Köprü kapanışı","Köprü yaklaşımında şiddetli sarsıntı oldu ve trafik kesildi.","Uyarı anonsunu bekle","Görevlilere konumunu bildir","Köprü kazasında hayatını kaybettin."]
+];
+EV.push(...rareLifeEmergencies.map(([t,d,first,second,cause])=>({
+ a:[18,120],t,d,rareLifeRisk:true,once:true,
+ c:[first,second].map(label=>({t:label,m:"Kurtarma ekipleri bölgeye müdahale etti.",fx:{m:-5,h:-8},
+  run:()=>{if(Math.random()<.16)die(cause)}
+ }))
+})));
