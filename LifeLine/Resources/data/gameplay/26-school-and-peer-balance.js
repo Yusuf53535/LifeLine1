@@ -300,17 +300,18 @@ function openExtraCareer(c){
    {ic:"📋",t:c.offer||(c.id==="mafia"?"Görevleri incele":"Teklifleri incele"),d:"Yılda bir proje"+(cost?" · Maliyet "+TL(cost):""),f:()=>{
     if(!active()||state.workAge===S.age)return message(c.name,"Bu yıl yeni bir iş alamazsın.");
     modal("Gelen teklifler","İşi seç. Ücret ve deneyim sonuca bağlı.",c.projects.slice(0,rank+1).map((name,index)=>({
-     t:name,f:()=>{
+     t:name,sub:"Hazırlık masrafı: "+TL(cost+Math.round((6500+index*9500)*wm())),f:()=>{
       if(!active()||state.workAge===S.age)return;
-      if(cost>0&&S.p<cost)return message(c.name,"Bu işin masrafını karşılayacak bakiyen yok.");
-      state.workAge=S.age;S.p-=cost;
+      const projectCost=cost+Math.round((6500+index*9500)*wm());
+      if(S.p<projectCost)return message(c.name,"Bu işin masrafını karşılayacak bakiyen yok.");
+      state.workAge=S.age;S.p-=projectCost;
       if(c.id==="mafia"&&Math.random()<.07+index*.045){
        jailTerm(rnd(1,3),"Yeraltı görevi soruşturması");render();drawOcc();pgDraw();
        return message("Soruşturma","Mahkeme ceza verdi ve gruptaki görevin sona erdi.");
       }
       const success=Math.random()<.43+cl(S[c.skill])/210-index*.035+(teamBonus?.09:0);
       const payoutFactor=c.id==="music"&&enhanced?.85:c.id==="director"&&enhanced?1.45:c.id==="space"&&enhanced?1.15:1;
-      const payout=Math.round((success?70000+index*85000:15000)*payoutFactor*wm());
+      const payout=Math.round((success?38000+index*36000:2500)*payoutFactor*wm());
       S.p+=payout;state.experience+=success?1:0;S.perf=cl(S.perf+(success?5:-4));
       if(success&&["actor","model","music","director","racing"].includes(c.id))changePublicity(2+index);
       const outcomes={
@@ -323,7 +324,7 @@ function openExtraCareer(c){
       };
       const result=outcomes[c.id]?.[success?0:1]||(success?"İşi başarıyla tamamladın.":"İş beklediğin gibi gitmedi. Yalnızca temel ücret ödendi.");
       line(result+" "+TL(payout),success?"good":"bad");render();pgDraw();
-      message(name,result+" Ücret: "+TL(payout)+".");
+      message(name,result+" Gelir: "+TL(payout)+" · Masraf: "+TL(projectCost)+" · Net: "+TL(payout-projectCost));
      }
     })).concat([{t:"Vazgeç",p:1}]));
    }},
