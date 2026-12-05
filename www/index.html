@@ -2787,8 +2787,8 @@ bizYear=function(b){
   b.price=b.price==null?1:b.price;b.wage=b.wage==null?1:b.wage;b.mor=b.mor==null?60:b.mor;b.loan=b.loan||0;b.share=b.share||0;
   const bt=btOf(b),md=b.mod||{rev:0,exp:0};b.mod=null;
   const eco=Math.pow(S.eco||1,bt[4]),revF=[1.1,1,b.rep>=60?1.08:.8][b.price],cg=[.5,.4,.3][b.price],wg=[.8,1,1.3][b.wage];
-  const demandRoll=Math.random(),demand=demandRoll<.16?.42:demandRoll<.45?.79:1.08;
-  if(demandRoll<.16)line(L8("Talep sert düştü, satışlar yavaşladı.","Demand dropped sharply and sales slowed."),"bad");
+  const demandRoll=Math.random(),demand=demandRoll<.22?.24:demandRoll<.57?.57:demandRoll<.88?.88:1.15;
+  if(demandRoll<.22)line(L8("Talep sert düştü, satışlar yavaşladı.","Demand dropped sharply and sales slowed."),"bad");
   let rev=Math.round(b.inv*b.r*demand*(.82+Math.random()*.36)*(1+.12*b.emp)*(1+.32*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+Math.max(-.4,Math.min(.4,md.rev||0))));
   const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.22+.10*(b.br-1))),pay=Math.round(b.emp*(354000*wm())*wg),
     adc=b.ad?Math.round(b.inv*.03):0,ins=b.ins?Math.round(b.inv*.015):0,intr=Math.round(b.loan*countryEconomy(S.home||"Türkiye").loanRate);
@@ -2796,7 +2796,8 @@ bizYear=function(b){
   if(r<.07){extra=Math.round(b.inv*.05);line(L8("Vergi denetiminde ceza yedin. (-","You were fined in a tax audit. (-")+TL(extra)+")","bad")}
   else if(r<.12){extra=Math.round(b.inv*.06*(b.ins?.2:1));line((b.ins?L8("İşyerinde hasar oldu, sigorta büyük kısmını karşıladı. (-","There was damage; insurance covered most of it. (-"):L8("İşyerinde hasar oldu, tamirat gerekti. (-","There was damage and repairs were needed. (-"))+TL(extra)+")",b.ins?"":"bad")}
   else if(r<.2){const g=Math.round(rev*.15);rev+=g;line(L8("Büyük bir sipariş aldın! (+","You landed a big order! (+")+TL(g)+")","gold")}
-  const exp0=cogs+fixed+pay+adc+ins+intr+extra,gross=rev-exp0,tax=gross>0?Math.round(gross*.15):0,exp=exp0+tax,net=gross-tax,sh=net>0?Math.round(net*b.share):0,pn=net-sh;
+  const disruption=demandRoll<.22?Math.round(b.inv*.08):0;
+  const exp0=cogs+fixed+pay+adc+ins+intr+extra+disruption,gross=rev-exp0,tax=gross>0?Math.round(gross*.15):0,exp=exp0+tax,net=gross-tax,sh=net>0?Math.round(net*b.share):0,pn=net-sh;
   S.p+=pn;b.last=pn;b.total+=pn;b.ad=0;
   b.hist.push({y:S.age,rev,exp,net:pn,tax,sh,intr});if(b.hist.length>30)b.hist.shift();
   line(b.n+L8(" işletmesi bu yıl "," business this year: ")+(pn>=0?"+":"")+TL(pn)+(pn>=0?L8(" kâr"," profit"):L8(" zarar"," loss"))+L8(" (gelir "," (revenue ")+TL(rev)+L8(", gider ",", expenses ")+TL(exp)+")",pn>=0?"gold":"bad");
@@ -2806,7 +2807,7 @@ bizYear=function(b){
   b.mor=cl(b.mor+([28,60,88][b.wage]-b.mor)*.35+rnd(-4,4));
   if(b.mor<25&&b.emp>0&&Math.random()<.5){b.emp--;line(L8("Düşük moral yüzünden bir çalışanın istifa etti.","Low morale made an employee quit."),"bad")}
   b.rep=cl(b.rep+(pn>=0?rnd(0,3):-rnd(2,6))+(b.mor>=75?1:0)+(b.price===2&&b.rep<60?-2:0));
-  b.neg=pn<0?b.neg+1:0;
+  b.neg=pn<0?(b.neg||0)+1:0;
   if(b.neg>=3){S.biz=null;apply({m:-8});line(L8("İşletmen üst üste zarar edip iflas etti. (","Your business lost money repeatedly and went bankrupt. (")+fxTxt({m:-8})+")","bad");
     if(b.loan>0){const lost=Math.round(b.loan*.5);S.p-=lost;line(L8("Banka kredi borcunun bir kısmını senden tahsil etti. (-","The bank collected part of the loan from you. (-")+TL(lost)+")","bad")}return}
   if(S.biz&&!$("modal").classList.contains("on")&&Math.random()<.4)bizEvent();
