@@ -438,3 +438,83 @@ openActs=function(){
  return activitiesBeforePrison();
 };
 $("act").onclick=openActs;
+
+function openLifeCult(){
+ const life=S;
+ const active=()=>S===life&&!S.dead&&!(S.jail>0);
+ const refresh=()=>{render();pgDraw()};
+ const eligible=()=>active()&&S.age>=18;
+ const respond=(title,text)=>modal(title,text,[{t:"Kapat",p:1}]);
+ pgOpen(()=>{
+  if(!active())return{title:"TARİKAT",rows:[]};
+  const group=S.lifeCult;
+  if(!group){
+   const inherited=S.pendingLifeCult;
+   return {title:"TARİKAT",rows:inherited?[
+    {ic:"🗝️",t:"Yönetimi devral",d:inherited.members+" üye · "+inherited.generation+". nesil",f:()=>{
+     if(!eligible()||S.pendingLifeCult!==inherited)return respond("Devir","Yönetimi devralmak için 18 yaşını doldurmalısın.");
+     S.lifeCult=inherited;delete S.pendingLifeCult;line("Ailenden kalan tarikatı devraldın.","gold");refresh();
+    }},
+    {ic:"🚪",t:"Devri reddet",d:"Topluluk kendi yönetimini seçer",f:()=>modal("Devri reddet","Yönetimi topluluğa bırakmak istiyor musun?",[
+     {t:"Reddet",f:()=>{if(eligible()&&S.pendingLifeCult===inherited){delete S.pendingLifeCult;refresh()}}},
+     {t:"Vazgeç",p:1}
+    ])}
+   ]:[{ic:"🕯️",t:"Tarikat kur",d:"Kurgusal topluluk · 18 yaş ve üzeri",f:()=>{
+    if(!eligible())return respond("Tarikat","Topluluğu kurmak için 18 yaşını doldurmalısın.");
+    if(!S.lifeCult&&!S.pendingLifeCult){S.lifeCult={generation:1,members:3,morale:55,fee:0,treasury:0,actions:{}};line("Üç üyeyle küçük bir topluluk kurdun.","gold");refresh()}
+   }}]};
+  }
+  const valid=()=>eligible()&&S.lifeCult===group;
+  const action=(ic,t,d,key,applyAction)=>({ic,t,d,disabled:group.actions[key]===S.age,f:()=>{
+   if(!valid()||group.actions[key]===S.age)return;
+   group.actions[key]=S.age;const result=applyAction();
+   line(result,"good");refresh();respond(t,result);
+  }});
+  return {title:"TARİKAT",intro:'<div class="sports-stats"><b>'+group.generation+'. nesil · '+group.members+' üye</b><p>Moral %'+group.morale+' · Kasa '+TL(group.treasury)+'</p></div>',rows:[
+   action("📣","Tanışma toplantısı yap","Yeni üyeler katılabilir","invite",()=>{
+    const joined=rnd(0,Math.max(1,Math.round(group.morale/16)));
+    group.members+=joined;return joined?joined+" kişi topluluğa katıldı.":"Bu toplantıda yeni üye çıkmadı.";
+   }),
+   action("🗣️","Üye toplantısı yap","Üye moralini yükselt","meeting",()=>{
+    group.morale=cl(group.morale+8);return "Üyelerin görüşlerini dinledin. Topluluğun morali yükseldi.";
+   }),
+   {ic:"🧾",t:"Aidatı ayarla",d:"Üye başına yıllık "+TL(group.fee),f:()=>modal("Yıllık aidat","Yüksek aidat kasayı büyütür ama bazı üyeler ayrılabilir.",[0,500,1500].map(fee=>({
+    t:TL(fee),f:()=>{if(valid()){group.fee=fee;refresh()}}
+   })).concat([{t:"Vazgeç",p:1}]))}
+  ]};
+ });
+}
+spec=function(){
+ pgOpen(()=>({title:"ÖZEL KARİYERLER",rows:[
+  ...specialCareerCatalog(),
+  {ic:"🕯️",t:"Tarikat",d:S.pendingLifeCult?"Aileden kalan yönetim teklifi":"Topluluğu kur ve yönet",f:openLifeCult}
+ ]}));
+};
+if(specialCareerRow)specialCareerRow[3]=spec;
+
+const nextYearBeforeLifeCult=nextYear;
+nextYear=function(){
+ const life=S,age=S?.age,result=nextYearBeforeLifeCult();
+ if(S!==life||!S||S.dead||S.age<=age||!S.lifeCult)return result;
+ const group=S.lifeCult;
+ const pressure=group.fee===1500?6:group.fee===500?2:0;
+ group.morale=cl(group.morale-pressure);
+ const departures=group.morale<40?Math.min(group.members,Math.max(1,Math.floor(group.members*.12))):0;
+ group.members-=departures;
+ group.treasury+=group.members*group.fee;
+ if(departures)line(departures+" üye topluluktan ayrıldı.","bad");
+ if(group.fee)line("Topluluk kasasına yıllık "+TL(group.members*group.fee)+" aidat girdi.","gold");
+ render();pgDraw();return result;
+};
+$("next").onclick=nextYear;
+const continueBeforeLifeCult=contAs;
+contAs=function(child){
+ const life=S,group=life?.lifeCult||life?.pendingLifeCult;
+ const result=continueBeforeLifeCult(child);
+ if(S!==life&&group){
+  S.pendingLifeCult={...group,generation:group.generation+1,actions:{}};
+  line("Ailenden kalan tarikatın yönetim teklifi Özel Kariyerler menüsünde.","gold");
+  render();
+ }
+ return result;
+};
