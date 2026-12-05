@@ -835,7 +835,13 @@ function nextYear(){
   render();
   if(forced){choose(forced);return}
   if(S.partner&&a>=18&&Math.random()<cheatP()){choose(cheatEv());return}
-  if(fresh.length&&Math.random()<.65){choose(R(fresh));return}
+  const yearsSinceEvent=a-(S.lastRandomEventAge??-Infinity);
+  if(fresh.length&&yearsSinceEvent>=2){
+    const rare=fresh.filter(event=>event.rareLifeRisk);
+    const ordinary=fresh.filter(event=>!event.rareLifeRisk);
+    const event=rare.length&&Math.random()<.006?R(rare):ordinary.length&&Math.random()<.38?R(ordinary):null;
+    if(event){S.lastRandomEventAge=a;choose(event);return}
+  }
   line(R(["Sakin bir yıl geçirdin.","Hayat olağan akışında.","Bu yıl pek bir şey olmadı.","Günler birbirini kovaladı."]));
   check();
 }
