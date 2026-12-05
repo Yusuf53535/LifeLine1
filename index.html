@@ -1864,8 +1864,8 @@ const portVal=()=>{initMkt();return MK_ALL.reduce((t,m)=>t+(S.inv[m.id]||0)*S.px
 const portCost=()=>MK_ALL.reduce((t,m)=>t+(S.cost[m.id]||0),0);
 function financeCashflow(){
   const salary=S.job?salaryBreakdown(S.job.s).net:0,pension=!S.job&&S.age>=65?Math.round(250000*wm()):0;
-  const fans=S.socialMedia&&S.socialMedia.lifefans,social=S.age>=18&&fans?fans.followers*lifeFansMonthlyFee(fans)*12*.8:0;
-  const rental=typeof propertyRent==="function"?(S.propertyUnits||[]).filter(u=>u.rented).reduce((sum,u)=>sum+propertyRent(u),0):0;
+  const fans=S.socialMedia&&S.socialMedia.lifefans,social=S.age>=18&&fans?lifeFansAnnualRevenue(fans,fans.followers):0;
+  const rental=typeof propertyRent==="function"?(S.propertyUnits||[]).filter(u=>u.rented).reduce((sum,u)=>sum+(typeof tenantRent==="function"?tenantRent(u):propertyRent(u)),0):0;
   const income=Math.round((salary+pension+social+rental)/12),expenses=Math.round((S.age>=18?yearlyCost(true).t:0)/12);return{income,expenses,net:income-expenses,annualIncome:Math.round(salary+pension+social+rental)};
 }
 function financeDonut(flow){
@@ -2790,7 +2790,7 @@ bizYear=function(b){
   const demandRoll=Math.random(),demand=demandRoll<.16?.42:demandRoll<.45?.79:1.08;
   if(demandRoll<.16)line(L8("Talep sert düştü, satışlar yavaşladı.","Demand dropped sharply and sales slowed."),"bad");
   let rev=Math.round(b.inv*b.r*demand*(.82+Math.random()*.36)*(1+.12*b.emp)*(1+.32*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+Math.max(-.4,Math.min(.4,md.rev||0))));
-  const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.19+.10*(b.br-1))),pay=Math.round(b.emp*(354000*wm())*wg),
+  const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.22+.10*(b.br-1))),pay=Math.round(b.emp*(354000*wm())*wg),
     adc=b.ad?Math.round(b.inv*.03):0,ins=b.ins?Math.round(b.inv*.015):0,intr=Math.round(b.loan*countryEconomy(S.home||"Türkiye").loanRate);
   let extra=0;const r=Math.random();
   if(r<.07){extra=Math.round(b.inv*.05);line(L8("Vergi denetiminde ceza yedin. (-","You were fined in a tax audit. (-")+TL(extra)+")","bad")}
@@ -3065,7 +3065,7 @@ function yearlyCost(nn){
   const net=S.job?salaryBreakdown(S.job.s).net:S.age>=65?Math.round(250000*wm()):0;
   const scale=(CD[country]||CD["Türkiye"]).cf*Math.min(e.prices,e.wages*1.15);
   // Everyday spending follows affordable living standards, not full market rent.
-  const budget=net>0?net:96000*scale;
+  const budget=Math.max(net,96000*scale);
   const owned=S.assets.some(n=>HOMES.includes(n)&&!(S.rent&&S.rent[n]));
   const parents=(S.people||[]).some(q=>!q.dead&&(q.role==="Anne"||q.role==="Baba"));
   if(S.street)add("temel yaşam",Math.min(budget*.16,36000*scale));
@@ -3077,7 +3077,7 @@ function yearlyCost(nn){
     add("yemek",budget*(S.married?GAME_BALANCE.living.marriedFood:GAME_BALANCE.living.food));add("faturalar ve ulaşım",budget*(S.married?GAME_BALANCE.living.marriedBills:GAME_BALANCE.living.bills));
   }
   const children=(S.people||[]).filter(q=>!q.dead&&(q.role==="Oğul"||q.role==="Kız")&&q.pa<18).length;
-  add("çocuk giderleri",children*Math.min(budget*.05,36000*scale));
+  add("çocuk giderleri",children*Math.min(budget*.065,48000*scale));
   if(S.age>=50)add("sağlık",Math.min(budget*.04,(S.age-45)*600*scale));
   add("mülk ve araç bakımı",S.assets.reduce((sum,n)=>sum+(UPKEEP[n]||0),0)*Math.min(e.prices,e.wages*1.15));
   if(S.p<0)add("borç faizi",Math.min(-S.p*.04,net>0?net*.08:5000*scale));
@@ -3262,6 +3262,11 @@ function socialVerificationRow(id,account){
   const description=account.verified?"Hesabın doğrulandı":account.verificationYear===S.age?"Gelecek yıl yeniden başvurabilirsin":ready?"Şartlar tamamlandı · Ücretsiz başvur":target.toLocaleString("tr-TR")+" "+label+" ve "+requiredPosts+" "+postLabel+" gerekli · "+Math.min(posts,requiredPosts)+"/"+requiredPosts+" "+postLabel;
   return{ic:"✔️",t:"Mavi tik başvurusu",d:description,disabled:!!account.verified||!ready||account.verificationYear===S.age,after:'<div class="verification-progress"><div class="verification-progress-label"><span>'+target.toLocaleString("tr-TR")+' '+label+' hedefine ulaş</span><b>'+followers.toLocaleString("tr-TR")+' / '+target.toLocaleString("tr-TR")+'</b></div><div class="verification-progress-track" role="progressbar" aria-label="'+platform.followersLabel+' hedefi" aria-valuemin="0" aria-valuemax="'+target+'" aria-valuenow="'+Math.min(target,followers)+'"><i style="width:'+percent+'%"></i></div></div>',f:()=>applySocialVerification(id)};
 }
+function lifeFansAnnualRevenue(account,audience){
+  const fee=lifeFansMonthlyFee(account);
+  const conversion=.06/(1+fee/250);
+  return Math.round(Math.max(0,audience)*conversion*fee*12*.8);
+}
 function lifeFansMonthlyFee(account){return Math.max(0,Number(account.subscriptionFee)||0)}
 function setLifeFansSubscription(){
   const life=S,account=S.socialMedia&&S.socialMedia.lifefans;if(!account||S.dead||S.age<18)return;
@@ -3339,7 +3344,7 @@ function syncPropertyUnits(){
   return S.propertyUnits;
 }
 function propertyValue(unit){const x=ALLA.find(a=>a.n===unit.name);return Math.round(x.c*(.55+.45*unit.condition/100)*.85)}
-function propertyRent(unit){const x=ALLA.find(a=>a.n===unit.name);return Math.round(x.c*.05*(.5+unit.condition/200))}
+function propertyRent(unit){const x=ALLA.find(a=>a.n===unit.name);return Math.round(x.c*.032*(.5+unit.condition/200))}
 function updatePropertyRentFlags(){
   S.rent=S.rent||{};const units=syncPropertyUnits();
   [...new Set(units.map(u=>u.name))].forEach(name=>{if(units.filter(u=>u.name===name).every(u=>u.rented))S.rent[name]=1;else delete S.rent[name]});
@@ -3479,7 +3484,7 @@ function advanceSocialMedia(){
     if(id==="lifefans"){const fee=lifeFansMonthlyFee(account);gain=Math.round(gain*(fee>0?GAME_BALANCE.paidFanAcquisition:1)/(1+fee/100));if(fee>0)gain-=Math.round(account.followers*(GAME_BALANCE.fanChurn+Math.min(.20,fee/2500)))}
     account.followers=Math.max(0,account.followers+gain);gain=account.followers-before;account.year=S.age;account.yearPosts=0;
     const platform=SOCIAL_PLATFORMS.find(p=>p.id===id);messages.push((platform?platform.name:id)+": "+(gain>=0?"+":"")+gain.toLocaleString("tr-TR")+" "+(platform?platform.followersLabel.toLocaleLowerCase("tr-TR"):"takipçi")+" · Toplam "+account.followers.toLocaleString("tr-TR"));
-    if(id==="lifefans"&&lifeFansMonthlyFee(account)>0&&S.age>=18){const income=Math.round((before+account.followers)/2*lifeFansMonthlyFee(account)*12*.8);S.p+=income;account.subscriptionIncome=income;messages.push("LifeFans abonelik geliri: +"+TL(income)+" (%20 komisyon sonrası)")}
+    if(id==="lifefans"&&lifeFansMonthlyFee(account)>0&&S.age>=18){const income=Math.round(lifeFansAnnualRevenue(account,(before+account.followers)/2));S.p+=income;account.subscriptionIncome=income;messages.push("LifeFans abonelik geliri: +"+TL(income)+" (%20 komisyon sonrası)")}
   });
   if(messages.length){line("Sosyal medya: "+messages.join(" · "),"good");render()}
   Object.keys(S.socialMedia).forEach(maybeSocialSponsorship);
