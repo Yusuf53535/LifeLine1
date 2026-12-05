@@ -1157,3 +1157,96 @@ EV.push(...ambiguousLifeEvents.map(([scope,t,d,first,second],index)=>{
  });
  return {a:context.age,t,d,f:context.eligible,c:[choice(first,true),choice(second,false)]};
 }));
+
+// Original satirical premises. Seven institutional responses create distinct variants for each premise.
+const darkSatirePremises=[
+ ["Kayıp eşya ihalesi","Kayıp eşya bürosu kasasını kaybetti."],
+ ["Asansör kariyeri","Altı aydır bozuk olan asansör, personel sicilinde terfi etti."],
+ ["Sessizlik faturası","Apartman yönetimi sessizlik saatinde hoparlör kiraladı."],
+ ["Kaldırım müzesi","Tamir edilmeyen kaldırım taşı kültür varlığı ilan edildi."],
+ ["Kuruyan çeşme","Çeşme susuz kaldı. Su tasarrufu rekoru ona yazıldı."],
+ ["Pahalı indirim","Marketin indirim etiketleri üründen daha pahalıya basıldı."],
+ ["Boş koltuk anketi","Otobüs hattını kaldırınca gecikme şikâyetleri sıfıra indi."],
+ ["Kayıp sıra numarası","Sıra cihazı sıra beklemekten şikâyet edip kapanmış."],
+ ["Boyasız çizgi","Bisiklet yolunun çizilmesi için boya bütçesi yetmedi."],
+ ["Kilitli kamu masası","Danışma masası halka ayrılmış ama anahtarı yüklenicide."],
+ ["Aidat paradoksu","Aidat toplamak için aidat isteyen bir hizmet satın alındı."],
+ ["Çöpsüz rapor","Çöp kutularını kaldırınca toplanan çöp miktarı düştü."],
+ ["Ampul komisyonu","Yanan ampulü değiştirmek için üç müdür görevlendirildi."],
+ ["Su sayacının tatili","Arızalı sayaç, tüketimi ölçemediği için çevre ödülüne aday."],
+ ["İptal damgası","İptal formu, iptal damgası bulunmadığı için iptal edilemiyor."],
+ ["Gecikme alarmı","Gecikme alarmı çalışınca ekip alarmın sesini kısmakla uğraştı."],
+ ["Kargo sandalyesi","Teslim edilemeyen paketler toplantı salonunu doldurdu."],
+ ["Yırtık garanti","Tamirci garanti belgesini tamir edilmesi gereken parça sanmış."],
+ ["Yanlış yönde tabela","Çıkış tabelası, doğrudan kapalı depoyu gösteriyor."],
+ ["Emanet anahtar","Anahtar kutusunu açan anahtar kutunun içinde saklanıyor."],
+ ["Kahve bütçesi","Kahve makinesinin bütçesi var ama kahvenin bütçesi yok."],
+ ["Çifte toplantı","Toplantı sayısını azaltma toplantısı iki ayrı oturuma bölündü."],
+ ["Sıfır kâğıt","Kâğıtsız çalışma talimatı otuz sayfa basıldı."],
+ ["Fotoğraf izni","Fotoğraf çekim iznini almak için izinsiz fotoğraf istediler."],
+ ["Boş depo sayımı","Depo boş çıktığı için sayım ekibine hız primi verildi."],
+ ["Yarım şemsiye","Yağmurdan korunmak için kurulan tentenin altında su birikiyor."],
+ ["Kapanan pencere","Pencereyi tamir edemeyince duvara pencere resmi çizildi."],
+ ["Ters yürüyen bant","Yürüyen bant ters çalışıyor. Bakım listesinde spor alanı olarak görünüyor."],
+ ["Kiralık gölge","Parkın tek ağaç gölgesi etkinlik alanı olarak kiraya verilmiş."],
+ ["Raf ömrü denetimi","Denetim ekibi tarihi geçmiş denetim raporunu buldu."],
+ ["Duyuru zili","Zilin bozuk olduğunu bildirmek için zili çalman gerekiyor."],
+ ["Sahte navigasyon","Yeni harita servisi yolu kapalı binadan geçiriyor."],
+ ["Tatil formu","İzin formunu imzalayan görevli izinde."],
+ ["Kayıp imza","İmzayı bulamadıkları için dosyadaki bütün imzaları yeniden topluyorlar."],
+ ["Sökülen bank","Park bankı, pahalı göründüğü için depoya kaldırıldı."],
+ ["Gürültü ödülü","Gürültüsüz mahalle ödülü için davulcular çağrıldı."],
+ ["Merdiven ruhsatı","Binanın ikinci katına çıkmak için merdiven kullanma belgesi isteniyor."],
+ ["Islak paspas","Kaymayı önleyen paspasın altı sabunlu suyla yıkanmış."],
+ ["Silinmeyen yazı","Silinebilir beyaz tahtaya kalıcı kalemle kullanma talimatı yazılmış."],
+ ["Çıkmayan fiş","Fiş vermeyen makine için fiş talebi açman gerekiyor."],
+ ["Patlak top","Patlayan antrenman topu satın alma listesinde dayanıklılık örneği oldu."],
+ ["Pano nöbeti","Nöbet listesinde nöbet listesini bekleyen biri var."],
+ ["Yarım kapanış","Kapanış töreni bitmeden binanın kapısı kilitlendi."],
+ ["Boş defile","Modeller gelmeden yapılan defile, görünmez koleksiyon olarak tanıtıldı."],
+ ["Kırık tarayıcı","Arızalı tarayıcı için arıza raporu taranıp gönderilecek."],
+ ["Boş dolap","Temizlik malzemesi dolabı çok temiz. İçinde hiçbir malzeme yok."],
+ ["Uzayan kısa yol","Kısa yol tabelası sürücüleri üç kez aynı kavşağa getiriyor."],
+ ["Kapanmayan kapı","Kapıyı açık buldukları için kapının kapatılmasına gerek olmadığına karar verdiler."],
+ ["Tören pastası","Kemer sıkma kutlamasında pastanın yalnızca süsü sipariş edilmiş."],
+ ["Ay sonu kâğıdı","Muhasebe bütçeyi açıklamaya yetecek kâğıt bulamadı."],
+ ["Borsa tahtası","Yanlış yazılan rakamı düzeltmek yerine tahtanın üstüne çerçeve taktılar."],
+ ["Ücretsiz su kuyruğu","Ücretsiz su noktasında beklemek için ücretli sıra numarası satılıyor."],
+ ["Kırık kronometre","Hiç ilerlemeyen kronometre en iyi süreyi kaydetmiş."],
+ ["Ödünç pil","Acil durum fenerlerinin pilleri kutlama ışıklarına takılmış."],
+ ["Kaldırılmış şikâyet kutusu","Kutu dolunca şikâyet almayan bina ilan edildi."]
+];
+const darkSatireResponses=[
+ ["Tutanak","Olayı tutanağa geçirdiler. Tutanakta olayın yaşanmadığı yazıyor.",
+  "Karşı görüş yaz","Dosyaya eklediler. Dosya artık kendiyle tartışıyor.",
+  "Bir kopya iste","Sana tutanağın boş şablonunu verdiler."],
+ ["Ödül","Sorunu çözmek yerine çözüm önerisi yarışması açtılar.",
+  "En kısa öneriyi ver","Önerin tek cümleydi. Jüri değerlendirmek için bir alt komisyon kurdu.",
+  "Ödül törenine git","Kazanan öneri okunamadı. Mikrofon için ayrı ihale gerekiyormuş."],
+ ["Sigorta","Görevli sorunun sigortasının olduğunu ama sigorta dosyasının kayıp olduğunu söyledi.",
+  "Dosya numarasını ara","Dosya bulundu. Üzerinde ‘dosya kaybı kapsam dışı’ yazıyor.",
+  "Yeni dosya aç","Başvurun sıraya girdi. Tahmini yanıt tarihi dosyanın emeklilik günü."],
+ ["Açıklama","İdare açıklama hazırlamış. Açıklamayı gören tek kişi, yanlışlıkla kendisine e-posta atan yazar.",
+  "Açıklamayı sor","Sana son sürümü gösterdiler. İlk sürümden kalan tek kelime ‘geçici’.",
+  "Yerinde incele","Sorun hâlâ oradaydı. Açıklamadan daha uzun ömürlü çıktı."],
+ ["Arşiv","Sorun geçmiş yılların arşivine alındı. Orada aynı konuda dört boş klasör daha var.",
+  "Klasörleri karşılaştır","Her yıl kapağı değiştirmişler. İçerik hep aynı kalmış.",
+  "Arşivciye danış","Arşivci beşinci klasörü açtı. Bu kez kapağında senin adın var."],
+ ["Denetim","Denetim ekibi olay yerine geldi. Sorunu görmemek için incelemeyi uzaktan yaptı.",
+  "Fotoğraf gönder","Raporda fotoğrafın çözünürlüğü incelendi. Sorunun kendisine sıra gelmedi.",
+  "İncelemeye katıl","Denetçi seni tanık yazdı. Sonra tanıkların soru sormasının yasak olduğunu söyledi."],
+ ["Bütçe","Sorunu gidermeye ayrılan para, sorunun neden giderilemediğini anlatan broşüre harcanmış.",
+  "Broşürü iste","Son baskı bittiği için yeni broşür ödeneği talep etmen gerekti.",
+  "Tek sayfalık özet öner","Öneriyi beğendiler. Özeti tanıtmak için ikinci broşürü planladılar."]
+];
+for(const [premise,description] of darkSatirePremises){
+ const variantTitles=darkSatireResponses.map(([label])=>premise+" · "+label);
+ for(const [label,spin,first,firstResult,second,secondResult] of darkSatireResponses){
+  const title=premise+" · "+label;
+  EV.push({
+   a:[18,120],t:title,d:description+" "+spin,
+   f:()=>!variantTitles.some(title=>Object.hasOwn(S.eventLastAge||{},title)),
+   c:[{t:first,m:firstResult,fx:{m:1,z:1}},{t:second,m:secondResult,fx:{m:2}}]
+  });
+ }
+}
