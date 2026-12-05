@@ -394,3 +394,47 @@ pgOpen=function(builder){
   return page;
  });
 };
+
+function openPrisonActivities(){
+ const life=S;
+ const available=()=>S===life&&!S.dead&&S.jail>0;
+ if(!available())return;
+ pgOpen(()=>{
+  if(!available())return{title:"HAPİSHANE",rows:[]};
+  const prison=S.prisonActivities??={bond:40,used:{}};
+  const activity=(ic,t,d,key,act)=>({
+   ic,t,d:prison.used[key]===S.age?"Bu yıl tamamlandı":d,
+   disabled:prison.used[key]===S.age,
+   f:()=>{
+    if(!available()||prison.used[key]===S.age)return;
+    prison.used[key]=S.age;
+    const result=act();
+    line(result,"good");render();pgDraw();
+    modal(t,result,[{t:"Kapat",p:1}]);
+   }
+  });
+  return{title:"HAPİSHANE",intro:'<div class="sports-stats"><b>Kalan ceza: '+S.jail+' yıl</b><p>Koğuş ilişkileri: %'+prison.bond+'</p></div>',rows:[
+   activity("🧰","Atölyede çalış","Küçük ücret kazan · Yorucu","work",()=>{
+    const fee=Math.round(4500*wm());S.p+=fee;apply({h:-2});
+    return "Atölyede çalışıp "+TL(fee)+" kazandın.";
+   }),
+   activity("📚","Derse katıl","Zekâyı geliştir","study",()=>{
+    apply({z:3});return "Kütüphane dersinde yeni konular öğrendin.";
+   }),
+   activity("💬","Koğuşta sohbet et","Diğer mahkûmlarla bağ kur","social",()=>{
+    const wentWell=Math.random()<.65+prison.bond/400;
+    prison.bond=cl(prison.bond+(wentWell?7:-4));apply({m:wentWell?3:-1});
+    return wentWell?"Koğuşta ortak bir konu bulup sohbet ettiniz.":"Sohbet gerildi. Konuyu uzatmadan odana döndün.";
+   }),
+   activity("🏃","Avluda egzersiz yap","Sağlığını destekle","exercise",()=>{
+    apply({h:3,m:1});return "Avluda yürüyüp egzersiz yaptın.";
+   })
+  ]};
+ });
+}
+const activitiesBeforePrison=openActs;
+openActs=function(){
+ if(S&&!S.dead&&S.jail>0){PG=[];return openPrisonActivities()}
+ return activitiesBeforePrison();
+};
+$("act").onclick=openActs;
