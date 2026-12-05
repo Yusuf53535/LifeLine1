@@ -252,3 +252,20 @@ EV.push({
    run:()=>{if(Math.random()<.15)die("Bombardımanda hayatını kaybetti.");}}
  ]
 });
+
+const quickLifeSurprises=[
+ [8,"Mahallenin en kötü resmi","Mahalle şenliği yanlışlıkla en kötü resme de ödül vereceğini duyurdu.","Resmini gönder","Jüri resmi ters asmış. Ödülü de ters tutarak aldın.","Sergiyi gez","Sonunculuk ödülü en çok konuşulan eser oldu."],
+ [12,"Eleştiri defteri","Kafedeki görüş defterinde herkes aynı kalemi çalmakla suçlanıyor.","Bir yorum bırak","Yorumu kaşığın arkasına yazman istendi.","Kalemi sor","Garson, görüşlerin kayda geçtiğini ama kalemin geçmediğini söyledi."],
+ [18,"Kullanım kılavuzu cenazesi","Tamirci, eski cihazının artık çalışmayacağını söyleyip kılavuzunu törenle sana iade etti.","Cihazı geri al","Eve gidince cihaz bir kez çalıştı. Tamirci bunu vedalaşma saydı.","Geri dönüşüme bırak","Tamirci teşekkür etti. Kılavuzu dükkânda emsal karar olarak saklıyor."],
+ [10,"Kayıp eşya açık artırması","Mahalle panosuna göre sahipsiz üç eşya takasa çıkıyor. Birinin üstünde senin adın var.","Etiketi göster","Eşyanı geri aldın. Üzerindeki isim, önceki sahibinin de sen olduğunu kanıtladı.","Takası izle","En çok ilgiyi adının yazılı olduğu boş kutu gördü."],
+ [18,"Mahallede sessizlik saati","Apartman yönetimi sessizlik saatini duyurmak için hoparlör kiralamış.","Sesi kısmasını iste","Yönetici son anonsunu fısıltıyla yaptı ama hoparlör hâlâ açıktı.","Duyuru bitene kadar bekle","Sessizlik saati başlamadan hoparlörün pili bitti."],
+ [8,"Ücretsiz kurabiye şartı","Bir etkinlikte son kurabiyeyi almak için tarifini tahmin etmen gerekiyor.","Tahminini söyle","Tarifi tutturamadın. Kurabiyenin kimin getirdiğini de kimse bilmiyordu.","Tarifi sor","Görevli tarif kutusunu açınca içinden ikinci kurabiye çıktı."],
+ [18,"Yılın şikâyeti","Belediye en çok şikâyet alan kaldırım taşına numara verip onu tanıtım broşürüne ekledi.","Taşı ziyaret et","Taş yerinde değildi. Tamir sırasını beklemek için depoya alınmış.","Bir fotoğraf iste","Belediye aynı boşluğu üç açıdan fotoğraflayıp gönderdi."],
+ [12,"Kaybolan alkış","Amatör tiyatroda oyuncular selam verirken ses sistemi yanlışlıkla yağmur kaydı çaldı.","Yine de alkışla","Oyuncular şemsiyelerini açıp bir kez daha selam verdi.","Gösteriyi izle","Programda yağmurun sürpriz konuk olarak yazıldığını gördün."]
+];
+EV.push(...quickLifeSurprises.map(([min,t,d,first,firstResult,second,secondResult],index)=>({
+ a:[min,120],t,d,c:[
+  {t:first,m:firstResult,fx:index%2?{m:1,z:1}:{m:3,h:-1}},
+  {t:second,m:secondResult,fx:index%2?{m:3,h:-1}:{m:1,z:1}}
+ ]
+})));
