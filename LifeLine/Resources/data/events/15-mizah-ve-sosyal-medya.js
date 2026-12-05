@@ -1272,3 +1272,33 @@ EV.push(...rareLifeEmergencies.map(([t,d,first,second,cause])=>({
   run:()=>{if(Math.random()<.16)die(cause)}
  }))
 })));
+
+// Individually written dilemmas. Each choice has its own consequence.
+const originalDarkComedyEvents=[
+ [18,"Açık artırmada aile fotoğrafı","İkinci el pazarda eski aile fotoğrafını buldun. Satıcı çerçeveyi değerli sanıyor.","Fotoğrafı iste","Satıcı çerçeveyi kendine sakladı. Aileni bedavaya geri aldın.",{m:3},"Alıcıyı bekle","Biri çerçeveyi aldı, fotoğrafını poşetini sağlamlaştırmak için kullandı.",{m:-2}],
+ [18,"İptal edilen kahramanlık","Komşunun kedisini balkondan indirdin. Ödül töreninde kurtarılan kedinin aslında orada yaşadığı söylendi.","Ödülü geri ver","Tören iptal edildi. Kedi bütün etkinliği kendi balkonundan izledi.",{m:1,honor:2},"Kediyi sahneye çağır","Kedi sahneye çıkmadı. Basın bunu ödülü protesto etmesi olarak yorumladı.",{m:3}],
+ [18,"Taziye çiçeğinin ikinci işi","Çiçekçi, doğum günü buketindeki siyah kartın aceleyle karıştığını söyledi.","Kartı değiştir","Yeni kartta yaş yazıyordu. Doğum günü sahibi siyah kartı tercih etti.",{m:2},"Kartı olduğu gibi ver","Arkadaşın sağlığını arayıp soran ilk kişinin çiçekçi olduğunu söyledi.",{m:-1}],
+ [18,"Acil çıkış manzarası","Ev ilanında deniz manzarası yazıyor. Deniz yalnızca yangın merdiveninin dördüncü basamağından görünüyor.","Manzarayı kontrol et","Emlakçı beşinci basamakta manzara kaybolunca seni geri indirdi.",{m:1,z:1},"İlanı geç","Bir sonraki ilan ‘güneş alan ev’ yazıyordu. Fotoğrafta bir masa lambası vardı.",{m:2}],
+ [16,"Geleceğe bırakılan şifre","Okulun zaman kapsülü açıldı. İçinden 15 yıl önce unutulmuş bir Wi-Fi şifresi çıktı.","Ağı kontrol et","Okul ağı hâlâ şifreyi kullanıyordu. Müdür hemen değiştirdi.",{z:2},"Kapsüle geri koy","Bir sonraki nesle güçlü bir şifre ve zayıf bir güvenlik politikası bıraktın.",{m:2}],
+ [18,"Bağışlanan sandalye","Kültür merkezi eski sandalyene bağışçı plaketi takmış. Aynı sandalyeyi salonda kullanmak için bilet istiyorlar.","Ücretsiz oturmayı sor","Sandalye üzerinde ismin olduğunu kabul ettiler. Biletin üzerinde de olması gerekiyormuş.",{m:-1,z:1},"Ayakta izle","Sandalye tam gösterinin ortasında kırıldı. Bağışın ilk kez alkış aldı.",{m:3}],
+ [18,"Aile grubunda arşiv kazısı","Bir akraban yıllar önceki tartışmayı grup aramasında bulup kaldığı yerden cevapladı.","Konuyu kapatmaya çalış","Herkes eski mesajları okumaya başladı. Tartışmanın sebebini hiçbiriniz hatırlamıyordunuz.",{m:-2},"Yalnızca tarihi hatırlat","Tarihi görünce aile grubunda ilk kez herkes aynı anda sustu.",{m:2}],
+ [18,"Üçüncü asansör düğmesi","Asansörün hiçbir yere gitmeyen düğmesine bina yönetimi ‘gelecek yatırımı’ etiketi yapıştırdı.","Bakım kaydını iste","Düğme dokuz yıl önce takılmış. Geleceğin teslim tarihi belirtilmemiş.",{z:1},"Düğmeye bas","Asansörün ışığı söndü. Aradığın gelecek iki saniye sürdü.",{m:2,h:-1}],
+ [18,"Köpeğin referansı","Köpeğini parkta üç yıldır gören biri seni ilk kez insan olarak tanıdı.","Kendini tanıt","Adını duyunca ‘Demek öyle birinin köpeği değilmiş’ dedi.",{m:2},"Köpeği tanıştır","Köpeğin zaten onu tanıyordu. Yeni gelen sensin.",{m:3}],
+ [18,"Cüzdanın ikinci vasiyeti","Eski cüzdanının gizli cebinden kendine yazdığın ‘Buraya para koy’ notu çıktı.","Notu sakla","İlk mali planın yıllar sonra hâlâ geçerli çıktı.",{m:2},"Notu bugüne tarihle","Yıllar sonra açacağın yeni bütçe krizini hazırladın.",{m:1,z:1}],
+ [12,"Kara tahta vedası","Okul eski kara tahtayı çöpe attı. Tahta son gün boyunca ‘silinmedi’ diye yoklamada ayrı sayıldı.","Tahtaya son mesaj yaz","Temizlik görevlisi yazıyı silmedi. İlk kez bir okul kuralı bozulmadan korundu.",{m:3},"Tahtanın fotoğrafını çek","Fotoğrafın ortasında silinmemiş bir ev ödevi gördün.",{z:2}],
+ [18,"Kuru temizlemenin dürüstlüğü","Temizlemeci gömleğindeki lekeyi çıkaramadı ama arka yüze çevirerek teslim etti.","Lekenin sebebini sor","Temizlemeci bunun kurumaya bırakılan bir kahve olduğunu tespit etti. Bunu zaten biliyordun.",{m:1},"Gömleği geri al","Leke artık görünmüyordu. Gömleğin düğmeleri de görünmüyordu.",{m:-1}],
+ [18,"Miras listesinde termos","Aile yadigârı olduğu söylenen termosun dibinden geçen haftanın market fişi çıktı.","Fişi göster","Aile, termosun nesle göre değil çaya göre miras kaldığına karar verdi.",{m:3},"Çayı doldur","Dört nesillik tarih bütün masaya yarım saat sıcak çay verdi.",{m:2}],
+ [18,"Kurumun doğum günü","Kapanan bir şubenin otomatik sistemi sana doğum günü tebriği gönderdi.","Yanıt ver","Sistem, kapalı şubeye uğramanı rica etti.",{m:1,z:1},"Mesajı sil","İkinci mesaj geldi. Şube kapanmıştı ama pazarlama yıllarca yaşayacaktı.",{m:-1}],
+ [18,"Koltuk altındaki hazine","Eskiciden aldığın koltuğun altından eski sahibinin tamir faturası çıktı.","Numarayı ara","Tamirci faturayı görünce koltuğun o gün de yamuk olduğunu söyledi.",{z:2},"Yamuk tarafa otur","Koltuk seni öbür köşeye yuvarladı. Kullanım kılavuzu sonunda anlaşıldı.",{m:2,h:-1}],
+ [18,"Son anons","Tren iptal edildi. Bir sonraki anons yalnızca anonsun geciktiğini duyuruyor.","Bekleme salonuna geç","Salon açılana kadar trenin ne zaman geleceğini unutacak kadar dinlendin.",{h:2,m:-1},"Başka ulaşım ara","Yolunu buldun. Tren şirketi memnuniyet anketini senden önce eve ulaştırdı.",{m:2}],
+ [18,"Şeffaf kutu","Dilek kutusu kilitli ama camdan. İçerideki her kâğıtta kilidin açılması isteniyor.","Bir anahtar sor","Görevli, anahtar talebini kutuya atman gerektiğini söyledi.",{m:2},"Camdan not göster","Görevli ilk kez bir talebi kutuyu açmadan okuyabildi.",{z:2}],
+ [18,"Mutfaktan çıkan denetçi","Lokanta, mutfak denetimi tutanağını menünün arkasına yanlışlıkla basmış.","Garsona göster","Garson sayfayı söktü. Günün çorbası da o sayfadaymış.",{m:2},"Kalemi iste","Şikâyetini yanına yazdın. Lokanta menüde ilk kez güncel bilgi sundu.",{m:1,honor:1}],
+ [18,"Yarım rezervasyon","Restoran rezervasyonunun yarısını doğruladı. İki kişilik masada tek sandalye var.","Sandalyeyi paylaşmayı öner","Garson ikinci sandalyeyi getirdi. Kullanım bedeli üçüncü kişinin hesabı gibi geldi.",{m:-1},"Terasta bekle","Boş bir masa buldunuz. Rezervasyonunuzun diğer yarısı oradaymış.",{m:3}],
+ [18,"Gazetenin düzelttiği ilan","Gazete, kedi kayıp ilanını buluntu ilanına çevirmiş. Kedi hâlâ ortada yok.","Gazeteyi ara","Düzeltmenin düzeltmesi basıldı. Kedi gazetelerin üstünde uyurken bulundu.",{m:3},"Mahallede sor","Kediyi komşunun evinde buldun. Kedi hangi gazetenin haklı olduğuyla ilgilenmedi.",{m:2,honor:1}]
+];
+EV.push(...originalDarkComedyEvents.map(([min,t,d,first,firstResult,firstEffect,second,secondResult,secondEffect])=>({
+ a:[min,120],t,d,c:[
+  {t:first,m:firstResult,fx:firstEffect},
+  {t:second,m:secondResult,fx:secondEffect}
+ ]
+})));
