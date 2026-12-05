@@ -98,6 +98,7 @@ $('next').onclick=nextYear;
 const continueBeforeIndependentFamily=contAs;
 contAs=function(child){
  const life=S;
+ const inheritedBusiness=life.biz?JSON.parse(JSON.stringify(life.biz)):null;
  const siblings=(S.people||[]).filter(person=>person!==child&&(person.role==="Oğul"||person.role==="Kız"));
  const result=continueBeforeIndependentFamily(child);
  if(S===life)return result;
@@ -107,7 +108,15 @@ contAs=function(child){
   if(previous?.familyLife)person.familyLife={...previous.familyLife};
   if(Number.isFinite(previous?.b))person.b=cl(previous.b);
  });
- if(child.familyLife?.job&&child.familyLife.job!=="Emekli"&&S.age>=18){
+ if(inheritedBusiness){
+  S.biz=inheritedBusiness;
+  if(S.biz.management){
+   S.biz.management.actions={};
+   delete S.biz.management.appliedAge;
+  }
+  line(S.biz.n+" işletmesi miras yoluyla sana geçti.","gold");
+ }
+ if(!inheritedBusiness&&child.familyLife?.job&&child.familyLife.job!=="Emekli"&&S.age>=18){
   S.job={n:child.familyLife.job,s:Math.round(300000*wm())};
   S.perf=50;
  }
