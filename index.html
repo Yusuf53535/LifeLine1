@@ -2921,13 +2921,18 @@ function queueResultNotice(title,text,buttons,contentHtml,statChanges){resultNot
 const modalBeforeResults=modal;
 modal=function(title,text,buttons){
   resultModalVersion++;
-  return modalBeforeResults(title,text,buttons.map(button=>({...button,f:()=>{try{if(button.f)button.f()}finally{showNextResultNotice()}}})));
+  const result=modalBeforeResults(title,text,buttons.map(button=>({...button,f:()=>{try{if(button.f)button.f()}finally{showNextResultNotice()}}})));
+  $("sheet").querySelectorAll("button").forEach((element,index)=>{
+    const button=buttons[index];
+    if(button&&!button.f&&/^(Kapat|Tamam|Close|OK)$/i.test(button.t))element.dataset.dismissOnly="true";
+  });
+  return result;
 };
 const lineBeforeResults=line;
 line=function(text,color){const result=lineBeforeResults(text,color);if(resultAction)resultAction.messages.push(String(text));return result};
 document.addEventListener("click",event=>{
   const button=event.target.closest("button");
-  if(!button||button.id==="next")return;
+  if(!button||button.id==="next"||button.dataset.dismissOnly==="true")return;
   const action={life:S,messages:[],version:resultModalVersion,before:resultStatSnapshot(S),noticeCount:resultNotices.length};resultAction=action;
   // Finish after the click handler, including handlers that redraw the clicked button.
   setTimeout(()=>{
