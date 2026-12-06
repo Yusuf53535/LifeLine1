@@ -822,9 +822,13 @@ function nextYear(){
   if(a===7||(a>8&&Math.random()<.08))addPerson("Arkadaş");
   if(a>=22&&S.people.some(x=>!x.dead&&/kardeş/.test(x.role))&&Math.random()<.07)addPerson("Yeğen");
   if(S.partner){S.partner.b=cl(S.partner.b-rnd(0,6));
-    if(S.partner.b<=8){line(S.partner.n+" ilişkiyi bitirdi. (-10 mutluluk)","bad");S.m=cl(S.m-10);S.partner=null;S.married=false}}
+    if(S.partner.b<=8&&S.married){finalizeDivorce(S.partner,true)}
+    else if(S.partner.b<=8){line(S.partner.n+" ilişkiyi bitirdi. (-10 mutluluk)","bad");S.m=cl(S.m-10);S.partner=null;S.married=false}}
+  advanceChronicCare();
+  advanceCivilCases();
+  advanceDivorceHouseholds();
   if(S.job){S.perf=cl(S.perf+rnd(-6,3));
-    if(S.perf<=10&&Math.random()<.5){line("Performansın çok düşük olduğu için "+S.job.n+" işinden çıkarıldın.","bad");S.job=null;S.m=cl(S.m-8)}
+    if(S.perf<=10&&Math.random()<.5){line("Performansın çok düşük olduğu için "+S.job.n+" işinden çıkarıldın.","bad");recordCivilClaim(S.job.n+" · İşten çıkarılma",Math.max(Math.round(60000*wm()),Math.round(S.job.s*.25)));S.job=null;S.m=cl(S.m-8)}
     else if(S.perf>=50){const pc=+(Math.min(3,.5+(S.perf-50)/25+Math.random()*.5)).toFixed(2);S.job.s=Math.round(S.job.s*(1+pc/100));line("%"+pc+" zam aldın. Yeni maaşın "+TL(S.job.s)+".","gold")}}
   S.worked=false;S.gigN=0;S.studied=false;S.tytD=false;S.aytD=false;if((S.age>=6&&S.age<18)||(S.uni&&S.dept))S.gpa=cl(S.gpa+rnd(-5,3)+(S.z>70?1:0));
   if(a>=6&&a<18){
@@ -924,8 +928,9 @@ function relMenu(){
     else{apply({m:-3});line("Kimse ilgilenmedi. (-3 mutluluk)","bad")}render()});
   if(P){
     d("Randevuya çık","Bağ: "+P.b+"/100"+(a>=18?" · -2.000 ₺":""),()=>{if(!pay(2000))return;P.b=cl(P.b+10);apply({m:8});line(P.n+" ile güzel bir akşam geçirdin. (+8 mutluluk)","good");render()});
-    if(!S.married&&a>=20&&P.b>=60)d("Evlen","Düğün 400.000 ₺",()=>{if(S.p<400000){line("Düğün için yeterli paran yok.","bad");return}S.p-=400000;S.married=true;P.b=cl(P.b+15);apply({m:12});line(P.n+" ile evlendiniz! (+12 mutluluk)","gold");render()});
-    d("İlişkiyi bitir",P.n,()=>{line(P.n+" ile yollarınızı ayırdınız. (-8 mutluluk)","bad");apply({m:-8});S.partner=null;S.married=false;render();check()});
+    if(!S.married&&a>=20&&P.b>=60)d("Evlen","Düğün 400.000 ₺",()=>chooseMarriageTerms(P,()=>{if(S.p<400000){line("Düğün için yeterli paran yok.","bad");return}S.p-=400000;S.married=true;P.b=cl(P.b+15);apply({m:12});line(P.n+" ile evlendiniz! (+12 mutluluk)","gold");render()}));
+    if(S.married)d("Boşan",P.n,()=>openDivorce(P));
+  else d("İlişkiyi bitir",P.n,()=>{line(P.n+" ile yollarınızı ayırdınız. (-8 mutluluk)","bad");apply({m:-8});S.partner=null;S.married=false;render();check()});
   }
   b.push({t:"Kapat",p:1});
   modal("İlişkiler",P?(S.married?"Eşin: ":"Sevgilin: ")+P.n+" · bağ "+P.b+"/100":"Şu an yalnızsın.",b);
@@ -1290,10 +1295,11 @@ function partnerMenu(){
   d("Para iste","Bağa göre kabul eder",()=>{
     if(P.b>=50&&Math.random()<P.b/130){const g=rnd(3000,25000);S.p+=g;P.b=cl(P.b-4);line(P.n+" sana "+TL(g)+" verdi.","gold")}
     else{P.b=cl(P.b-8);line(P.n+" para vermeyi reddetti. (ilişki azaldı)","bad")}render()});
-  if(!S.married&&a>=20&&P.b>=60)d("Evlen","Düğün 400.000 ₺",()=>{if(S.p<400000){line("Düğün için yeterli paran yok.","bad");return}S.p-=400000;S.married=true;P.b=cl(P.b+15);apply({m:12});line(P.n+" ile evlendiniz! (+12 mutluluk)","gold");render()});
+  if(!S.married&&a>=20&&P.b>=60)d("Evlen","Düğün 400.000 ₺",()=>chooseMarriageTerms(P,()=>{if(S.p<400000){line("Düğün için yeterli paran yok.","bad");return}S.p-=400000;S.married=true;P.b=cl(P.b+15);apply({m:12});line(P.n+" ile evlendiniz! (+12 mutluluk)","gold");render()}));
   if(a>=18&&P.b>=50){const opp=(P.f===undefined?!S.f:P.f)!==S.f;d(opp?"Çocuk sahibi ol":"Evlat edin",opp?"Yılda bir deneme · şans yaşa bağlı":"Maliyet: "+TL(200000),()=>haveKid(P,opp))}
   d("Tartış","-12 bağ, -3 mutluluk",()=>{P.b=cl(P.b-12);apply({m:-3});line(P.n+" ile tartıştın. (-3 mutluluk)","bad");render();check()});
-  d("İlişkiyi bitir",P.n,()=>{line(P.n+" ile yollarınızı ayırdınız. (-8 mutluluk)","bad");apply({m:-8});S.partner=null;S.married=false;render();check()});
+  if(S.married)d("Boşan",P.n,()=>openDivorce(P));
+  else d("İlişkiyi bitir",P.n,()=>{line(P.n+" ile yollarınızı ayırdınız. (-8 mutluluk)","bad");apply({m:-8});S.partner=null;S.married=false;render();check()});
   b.push(...OK);
   relWrap(b);
   modal(P.n+" ("+(S.married?"Eş":"Sevgili")+")","İlişki: "+P.b+"/100 · "+(P.tr=P.tr||R(TRAITS)),b);
@@ -1778,7 +1784,7 @@ function haveKid(P,opp){
     S.kidYear=S.age;S.p-=200000;
   }
   const f=Math.random()<.5,sn=S.name.split(" ")[1]||"",n=FN(f)+" "+sn;
-  const kq=Pn(f?"Kız":"Oğul",n,f?1:0,0,85);kq.par=P.n;kq.parF=pfOf(P);S.people.push(kq);
+  const kq=Pn(f?"Kız":"Oğul",n,f?1:0,0,85);kq.par=P.n;kq.parF=pfOf(P);P.familyId??=kq.id;kq.coParentId=P.familyId;S.people.push(kq);
   P.b=cl(P.b+10);apply({m:12});
   line((opp?n+" dünyaya geldi!":n+" ailene katıldı!")+" ("+(f?"Kızın":"Oğlun")+") (+12 mutluluk, -"+TL(opp?30000:200000)+")","gold");
   render();nameKid(kq,opp);
