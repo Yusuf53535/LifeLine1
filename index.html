@@ -1893,7 +1893,8 @@ const portVal=()=>{initMkt();return MK_ALL.reduce((t,m)=>t+(S.inv[m.id]||0)*S.px
 const portCost=()=>MK_ALL.reduce((t,m)=>t+(S.cost[m.id]||0),0);
 function financeCashflow(){
   const salary=S.job?salaryBreakdown(S.job.s).net:0,pension=!S.job&&S.age>=65?Math.round(250000*wm()):0;
-  const fans=S.socialMedia&&S.socialMedia.lifefans,social=S.age>=18&&fans?lifeFansAnnualRevenue(fans,fans.followers):0;
+  const fans=S.socialMedia&&S.socialMedia.lifefans,hub=S.socialMedia?.lifehub;
+  const social=S.age>=18?((fans?lifeFansAnnualRevenue(fans,fans.followers):0)+(hub?lifeHubAnnualRevenue(hub.followers,hub.yearPosts||0):0)):0;
   const rental=typeof propertyRent==="function"?(S.propertyUnits||[]).filter(u=>u.rented).reduce((sum,u)=>sum+(typeof tenantRent==="function"?tenantRent(u):propertyRent(u)),0):0;
   const income=Math.round((salary+pension+social+rental)/12),expenses=Math.round((S.age>=18?yearlyCost(true).t:0)/12);return{income,expenses,net:income-expenses,annualIncome:Math.round(salary+pension+social+rental)};
 }
@@ -3294,8 +3295,11 @@ function socialVerificationRow(id,account){
 }
 function lifeFansAnnualRevenue(account,audience){
   const fee=lifeFansMonthlyFee(account);
-  const conversion=.06/(1+fee/250);
+  const conversion=.085/(1+fee/250);
   return Math.round(Math.max(0,audience)*conversion*fee*12*.8);
+}
+function lifeHubAnnualRevenue(audience,posts){
+  return posts>0?Math.round(Math.min(150000,Math.sqrt(Math.max(0,audience))*75+Math.min(posts,3)*450)*wm()):0;
 }
 function lifeFansMonthlyFee(account){return Math.max(0,Number(account.subscriptionFee)||0)}
 function setLifeFansSubscription(){
@@ -3480,7 +3484,7 @@ function publishSocialPost(id,typeId){
   const before=account.followers,negative=Math.random()<type.risk,viral=!negative&&Math.random()<.08;
   let delta=negative?-Math.max(1,Math.round(before*(.02+Math.random()*.06))):Math.round((rnd(30,180)*(1+(S.g+S.z)/200)+before*(.02+Math.random()*.06))*type.boost*(viral?4:1));
   if(privatePost&&delta>0)delta=Math.round(delta*.35);
-  if(id==="lifefans"&&delta>0)delta=Math.round(delta*(lifeFansMonthlyFee(account)>0?GAME_BALANCE.paidFanAcquisition:1)/(1+lifeFansMonthlyFee(account)/100));
+  if(id==="lifefans"&&delta>0)delta=Math.round(delta*(lifeFansMonthlyFee(account)>0?Math.max(.32,GAME_BALANCE.paidFanAcquisition):1)/(1+lifeFansMonthlyFee(account)/100));
   account.followers=Math.max(0,before+delta);delta=account.followers-before;
   apply({m:delta<0?-2:1});
   const text=platform.name+" · "+type.name+"\n"+(viral?"Gönderin viral oldu! ":negative?"Paylaşımın beklediğin tepkiyi almadı. ":"Paylaşımın beğenildi. ")+(delta>0?delta.toLocaleString("tr-TR")+" "+platform.followersLabel.toLocaleLowerCase("tr-TR")+" kazandın.":delta<0?(-delta).toLocaleString("tr-TR")+" "+platform.followersLabel.toLocaleLowerCase("tr-TR")+" kaybettin.":platform.followersLabel+" sayın değişmedi.")+"\nToplam: "+account.followers.toLocaleString("tr-TR")+" "+platform.followersLabel.toLocaleLowerCase("tr-TR")+".";
@@ -3511,9 +3515,14 @@ function advanceSocialMedia(){
     const active=account.year===S.age-1?(account.yearPosts||0):0;
     const before=account.followers;
     let gain=Math.round(rnd(2,10)+active*rnd(5,20)+account.followers*(active?.01+Math.random()*.03:.002+Math.random()*.008));
-    if(id==="lifefans"){const fee=lifeFansMonthlyFee(account);gain=Math.round(gain*(fee>0?GAME_BALANCE.paidFanAcquisition:1)/(1+fee/100));if(fee>0)gain-=Math.round(account.followers*(GAME_BALANCE.fanChurn+Math.min(.20,fee/2500)))}
+    if(id==="lifefans"){const fee=lifeFansMonthlyFee(account);gain=Math.round(gain*(fee>0?Math.max(.32,GAME_BALANCE.paidFanAcquisition):1)/(1+fee/100));if(fee>0)gain-=Math.round(account.followers*(GAME_BALANCE.fanChurn*.5+Math.min(.12,fee/4000)))}
     account.followers=Math.max(0,account.followers+gain);gain=account.followers-before;account.year=S.age;account.yearPosts=0;
     const platform=SOCIAL_PLATFORMS.find(p=>p.id===id);messages.push((platform?platform.name:id)+": "+(gain>=0?"+":"")+gain.toLocaleString("tr-TR")+" "+(platform?platform.followersLabel.toLocaleLowerCase("tr-TR"):"takipçi")+" · Toplam "+account.followers.toLocaleString("tr-TR"));
+    if(id==="lifehub"&&S.age>=18){
+      const income=lifeHubAnnualRevenue((before+account.followers)/2,active);
+      S.p+=income;account.adIncome=income;
+      if(income)messages.push("LifeHub reklam geliri: +"+TL(income));
+    }
     if(id==="lifefans"&&lifeFansMonthlyFee(account)>0&&S.age>=18){const income=Math.round(lifeFansAnnualRevenue(account,(before+account.followers)/2));S.p+=income;account.subscriptionIncome=income;messages.push("LifeFans abonelik geliri: +"+TL(income)+" (%20 komisyon sonrası)")}
   });
   if(messages.length){line("Sosyal medya: "+messages.join(" · "),"good");render()}
@@ -3537,7 +3546,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/07-football-league-browser.js"></script>
 <script src="data/gameplay/08-european-cups.js"></script>
 <script src="data/gameplay/09-game-audio.js"></script>
-<script src="data/events/15-mizah-ve-sosyal-medya.js"></script>
+<script src="data/events/15-mizah-ve-sosyal-medya.js?v=2"></script>
 <script src="data/gameplay/11-social-surprises.js"></script>
 <script src="data/gameplay/12-club-applications.js"></script>
 <script src="data/gameplay/13-fame-growth.js"></script>

@@ -1411,3 +1411,325 @@ EV.push(...hundredSatireEvents.map(([t,d,a,am,b,bm],index)=>({
   {t:b,m:bm,fx:index%3===0?{m:2}:{z:1,m:index%2?1:-1}}
  ]
 })));
+
+// Account events use the regular rare-event cadence and one-time history.
+const creatorAccountIds=["lifefans","lifehub"];
+function activeCreatorAccounts(){
+ return S&&S.age>=18?creatorAccountIds.map(id=>S.socialMedia?.[id]).filter(Boolean):[];
+}
+function updateCreatorEventAudience(fraction){
+ for(const account of activeCreatorAccounts()){
+  const audience=Math.max(0,Number(account.followers)||0);
+  account.followers=audience+Math.min(500,Math.round(5+audience*fraction));
+ }
+}
+const creatorAccountEvents=[
+ [
+  "Ödeme gecikmesi",
+  "Panel ödemeni beklemeye aldı.",
+  "Destek talebi aç",
+  "Haftaya bırak"
+ ],
+ [
+  "Çifte komisyon",
+  "Bir satışta iki kesinti görünüyor.",
+  "Makbuzları karşılaştır",
+  "Küçük farkı geç"
+ ],
+ [
+  "İade dalgası",
+  "Son kampanyadan sonra iadeler arttı.",
+  "Kampanya metnini düzelt",
+  "İndirimle telafi et"
+ ],
+ [
+  "Yıllık paket talebi",
+  "Aboneler tek ödemeli paket istiyor.",
+  "Paket çıkar",
+  "Aylık düzende kal"
+ ],
+ [
+  "Yanlış kur",
+  "Ödeme raporunda eski döviz kuru kullanıldı.",
+  "Raporu düzelt",
+  "Sonraki ödemeyi bekle"
+ ],
+ [
+  "Sahte destek hesabı",
+  "Bir hesap seni taklit edip takipçilerine yazdı.",
+  "Resmî duyuru yap",
+  "Hesabı şikâyet et"
+ ],
+ [
+  "Paylaşım arşivi",
+  "Eski dosyalar depolama kotanı doldurdu.",
+  "Arşivi düzenle",
+  "Ek alan kirala"
+ ],
+ [
+  "Bozuk mikrofon",
+  "Kayıtların sesi tek kanaldan geliyor.",
+  "Kiralık ekipman al",
+  "Yayını ertele"
+ ],
+ [
+  "Hatalı kapak",
+  "Kapak görseli farklı boyutta kırpılmış.",
+  "Yeni kapak hazırla",
+  "Olduğu gibi bırak"
+ ],
+ [
+  "Yorum seli",
+  "Bir paylaşım normalden çok daha fazla yorum aldı.",
+  "Moderatör görevlendir",
+  "Yorumları sınırla"
+ ],
+ [
+  "Destekçi anketi",
+  "Takipçiler program hakkında fikir vermek istiyor.",
+  "Anket başlat",
+  "Programı sabit tut"
+ ],
+ [
+  "Program çakışması",
+  "İki yayın aynı saate planlandı.",
+  "Birini taşı",
+  "Kısa yayınlar yap"
+ ],
+ [
+  "Bildirim kesintisi",
+  "Takipçilere gönderilen bildirimler ulaşmadı.",
+  "Tekrar duyur",
+  "Sonraki güne taşı"
+ ],
+ [
+  "Yedekten dönüş",
+  "Arşivdeki bir klasör kayboldu.",
+  "Yedeği geri yükle",
+  "Yeni dosyalar hazırla"
+ ],
+ [
+  "Rozet hatası",
+  "Doğrulama rozeti panelden kayboldu.",
+  "Destekle görüş",
+  "Yeniden başvur"
+ ],
+ [
+  "Vergi fişi",
+  "Muhasebe raporunda bir fiş eksik.",
+  "Kayıtları tara",
+  "Muhasebeciye danış"
+ ],
+ [
+  "Küçük marka teklifi",
+  "Bir ekipman markası deneme anlaşması gönderdi.",
+  "Bir yıllık teklif iste",
+  "Tek seferi kabul et"
+ ],
+ [
+  "Dublaj desteği",
+  "Bir takipçi gönüllü çeviri önerdi.",
+  "Pilot çeviri yap",
+  "Altyazıyla devam et"
+ ],
+ [
+  "Erişilebilir altyazı",
+  "Takipçiler daha okunaklı altyazı istedi.",
+  "Şablonu yenile",
+  "Metin dökümü ekle"
+ ],
+ [
+  "Yavaş yükleme",
+  "Yükleme yüzde doksan dokuzda takıldı.",
+  "Dosyayı yeniden kodla",
+  "Yoğunluk bitene kadar bekle"
+ ],
+ [
+  "İstatistik farkı",
+  "Panel ve aylık rapor farklı sayılar gösteriyor.",
+  "Veriyi dışa aktar",
+  "Haftalık eğilime bak"
+ ],
+ [
+  "Eski bağlantı",
+  "Profilde eskimiş bir bağlantı bulundu.",
+  "Tüm bağlantıları denetle",
+  "Sadece bozuk olanı değiştir"
+ ],
+ [
+  "Takvim teklifi",
+  "Başka bir üretici ortak yayın takvimi önerdi.",
+  "Takvimi test et",
+  "Bağımsız kal"
+ ],
+ [
+  "Fon müziği uyarısı",
+  "Bir kaydın fon müziği işaretlendi.",
+  "Müziği değiştir",
+  "Kaydı arşivle"
+ ],
+ [
+  "İkinci kamera",
+  "Kullanılmış bir kamera uygun fiyata satılıyor.",
+  "Önce test et",
+  "Mevcut kamerayla kal"
+ ],
+ [
+  "Sabit internet",
+  "Bağlantı yayın saatinde yavaşladı.",
+  "Yedek bağlantı al",
+  "Saati değiştir"
+ ],
+ [
+  "Tatil duyurusu",
+  "Bir süre ara vermek istiyorsun.",
+  "Önceden duyur",
+  "Planlı paylaşımlar hazırla"
+ ],
+ [
+  "Topluluk kuralları",
+  "Takipçiler yorum kurallarını anlamakta zorlanıyor.",
+  "Kuralları sabitle",
+  "Örneklerle açıkla"
+ ],
+ [
+  "Kullanıcı adı teklifi",
+  "Biri eski kullanıcı adını bırakmanı istedi.",
+  "Mevcut adı koru",
+  "Yeni adı dene"
+ ],
+ [
+  "Mobil arayüz hatası",
+  "Profil açıklaması telefonda yarım görünüyor.",
+  "Açıklamayı kısalt",
+  "Destek kaydı aç"
+ ],
+ [
+  "Yorum filtresi",
+  "Filtre olağan yorumları da engelliyor.",
+  "Filtreyi ayarla",
+  "Elle incele"
+ ],
+ [
+  "Arşiv yıldönümü",
+  "En eski paylaşımın yeniden ilgi görüyor.",
+  "Yıldönümü gönderisi hazırla",
+  "Arşivi olduğu gibi bırak"
+ ],
+ [
+  "Kanal önerisi",
+  "Platform seni küçük bir öneri listesine aldı.",
+  "Profilini güncelle",
+  "Mevcut akışa devam et"
+ ],
+ [
+  "Gece ekibi",
+  "Yeni kitlenin çoğu farklı saat diliminde.",
+  "Yayın saatini kaydır",
+  "Tekrar yayın planla"
+ ],
+ [
+  "Ekipman sigortası",
+  "Kameranın garanti süresi doluyor.",
+  "Bakım yaptır",
+  "Yedek fon oluştur"
+ ],
+ [
+  "Takipçi kilometre taşı",
+  "Takipçiler bir teşekkür paylaşımı bekliyor.",
+  "Teşekkür gönderisi yayınla",
+  "Soru-cevap düzenle"
+ ],
+ [
+  "Sürpriz bakım",
+  "Platform bakım saatini erkene çekti.",
+  "Gönderiyi yeniden planla",
+  "Yayını iptal et"
+ ],
+ [
+  "İkinci editör",
+  "Mevcut editör tatile çıkıyor.",
+  "Geçici editör tut",
+  "Kurguyu kendin yap"
+ ],
+ [
+  "Ortak dosya",
+  "İş birliği ortağı yanlış dosya sürümünü yolladı.",
+  "Sürüm listesini çıkar",
+  "Son sürümü yeniden iste"
+ ],
+ [
+  "Renk profili",
+  "Videonun rengi telefonda farklı görünüyor.",
+  "Renk ayarını düzelt",
+  "Kısa bir test paylaş"
+ ],
+ [
+  "Teklif süresi",
+  "Bir sponsor teklifini bugün kapatıyor.",
+  "Şartları netleştir",
+  "Teklifi pas geç"
+ ],
+ [
+  "Dosya adları",
+  "Arşivde neredeyse her dosya son-son adını taşıyor.",
+  "Adlandırma düzeni kur",
+  "Sadece aktif projeleri düzenle"
+ ],
+ [
+  "İzleme saati değişimi",
+  "Kısa videolar beklenmedik şekilde daha uzun izleniyor.",
+  "Formatı test et",
+  "Mevcut formatı koru"
+ ],
+ [
+  "Ücret güncellemesi",
+  "Takipçiler fiyat değişimini yanlış yorumladı.",
+  "Ücretleri açıkla",
+  "Geçiş dönemi tanı"
+ ],
+ [
+  "İki aşamalı giriş",
+  "Yeni cihazdan girişte doğrulama istendi.",
+  "Yedek kod oluştur",
+  "Mevcut cihazı kullan"
+ ],
+ [
+  "Yerel etkinlik daveti",
+  "Üreticiler için küçük bir buluşma düzenleniyor.",
+  "Konuşmacı ol",
+  "Dinleyici olarak katıl"
+ ],
+ [
+  "Sessiz hafta",
+  "İzlenmeler hiçbir uyarı olmadan düştü.",
+  "Raporları karşılaştır",
+  "Bir haftalık ara ver"
+ ],
+ [
+  "Tanıtım alanı",
+  "Platform profilinde yeni bir tanıtım alanı açtı.",
+  "Alanı doldur",
+  "Yeni bilgiler gelene kadar bekle"
+ ],
+ [
+  "Eski taslak",
+  "Unuttuğun bir taslak yeniden gündeme geldi.",
+  "Taslağı tamamla",
+  "Arşive kaldır"
+ ],
+ [
+  "Yıl sonu raporu",
+  "Platform en çok zaman harcadığın işleri listeledi.",
+  "Gelecek yılı planla",
+  "En verimli formatı seç"
+ ]
+];
+EV.push(...creatorAccountEvents.map(([title,description,first,second],index)=>({
+ a:[18,99],adultOnly:true,o:true,t:title,d:description,
+ f:()=>activeCreatorAccounts().length>0,
+ c:[
+  {t:first,m:"Hesabına vakit ayırdın. Kitlende küçük bir artış oldu.",fx:{m:index%3===0?-1:1},run:()=>updateCreatorEventAudience(.008+(index%4)*.002)},
+  {t:second,m:"Daha temkinli ilerledin ve hesabın olağan akışına döndü.",fx:{m:index%3===0?2:1},run:()=>updateCreatorEventAudience(.002)}
+ ]
+})));
