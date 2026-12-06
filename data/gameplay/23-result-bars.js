@@ -49,7 +49,7 @@ function runResultBarAction(callback,title){
  const pending=resultNotices.slice(count).find(n=>n.life===life);
  if(pending)pending.statChanges=changes;
  else if(version!==resultModalVersion){if(resultPopupHasOnlyCloseButton())drawResultBars(changes)}
- else queueResultNotice(title||'Hayatından bir an',messages.length?messages.join('\n'):'Günün nasıl geçtiğine bir göz at.',undefined,undefined,changes);
+ else if(title&&naturalResultTitle(title)!=='Hayatından bir an')queueResultNotice(title,messages.length?messages.join('\n'):'Günün nasıl geçtiğine bir göz at.',undefined,undefined,changes);
  return result;
 }
 const meetBeforeResultBars=meet;
