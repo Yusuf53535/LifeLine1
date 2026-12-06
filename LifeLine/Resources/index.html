@@ -766,7 +766,7 @@ function render(){
   $("money").textContent=TL(S.p);$("money").style.color=S.p<0?"var(--red)":"var(--gold)";
   const face=v=>v>=80?"😆":v>=60?"🙂":v>=40?"😐":v>=20?"😟":"😵";
   $("bars").innerHTML=[["m","Mutluluk","😊"],["h","Sağlık","❤️"],["z","Zeka","🧠"],["g","Görünüm","✨"]].map(([k,n,ic])=>{const v=S[k];
-    return `<div class="sr"><em>${n}</em><u>${ic}</u><div class="sb"><b style="width:${v}%;background:${v>=50?"#27a844":v>=25?"#e8943a":"#d1495b"}"></b><span>${v}%</span></div></div>`}).join("");
+    return `<div class="sr"><em>${n}</em><u>${ic}</u><div class="sb"><b style="width:${v}%;background:${v>=50?"#27a844":v>=25?"#e8943a":"#d1495b"}"></b><span>${Math.round(v)}%</span></div></div>`}).join("");
 }
 function modal(title,text,btns){
   const s=$("sheet");s.innerHTML=`<h2></h2><p></p>`;s.style.animation="none";void s.offsetWidth;s.style.animation="";
@@ -1363,7 +1363,7 @@ let PG=[];
 function pgOpen(b){PG.push(b);pgDraw()}
 function relationshipListBar(value){
   const bond=cl(Number(value)||0);
-  return '<span class="list-relationship"><span class="list-relationship-track" role="progressbar" aria-label="İlişki" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+bond+'"><i style="width:'+bond+'%"></i></span><span class="list-relationship-value">'+bond+'%</span></span>';
+  return '<span class="list-relationship"><span class="list-relationship-track" role="progressbar" aria-label="İlişki" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(bond)+'"><i style="width:'+bond+'%"></i></span><span class="list-relationship-value">'+Math.round(bond)+'%</span></span>';
 }
 function pgDraw(){
   const b=PG[PG.length-1],o=$("pg");
@@ -3434,7 +3434,7 @@ render=function(){
   const fame=overallFame();S.fame=fame;
   if(fame<=0&&!S.biz&&(!S.socialMedia||!Object.keys(S.socialMedia).length))return result;
   const row=document.createElement("div");row.className="sr fame";
-  row.innerHTML='<em>Şöhret</em><u>⭐</u><div class="sb"><b style="width:'+fame+'%"></b><span>'+fame+'%</span></div>';
+  row.innerHTML='<em>Şöhret</em><u>⭐</u><div class="sb"><b style="width:'+fame+'%"></b><span>'+Math.round(fame)+'%</span></div>';
   $("bars").appendChild(row);return result;
 };
 const SOCIAL_POST_TYPES=[
