@@ -573,3 +573,220 @@ drawMenu=function(){
  list.appendChild(button);
  return result;
 };
+
+/* Friend circles and household debt. */
+function circleMembers(){
+ return S.people.filter(person=>!person.dead&&/arkadaş/i.test(person.role)&&!/kardeş/i.test(person.role));
+}
+function updateFriendCircle(){
+ const circle=S.friendCircle??={bond:60,lastAge:S.age};
+ const members=circleMembers();
+ if(circle.conflict){
+  const conflict=circle.conflict;
+  if(!conflict.ids.every(id=>members.some(person=>person.id===id)))delete circle.conflict;
+  else if(S.age>conflict.age+1){
+   circle.bond=cl(circle.bond-8);
+   delete circle.conflict;
+   line("Arkadaş grubundaki anlaşmazlık çözülmeden kapandı.","bad");
+  }
+ }
+ if(members.length<3||circle.conflict||S.age-circle.lastAge<3||Math.random()>.32)return;
+ const first=R(members),second=R(members.filter(person=>person!==first));
+ circle.conflict={ids:[first.id,second.id],age:S.age,topic:R(["planların son anda iptal edilmesi","ortak masrafın paylaşılması","özel bir mesajın başkasına anlatılması"])};
+ circle.lastAge=S.age;
+ line(first.n+" ile "+second.n+" tartıştı. Arkadaş grubunda bir karar bekleniyor.","bad");
+}
+function openFriendCircle(){
+ const life=S;
+ const circle=S.friendCircle??={bond:60,lastAge:S.age};
+ pgOpen(()=>{
+  const members=circleMembers(),conflict=circle.conflict;
+  const [first,second]=conflict?.ids.map(id=>members.find(person=>person.id===id))||[];
+  const rows=[{ic:"👥",t:"Grup uyumu %"+circle.bond,d:members.length+" arkadaş · Grup kararları diğer arkadaşlarla bağını da etkiler",disabled:true}];
+  if(first&&second)rows.push({
+   ic:"💬",t:esc(first.n)+" ve "+esc(second.n)+" tartışıyor",d:conflict.topic,
+   f:()=>{
+    const decide=choice=>{
+     if(S!==life||S.dead||S.jail>0||circle.conflict!==conflict||!circleMembers().includes(first)||!circleMembers().includes(second))return;
+     delete circle.conflict;
+     if(choice==="mediate"){
+      const success=Math.random()<.35+circle.bond/250+(first.b+second.b)/1000;
+      first.b=cl(first.b+(success?6:-3));second.b=cl(second.b+(success?6:-3));
+      circle.bond=cl(circle.bond+(success?14:-5));
+      line(success?"Arkadaşların ortak bir çözüm buldu.":"Arabuluculuk işe yaramadı.",success?"good":"bad");
+     }else if(choice==="neutral"){
+      first.b=cl(first.b-2);second.b=cl(second.b-2);circle.bond=cl(circle.bond-5);
+      line("Tarafsız kaldın. Grupta gerginlik devam ediyor.");
+     }else{
+      const other=choice===first?second:first;
+      choice.b=cl(choice.b+12);other.b=cl(other.b-15);circle.bond=cl(circle.bond-10);
+      for(const friend of circleMembers())if(friend!==first&&friend!==second)friend.b=cl(friend.b-3);
+      line(choice.n+" tarafını tuttun. "+other.n+" ve grubun geri kalanı sana biraz mesafe koydu.");
+     }
+     render();pgDraw();
+    };
+    modal("Arkadaş anlaşmazlığı",first.n+" ve "+second.n+" arasında tartışma çıktı. Konu: "+conflict.topic+".",[
+     {t:"Aralarını yap",f:()=>decide("mediate")},{t:first.n+" tarafını tut",f:()=>decide(first)},
+     {t:second.n+" tarafını tut",f:()=>decide(second)},{t:"Tarafsız kal",f:()=>decide("neutral")},...OK
+    ]);
+   }
+  });
+  else rows.push({ic:"🤝",t:"Açık anlaşmazlık yok",d:members.length<3?"Anlaşmazlık çıkması için en az üç arkadaş gerekiyor.":"Yeni anlaşmazlıklar yaş ilerledikçe ortaya çıkabilir.",disabled:true});
+  return {title:"ARKADAŞ GRUBU",rows};
+ });
+}
+const drawRelBeforeFriendCircle=drawRel;
+drawRel=function(){
+ drawRelBeforeFriendCircle();
+ if(!S||S.dead||!circleMembers().length)return;
+ const button=document.createElement("button");
+ button.type="button";button.className="row";
+ button.textContent=S.friendCircle?.conflict?"👥 Arkadaş grubu · Anlaşmazlık var":"👥 Arkadaş grubu";
+ button.onclick=()=>{$("rls").classList.remove("on");PG=[];openFriendCircle()};
+ $("rls").querySelector(".ol")?.appendChild(button);
+};
+
+function creditState(){return S.credit??={score:65,loan:null,blockedUntil:0}}
+function creditTerms(){
+ const credit=creditState();
+ const flow=financeCashflow(),available=Math.max(0,flow.annualIncome-flow.expenses*12);
+ return {rate:.09+(100-credit.score)/500,limit:Math.floor(Math.min(available*1.6,flow.annualIncome*.65)/1000)*1000};
+}
+function creditInstallment(amount,rate,years){
+ return Math.ceil(amount*rate/(1-(1+rate)**(-years)));
+}
+function creditPayment(amount){
+ const credit=creditState(),loan=credit.loan;
+ const paid=Math.min(amount,loan.balance);
+ S.p-=paid;loan.balance-=paid;
+ if(loan.balance<=0){credit.loan=null;line("Kredi borcu kapandı.","gold")}
+ return paid;
+}
+function liquidateCreditAsset(){
+ const unit=syncPropertyUnits().sort((a,b)=>propertyValue(a)-propertyValue(b))[0];
+ if(unit){
+  const proceeds=Math.round(propertyValue(unit)*.8);
+  removeOneAsset(unit.name);
+  S.propertyUnits=S.propertyUnits.filter(item=>item!==unit);
+  delete S.rent?.[unit.name];updatePropertyRentFlags();
+  updateHousingStatus();
+  return {name:unit.name,proceeds};
+ }
+ const name=S.assets.find(asset=>!HOMES.includes(asset)&&ALLA.some(item=>item.n===asset&&item.c>0));
+ if(name){
+  removeOneAsset(name);
+  return {name,proceeds:Math.round(ALLA.find(item=>item.n===name).c*.55)};
+ }
+ if(S.inv&&portVal()>0){
+  const proceeds=Math.round(portVal());
+  for(const key of Object.keys(S.inv)){S.inv[key]=0;if(S.cost)S.cost[key]=0}
+  return {name:"Yatırım portföyü",proceeds};
+ }
+ return null;
+}
+function collectCreditAsset(){
+ const asset=liquidateCreditAsset();
+ if(!asset)return false;
+ S.p+=asset.proceeds;
+ const paid=creditPayment(asset.proceeds);
+ line("Haciz: "+asset.name+" satıldı. Borca "+TL(paid)+" aktarıldı.","bad");
+ return true;
+}
+function advanceCreditYear(){
+ const credit=S.credit,loan=credit?.loan;
+ if(!credit)return;
+ if(!loan){credit.score=Math.min(100,credit.score+3);return}
+ if(loan.lastAge>=S.age)return;
+ loan.lastAge=S.age;
+ loan.balance+=Math.round(loan.balance*(loan.rate+(loan.missed?.03:0)));
+ const due=Math.min(loan.balance,loan.installment);
+ if(S.p>=due){
+  creditPayment(due);loan.missed=0;credit.score=cl(credit.score+4);
+  line("Yıllık kredi taksiti: -"+TL(due));
+  return;
+ }
+ loan.missed++;credit.score=cl(credit.score-12);
+ line("Kredi taksiti ödenemedi · Gecikme "+loan.missed+" yıl.","bad");
+ if(loan.missed>=2&&!collectCreditAsset())line("Hacze uygun varlık bulunamadı. Borç devam ediyor.","bad");
+}
+function openCreditDesk(){
+ const life=S;
+ const valid=()=>S===life&&!S.dead&&S.age>=18&&S.jail<=0;
+ const refresh=()=>{render();pgDraw()};
+ pgOpen(()=>{
+  const credit=creditState(),loan=credit.loan;
+  const rows=[{ic:"📊",t:"Kredi puanı "+credit.score+"/100",d:credit.blockedUntil>S.age?credit.blockedUntil+" yaşına kadar kredi başvurusu kapalı":"Ödemeler ve gecikmeler kredi puanını etkiler.",disabled:true}];
+  if(!loan){
+   const terms=creditTerms();
+   rows.push({ic:"🏦",t:"Kredi başvurusu",d:"Tahmini limit "+TL(terms.limit)+" · Yıllık faiz %"+(terms.rate*100).toFixed(1),disabled:!valid()||credit.score<35||credit.blockedUntil>S.age||terms.limit<10000,f:()=>{
+    const offers=[.5,1].map((fraction,index)=>{
+     const amount=Math.floor(terms.limit*fraction/1000)*1000,years=index===0?3:5;
+     const installment=creditInstallment(amount,terms.rate,years);
+     return {t:TL(amount)+" · "+years+" yıl",sub:"Yıllık taksit "+TL(installment),f:()=>{
+      if(!valid()||credit.loan||credit.score<35||credit.blockedUntil>S.age||creditTerms().limit<amount)return;
+      credit.loan={balance:amount,rate:terms.rate,installment,missed:0,lastAge:S.age,restructured:false};
+      S.p+=amount;line("Kredi hesabına "+TL(amount)+" yatırıldı.","gold");refresh();
+     }};
+    }).filter((offer,index)=>index!==0||terms.limit>=20000);
+    modal("Kredi teklifleri","İlk taksit bir sonraki yaş ilerlemesinde alınır.",offers.concat(OK));
+   }});
+  }else{
+   const isCurrent=()=>valid()&&credit.loan===loan;
+   rows.push(
+    {ic:"💳",t:"Kalan borç "+TL(loan.balance),d:"Yıllık taksit "+TL(loan.installment)+" · Gecikme "+loan.missed+" yıl",disabled:true},
+    {ic:"💸",t:"Erken ödeme",d:"Bir taksit öde veya borcu kapat",f:()=>{
+     const option=(label,amount)=>({t:label,sub:TL(amount),f:()=>{
+      if(!isCurrent())return;
+      if(S.p<Math.min(amount,loan.balance))return modal("Ödeme","Yeterli nakdin yok.",OK);
+      const paid=creditPayment(amount);loan.missed=0;credit.score=cl(credit.score+2);line("Krediye "+TL(paid)+" erken ödeme yaptın.","gold");refresh();
+     }});
+     const options=loan.balance>loan.installment?[option("Bir taksit tutarında öde",loan.installment)]:[];
+     modal("Erken ödeme","Erken ödeme kalan anaparayı düşürür.",[...options,option("Borcu kapat",loan.balance),...OK]);
+    }},
+    {ic:"🧾",t:"Yeniden yapılandır",d:loan.restructured?"Bu kredi zaten yapılandırıldı.":"Beş yıllık yeni taksit planı · %2 işlem bedeli",disabled:loan.restructured||!loan.missed,f:()=>{
+     if(!isCurrent()||loan.restructured||!loan.missed)return;
+     modal("Yeniden yapılandırma","İşlem bedeli borca eklenir. Yeni taksit "+TL(creditInstallment(Math.ceil(loan.balance*1.02),loan.rate,5))+".",[
+      {t:"Yeni planı kabul et",f:()=>{
+       if(!isCurrent()||loan.restructured||!loan.missed)return;
+       loan.balance=Math.ceil(loan.balance*1.02);loan.installment=creditInstallment(loan.balance,loan.rate,5);
+       loan.missed=0;loan.restructured=true;line("Kredin yeniden yapılandırıldı.");refresh();
+      }},...OK
+     ]);
+    }},
+    {ic:"⚖️",t:"İflas başvurusu",d:"En az iki gecikme · Nakit ve varlıklar borca gider · 5 yıl kredi kısıtı",disabled:loan.missed<2,f:()=>{
+     if(!isCurrent()||loan.missed<2)return;
+     modal("İflas başvurusu","Mevcut nakit ve satılabilir varlıklar borca aktarılır. Karşılanamayan kredi bakiyesi silinir ve kredi puanın düşer.",[
+      {t:"İflası onayla",f:()=>{
+       if(!isCurrent()||loan.missed<2)return;
+       if(S.p>0)creditPayment(S.p);
+       while(credit.loan&&collectCreditAsset()){ /* Apply proceeds until the loan closes or assets run out. */ }
+       const discharged=credit.loan?.balance||0;
+       credit.loan=null;credit.score=20;credit.blockedUntil=S.age+5;
+       line("İflas tamamlandı. Silinen kredi borcu "+TL(discharged)+".","bad");refresh();
+      }},...OK
+     ]);
+    }}
+   );
+  }
+  return {title:"KREDİ VE BORÇLAR",rows};
+ });
+}
+const pgOpenBeforeCreditDesk=pgOpen;
+pgOpen=function(builder){
+ return pgOpenBeforeCreditDesk(()=>{
+  const page=builder();
+  if(S.age>=18&&["FİNANS","FINANCE"].includes(page.title))page.rows.push({
+   ic:"🏦",t:"Kredi ve borçlar",d:S.credit?.loan?"Kalan borç "+TL(S.credit.loan.balance):"Kredi teklifleri ve kredi puanı",f:openCreditDesk
+  });
+  return page;
+ });
+};
+const nextYearBeforeCirclesAndCredit=nextYear;
+nextYear=function(){
+ const life=S,age=S?.age,jailed=S?.jail>0,result=nextYearBeforeCirclesAndCredit();
+ if(S!==life||!S||S.dead||S.age<=age)return result;
+ advanceCreditYear();
+ if(!jailed&&circleMembers().length>=3)updateFriendCircle();
+ render();pgDraw();return result;
+};
+$("next").onclick=nextYear;
