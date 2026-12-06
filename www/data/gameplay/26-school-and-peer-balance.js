@@ -379,7 +379,7 @@ collectPropertyRent=function(){
  for(const unit of syncPropertyUnits()){
   if(!unit.rented){delete unit.tenant;continue}
   const plan=tenantPlans[unit.tenant]||tenantPlans[1];
-  if(Math.random()<plan.defaultChance){line(unit.name+" kiracısı bu yıl ödeme yapmadı.","bad");continue}
+  if(Math.random()<plan.defaultChance){line(unit.name+" kiracısı bu yıl ödeme yapmadı.","bad");recordCivilClaim(unit.name+" · Ödenmeyen kira",tenantRent(unit));continue}
   if(Math.random()<plan.damage){unit.condition=Math.max(5,unit.condition-rnd(8,18));line(unit.name+" bakım gerektiriyor.","bad")}
   sum+=tenantRent(unit);
  }
@@ -572,4 +572,187 @@ drawMenu=function(){
  };
  list.appendChild(button);
  return result;
+};
+
+/* Persistent health, civil claims and post-divorce household rules. */
+function chronicConditions(){
+ return (S.dis||[]).filter(condition=>{const diagnosis=dget(condition.id);return diagnosis&&!diagnosis.ac});
+}
+function advanceChronicCare(){
+ for(const condition of chronicConditions()){
+  const diagnosis=dget(condition.id);
+  const severity=condition.severity??2;
+  const treated=condition.t&&condition.careAge===S.age-1;
+  condition.severity=treated?Math.max(0,severity-1):Math.min(4,severity+1);
+  if(!condition.severity){
+   S.dis=S.dis.filter(item=>item!==condition);
+   line(diagnosis.n+" tedavi sonrası remisyona girdi.","good");
+   continue;
+  }
+  condition.t=treated?1:0;
+  const impact=treated?1:condition.severity;
+  apply({h:-impact});
+  if(S.job)S.perf=cl(S.perf-impact);
+  line(diagnosis.n+" · "+(treated?"tedaviye yanıt veriyor":"belirtiler ağırlaştı")+" · Sağlık -"+impact,treated?"":"bad");
+ }
+}
+dTreat=function(){
+ const life=S;
+ const conditions=chronicConditions();
+ modal("Kronik hastalıklar",conditions.length?"Her yıl bakım planını yenileyerek belirtileri azaltabilirsin.":"Takip gerektiren kronik hastalığın yok.",conditions.map(condition=>{
+  const diagnosis=dget(condition.id),cost=Math.round(diagnosis.c*CF()*(condition.t?.4:1));
+  const current=condition.careAge===S.age;
+  return {t:diagnosis.n,sub:"Belirti düzeyi "+(condition.severity??2)+"/4 · "+(current?"Bu yıl tedavi planlandı":TL(cost)),f:()=>{
+   if(S!==life||S.dead||!chronicConditions().includes(condition)||condition.careAge===S.age)return;
+   if(S.p<cost)return modal("Tedavi","Tedavi için yeterli paran yok.",OK);
+   S.p-=cost;condition.t=1;condition.careAge=S.age;
+   line(diagnosis.n+" için yıllık bakım planını uyguladın. -"+TL(cost),"good");render();
+  }};
+ }).concat(OK));
+};
+const onsetBeforeChronicCare=onset;
+onset=function(treat){
+ const before=(S.dis||[]).length;
+ onsetBeforeChronicCare(treat);
+ const condition=S.dis?.[before];
+ if(condition?.t&&!dget(condition.id)?.ac)condition.careAge=S.age;
+};
+
+function civilCases(){return S.civilCases??=[]}
+function recordCivilClaim(title,amount){
+ civilCases().unshift({title,amount,age:S.age,status:"available",evidence:1});
+}
+function finishCivilCase(claim,status,payout){
+ claim.status=status;claim.payout=payout;
+ S.p+=payout;line(claim.title+" · "+status+(payout?" · "+TL(payout):""),payout?"gold":"bad");
+}
+function advanceCivilCases(){
+ for(const claim of S.civilCases||[]){
+  if(claim.status==="available"&&S.age>claim.age+2){claim.status="Süre doldu";continue}
+  if(claim.status!=="pending"||S.age<claim.hearing)continue;
+  const chance=Math.min(.85,.27+claim.evidence*.16+(claim.lawyer?.16:0));
+  const won=Math.random()<chance;
+  finishCivilCase(claim,won?"Dava kazanıldı":"Dava kaybedildi",won?claim.amount:0);
+ }
+}
+function openCivilCase(claim){
+ const life=S;
+ const valid=status=>S===life&&!S.dead&&claim.status===status&&S.jail<=0;
+ const fee=Math.round(7500*wm()),lawyer=Math.round(18000*wm());
+ const offer=Math.round(claim.amount*.45),buttons=[];
+ if(claim.status==="available")buttons.push({t:"Dava aç",sub:"Başvuru harcı "+TL(fee),f:()=>{
+  if(!valid("available"))return;
+  if(S.p<fee)return modal("Dava aç","Başvuru harcı için yeterli paran yok.",OK);
+  S.p-=fee;claim.status="pending";claim.hearing=S.age+2;
+  line(claim.title+" için dava açtın. Duruşma "+claim.hearing+" yaşında.","good");render();pgDraw();openCivilCase(claim);
+ }});
+ if(claim.status==="pending")buttons.push(
+  {t:"Uzlaşmayı kabul et",sub:"Şimdi "+TL(offer)+" al ve dosyayı kapat",f:()=>{
+   if(!valid("pending"))return;
+   finishCivilCase(claim,"Uzlaşıldı",offer);render();pgDraw();
+  }},
+  ...(!claim.lawyer?[{t:"Avukat tut",sub:TL(lawyer)+" · Kazanma şansını artırır",f:()=>{
+   if(!valid("pending")||claim.lawyer)return;
+   if(S.p<lawyer)return modal("Avukat","Avukat ücreti için yeterli paran yok.",OK);
+   S.p-=lawyer;claim.lawyer=true;render();pgDraw();openCivilCase(claim);
+  }}]:[]),
+  ...(claim.evidenceAge!==S.age&&claim.evidence<3?[{t:"Delil topla",sub:"Yılda bir",f:()=>{
+   if(!valid("pending")||claim.evidenceAge===S.age||claim.evidence>=3)return;
+   claim.evidence++;claim.evidenceAge=S.age;render();pgDraw();openCivilCase(claim);
+  }}]:[])
+ );
+ modal(claim.title,"Talep "+TL(claim.amount)+" · Delil "+claim.evidence+"/3"+(claim.hearing?" · Duruşma yaşı "+claim.hearing:""),buttons.concat(OK));
+}
+function openCivilCases(){
+ pgOpen(()=>({title:"DAVALAR VE UZLAŞMA",rows:civilCases().length?civilCases().map(claim=>({
+  ic:"⚖️",t:escapeFamilyText(claim.title),d:claim.status==="available"?"Başvuru yapılabilir":claim.status==="pending"?"Duruşma yaşı "+claim.hearing:claim.status,f:()=>openCivilCase(claim)
+ })):[{ic:"📁",t:"Açılabilir dava yok",d:"İşten çıkarılma ve ödenmeyen kiralar burada görünür.",disabled:true}]}));
+}
+
+function chooseMarriageTerms(partner,marry){
+ const life=S;
+ const choose=separate=>()=>{
+  if(S!==life||S.dead||S.partner!==partner||S.married)return;
+  marry();
+  if(S.married)rememberMarriage(partner,separate);
+ };
+ modal("Evlilik sözleşmesi","Boşanma durumunda nakit paylaşımını seç.",[
+  {t:"Ortak birikim",f:choose(false)},{t:"Ayrı mali düzen",f:choose(true)},...OK
+ ]);
+}
+function rememberMarriage(partner,separate){
+ partner.maritalCash=Math.max(0,S.p);
+ partner.separateFinances=separate;
+}
+function divorceTerms(partner,contested){
+ const shared=Math.max(0,S.p-(partner.maritalCash||0));
+ return {
+  settlement:partner.separateFinances?0:Math.round(shared*(contested?.5:.35)),
+  children:kidsU().filter(child=>(partner.familyId&&child.coParentId===partner.familyId)||(!child.coParentId&&child.par===partner.n))
+ };
+}
+function finalizeDivorce(partner,contested){
+ const terms=divorceTerms(partner,contested);
+ const divorce={age:S.age,spouse:partner.n,custody:contested&&terms.children.length?"other":"shared",children:terms.children.map(child=>child.id),support:Math.round((contested?24000:12000)*wm()),visits:{}};
+ (S.divorces??=[]).push(divorce);
+ S.p-=terms.settlement;S.partner=null;S.married=false;
+ apply({m:contested?-12:-8});
+ line(partner.n+" ile boşandın. "+(terms.settlement?"Birlikte biriktirilen nakitten "+TL(terms.settlement)+" pay ödedin.":"Nakit paylaşımı yapılmadı."),"bad");
+ if(terms.children.length)line("Velayet: "+(divorce.custody==="shared"?"ortak":"diğer ebeveyn")+" · Çocuk başına yıllık ödeme "+TL(divorce.support)+".");
+}
+function openDivorce(partner){
+ const life=S;
+ const choice=(title,contested)=>{
+  const terms=divorceTerms(partner,contested);
+  return {t:title,sub:"Nakit paylaşımı "+TL(terms.settlement)+(terms.children.length?" · "+(contested?"Velayet diğer ebeveynde":"Ortak velayet"):""),f:()=>{
+   if(S!==life||S.dead||S.partner!==partner||!S.married)return;
+   finalizeDivorce(partner,contested);render();drawRel();
+  }};
+ };
+ modal("Boşanma","Evlilikten sonra biriken nakit ve ortak çocukların velayeti için bir yol seç.",[
+  choice("Anlaşmalı boşan",false),choice("Mahkeme kararıyla boşan",true),...OK
+ ]);
+}
+function advanceDivorceHouseholds(){
+ for(const divorce of S.divorces||[]){
+  if(divorce.age>=S.age)continue;
+  const children=kidsU().filter(child=>divorce.children.includes(child.id));
+  if(!children.length)continue;
+  const support=divorce.support*children.length;
+  S.p-=support;line("Çocuklar için yıllık nafaka: -"+TL(support));
+  for(const child of children)if(divorce.visits[child.id]!==S.age-1&&divorce.custody==="other")child.b=cl(child.b-5);
+ }
+}
+function openDivorceHistory(){
+ const life=S;
+ pgOpen(()=>({title:"BOŞANMA SONRASI",rows:(S.divorces||[]).flatMap(divorce=>{
+  const children=kidsU().filter(child=>divorce.children.includes(child.id));
+  return [{ic:"📋",t:escapeFamilyText(divorce.spouse),d:children.length?(divorce.custody==="shared"?"Ortak velayet":"Velayet diğer ebeveynde")+" · Yıllık nafaka "+TL(divorce.support*children.length):"Aktif velayet yükümlülüğü yok",disabled:true},
+   ...children.map(child=>({ic:"🤝",t:escapeFamilyText(child.n)+" ile görüş",d:"Yılda bir · Bağı güçlendirir",disabled:divorce.visits[child.id]===S.age,f:()=>{
+    if(S!==life||S.dead||S.jail>0||!kidsU().includes(child)||divorce.visits[child.id]===S.age)return;
+    divorce.visits[child.id]=S.age;child.b=cl(child.b+8);line(child.n+" ile vakit geçirdin.","good");render();pgDraw();
+   }}))];
+ })}));
+}
+function escapeFamilyText(value){
+ return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+const pgOpenBeforeLifeConsequences=pgOpen;
+pgOpen=function(builder){
+ return pgOpenBeforeLifeConsequences(()=>{
+  const page=builder();
+  if(S.age>=18&&["AKTİVİTELER","ACTIVITIES"].includes(page.title)){
+   page.rows.push({ic:"⚖️",t:"Davalar ve uzlaşma",d:"Tazminat taleplerini ve duruşmaları yönet",f:openCivilCases});
+  }
+  return page;
+ });
+};
+const drawRelBeforeDivorceHistory=drawRel;
+drawRel=function(){
+ drawRelBeforeDivorceHistory();
+ if(!S.divorces?.length)return;
+ const button=document.createElement("button");
+ button.className="row";button.textContent="⚖️ Boşanma sonrası";
+ button.onclick=()=>{$("rls").classList.remove("on");PG=[];openDivorceHistory()};
+ $("rls").querySelector(".ol")?.appendChild(button);
 };
