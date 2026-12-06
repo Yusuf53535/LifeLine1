@@ -255,16 +255,27 @@ EV.push({
 
 // Original career loops with short annual decisions.
 const extraSpecialCareers=[
- {id:"actor",name:"Oyunculuk",icon:"🎬",skill:"z",entry:"Seçmeye gir",projects:["Reklam rolü","Dizi rolü","Film başrolü"]},
- {id:"model",name:"Modellik",icon:"📸",skill:"g",entry:"Ajans görüşmesine git",projects:["Katalog çekimi","Kampanya çekimi","Podyum işi"]},
+ {id:"actor",annualSalary:300000,name:"Oyunculuk",icon:"🎬",skill:"z",entry:"Seçmeye gir",projects:["Reklam rolü","Dizi rolü","Film başrolü"]},
+ {id:"model",annualSalary:264000,name:"Modellik",icon:"📸",skill:"g",entry:"Ajans görüşmesine git",projects:["Katalog çekimi","Kampanya çekimi","Podyum işi"]},
  {id:"mafia",name:"Mafya",icon:"🕶️",skill:"z",entry:"Grupla tanış",projects:["Alt kademe görevi","Ekip sorumluluğu","Yönetim görevi"]},
- {id:"music",name:"Müzisyenlik",job:"Müzisyen",icon:"🎵",skill:"g",entry:"Müzik kariyerine başla",offer:"Şarkı veya konser",projects:["İlk tekliyi çıkar","Yerel konser ver","Albüm turnesine çık"],prep:["Solo çalış","Gruba katıl"],prepText:"Solo işlerde gelir daha yüksek. Grubun desteği başarı ihtimalini artırır."},
+ {id:"music",annualSalary:252000,name:"Müzisyenlik",job:"Müzisyen",icon:"🎵",skill:"g",entry:"Müzik kariyerine başla",offer:"Şarkı veya konser",projects:["İlk tekliyi çıkar","Yerel konser ver","Albüm turnesine çık"],prep:["Solo çalış","Gruba katıl"],prepText:"Solo işlerde gelir daha yüksek. Grubun desteği başarı ihtimalini artırır."},
  {id:"space",name:"Astronotluk",job:"Astronot",icon:"🚀",skill:"z",entry:"Uzay eğitimine başvur",offer:"Uzay görevleri",projects:["Eğitim uçuşu","Yörünge deneyi","Uzun istasyon görevi"],prep:["Simülatör eğitimi","Bilim hazırlığı"],prepText:"Simülatör görev şansını, bilim hazırlığı ise araştırma ödemesini artırır."},
  {id:"director",name:"Film Yönetmenliği",job:"Film yönetmeni",icon:"🎞️",skill:"z",entry:"İlk senaryonu sun",offer:"Senaryo seç ve filmi çek",projects:["Kısa film","Bağımsız film","Uzun metraj"],prep:["Düşük bütçe","Yüksek bütçe"],prepText:"Yüksek bütçe gişe potansiyelini artırır ama çekim masrafı daha pahalıdır.",cost:25000},
  {id:"racing",name:"Yarışçılık",job:"Yarış pilotu",icon:"🏁",skill:"h",entry:"Pilot seçmesine gir",offer:"Yarışa katıl",projects:["Kulüp yarışı","Bölgesel yarış","Şampiyona"],prep:["Standart araç","Aracı geliştir"],prepText:"Geliştirme ücretlidir. Yarışta daha iyi derece şansı verir."},
  {id:"zoo",name:"Hayvanat Bahçesi",job:"Hayvanat bahçesi yöneticisi",icon:"🦒",skill:"z",entry:"Bahçeyi aç",offer:"Hayvan ve sergi seç",projects:["Kuş alanı","Sulak alan sergisi","Büyük memeliler alanı"],prep:["Standart bakım","Geniş bakım bütçesi"],prepText:"Geniş bakım bütçesi ziyaretçi memnuniyetini artırır, işletme giderini yükseltir.",cost:22000},
  {id:"agent",name:"Gizli Ajan Ajansı",job:"Ajan ajansı yöneticisi",icon:"🕵️",skill:"z",entry:"Ajansı kur",offer:"Kurgusal görev seç",projects:["Kayıp dosyayı bul","Müze tatbikatı","Sahte kimlikli oyuncuyu bul"],prep:["Küçük ekip","Uzman ekip"],prepText:"Uzman ekip koordinasyonu güçlendirir, her görevde ek maliyet getirir.",cost:12000}
 ];
+function syncSpecialCareerSalary(){
+ const job=S?.job;
+ if(!job?.specialCareer||job.s>0)return;
+ const career=extraSpecialCareers.find(c=>c.id===job.specialCareer.id);
+ if(career?.annualSalary)job.s=Math.round(career.annualSalary*wm());
+}
+const renderBeforeSpecialCareerSalary=render;
+render=function(){
+ syncSpecialCareerSalary();
+ return renderBeforeSpecialCareerSalary();
+};
 const specialCareerCatalog=()=>[
  {ic:"🏛️",t:"Cumhurbaşkanlığı",d:"Aday ol ve seçime gir",f:openPresidency},
  ...extraSpecialCareers.map(c=>({ic:c.icon,t:c.name,d:"Kariyere başla ve teklifler al",f:()=>openExtraCareer(c)}))
@@ -293,7 +304,7 @@ function openExtraCareer(c){
   const enhanced=preparation===1;
   const cost=Math.round(((c.cost||0)*(enhanced?2:1)+(c.id==="racing"&&enhanced?18000:0))*wm());
   const teamBonus=(c.id==="music"&&enhanced)||(c.id==="space"&&!enhanced)||(enhanced&&["director","racing","zoo","agent"].includes(c.id));
-  return{title:c.name.toUpperCase(),jobDetails:true,intro:'<div class="sports-stats"><p>Tamamlanan işler: '+state.experience+' · Seviye '+(rank+1)+'</p></div>',rows:[
+  return{title:c.name.toUpperCase(),jobDetails:true,intro:'<div class="sports-stats"><p>Tamamlanan işler: '+state.experience+' · Seviye '+(rank+1)+'</p>'+(c.annualSalary?'<p>Yıllık net maaş: '+TL(salaryBreakdown(S.job.s).net)+'</p>':'')+'</div>',rows:[
    ...(c.prep?[{ic:"⚙️",t:"Hazırlık",d:c.prep[preparation],f:()=>modal(c.name,c.prepText,c.prep.map((label,index)=>({
     t:label,f:()=>{if(active()){state.preparation=index;render();pgDraw()}}
    })).concat([{t:"Vazgeç",p:1}]))}]:[]),
@@ -495,6 +506,7 @@ if(specialCareerRow)specialCareerRow[3]=spec;
 
 const nextYearBeforeLifeCult=nextYear;
 nextYear=function(){
+ syncSpecialCareerSalary();
  const life=S,age=S?.age,result=nextYearBeforeLifeCult();
  if(S!==life||!S||S.dead||S.age<=age||!S.lifeCult)return result;
  const group=S.lifeCult;
