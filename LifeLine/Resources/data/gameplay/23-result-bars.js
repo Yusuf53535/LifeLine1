@@ -18,7 +18,25 @@ function currentResultChanges(){if(resultAction&&resultAction.life===S)return re
 const applyBeforeResultBars=apply;
 apply=function(effects){if(!resultApplyBefore||resultApplyLife!==S){resultApplyBefore=resultStatSnapshot(S);resultApplyLife=S;queueMicrotask(()=>{resultApplyBefore=null;resultApplyLife=null})}return applyBeforeResultBars(effects)};
 function resultBarsHTML(changes){return '<section class="result-bars" aria-label="Özellik değişimleri">'+changes.map(r=>'<div class="result-bar'+(r.delta<0?' loss':'')+'"><div class="result-bar-head"><span>'+r.icon+' '+esc(r.label)+'</span><strong>'+(r.delta>0?'+':'')+r.delta+' · %'+r.after+'</strong></div><div class="result-bar-track"><span class="result-bar-fill" style="width:'+cl(r.after)+'%;background:'+r.color+'"></span><span class="result-bar-change" style="left:'+cl(Math.min(r.before,r.after))+'%;width:'+Math.abs(cl(r.after)-cl(r.before))+'%"></span></div></div>').join('')+'</section>'}
-function drawResultBars(changes){if(!changes||!changes.length)return;const sheet=$('sheet'),existing=sheet.querySelector('.result-bars');if(existing)existing.remove();const box=document.createElement('div');box.innerHTML=resultBarsHTML(changes);sheet.insertBefore(box,sheet.querySelector('button'))}
+function relevantResultChanges(changes,text,people){
+ const rows=(changes||[]).filter(row=>row.key!=='bond');
+ const bonds=new Map((changes||[]).filter(row=>row.key==='bond').map(row=>[row.label,row]));
+ for(const name of new Set(people.filter(person=>person&&!person.dead&&person.n).map(person=>person.n))){
+  const index=text.indexOf(name);
+  if(index<0||/[\p{L}\p{N}]/u.test(text[index-1]||'')||/[\p{L}\p{N}]/u.test(text[index+name.length]||''))continue;
+  const label='İlişki · '+name,after=Math.round(Number(people.find(person=>person&&!person.dead&&person.n===name).b)||0);
+  rows.push(bonds.get(label)||{key:'bond',label,icon:'❤️',color:'#e4a650',before:after,after,delta:0});
+ }
+ return rows;
+}
+function drawResultBars(changes){
+ const sheet=$('sheet');
+ sheet.querySelector('.result-bars')?.remove();
+ const text=Array.from(sheet.querySelectorAll('h2, p')).map(node=>node.textContent).join(' ');
+ const rows=relevantResultChanges(changes,text,[...(S?.people||[]),S?.partner]);
+ if(!rows.length)return;
+ const box=document.createElement('div');box.innerHTML=resultBarsHTML(rows);sheet.insertBefore(box,sheet.querySelector('button'));
+}
 function resultPopupHasOnlyCloseButton(){const buttons=Array.from($('sheet').querySelectorAll('button'));return $('modal').classList.contains('on')&&buttons.length===1&&/^(Kapat|Tamam|Close|OK)$/i.test(buttons[0].textContent.trim())}
 // Sayısal etkiler barlarda gösterilir.
 function naturalResultText(text){return String(text||'').replace(/\s*\(([^()]*)\)/g,(whole,content)=>{
@@ -36,7 +54,7 @@ function popupChoiceCaption(caption){
  return String(caption).split(/\s*(?:[,;](?!\d)|·)\s*/).filter(part=>!stat.test(part.trim())).join(' · ');
 }
 const modalBeforeResultBars=modal;
-modal=function(title,text,buttons){if(naturalResultTitle(title)==='Hayatından bir an'&&buttons.length===1&&!buttons[0].f&&/^(Kapat|Tamam|Close|OK)$/i.test(buttons[0].t))return;const changes=currentResultChanges(),result=modalBeforeResultBars(naturalResultTitle(title),naturalResultText(text),buttons.map(button=>button.sub?{...button,sub:popupChoiceCaption(button.sub)}:button));if(changes.length&&buttons.length===1&&!buttons[0].f)drawResultBars(changes);return result};
+modal=function(title,text,buttons){if(naturalResultTitle(title)==='Hayatından bir an'&&buttons.length===1&&!buttons[0].f&&/^(Kapat|Tamam|Close|OK)$/i.test(buttons[0].t))return;const changes=currentResultChanges(),result=modalBeforeResultBars(naturalResultTitle(title),naturalResultText(text),buttons.map(button=>button.sub?{...button,sub:popupChoiceCaption(button.sub)}:button));if(buttons.length===1&&!buttons[0].f)drawResultBars(changes);return result};
 
 // Tanışma, aktiviteler ve kişi eylemleri sonucu doğrudan kuyruğa alınır.
 function runResultBarAction(callback,title){
