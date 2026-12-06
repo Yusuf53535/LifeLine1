@@ -146,7 +146,7 @@ function openRelationshipPerson(original) {
       if (adult && !family) {
         rows.push(action("❤️","Seviş","Korunma tercihini seç","love",p=>openAdultIntimacy(p)));
         if ((person.f??!S.f)===S.f&&person.b>=50)
-          rows.push(action("👶","Evlat edin","Maliyet: "+TL(200000),"adopt",p=>haveKid(p,false),S.kidYear===S.age));
+          rows.push(action("👶","Evlat edin","Maliyet: "+TL(200000),"adopt",()=>openAdoption(),S.kidYear===S.age));
       }
       if (!S.married)
         rows.push(
