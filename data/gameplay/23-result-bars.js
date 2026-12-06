@@ -36,7 +36,7 @@ function popupChoiceCaption(caption){
  return String(caption).split(/\s*(?:[,;](?!\d)|·)\s*/).filter(part=>!stat.test(part.trim())).join(' · ');
 }
 const modalBeforeResultBars=modal;
-modal=function(title,text,buttons){const changes=currentResultChanges(),result=modalBeforeResultBars(naturalResultTitle(title),naturalResultText(text),buttons.map(button=>button.sub?{...button,sub:popupChoiceCaption(button.sub)}:button));if(changes.length&&buttons.length===1&&!buttons[0].f)drawResultBars(changes);return result};
+modal=function(title,text,buttons){if(naturalResultTitle(title)==='Hayatından bir an'&&buttons.length===1&&!buttons[0].f&&/^(Kapat|Tamam|Close|OK)$/i.test(buttons[0].t))return;const changes=currentResultChanges(),result=modalBeforeResultBars(naturalResultTitle(title),naturalResultText(text),buttons.map(button=>button.sub?{...button,sub:popupChoiceCaption(button.sub)}:button));if(changes.length&&buttons.length===1&&!buttons[0].f)drawResultBars(changes);return result};
 
 // Tanışma, aktiviteler ve kişi eylemleri sonucu doğrudan kuyruğa alınır.
 function runResultBarAction(callback,title){
