@@ -920,7 +920,7 @@ function relMenu(){
   d("Babanla vakit geçir","Bağ: "+S.rel.baba+"/100",()=>{S.rel.baba=cl(S.rel.baba+8);apply({m:3});line("Babanla maç izledin. (+3 mutluluk)","good");render()});
   if(a>=5)d("Arkadaşınla buluş","Bağ: "+S.rel.arkadas+"/100"+(a>=18?" · -500 ₺":""),()=>{if(!pay(500))return;S.rel.arkadas=cl(S.rel.arkadas+10);apply({m:5});line("Arkadaşınla buluştun. (+5 mutluluk)","good");render()});
   if(a>=16&&!P)d("Biriyle tanış","Görünümün şansını etkiler",()=>{
-    if(Math.random()<.25+S.g/200){const pf=pickG(),n=FN(pf).split(" ")[0];S.partner={n,b:rnd(40,60),f:pf};apply({m:8});line(n+" ile tanıştın ve çıkmaya başladınız. (+8 mutluluk)","good")}
+    if(Math.random()<.25+S.g/200){const pf=pickG(),n=FN(pf).split(" ")[0];S.partner={n,b:rnd(40,60),f:pf,pa:S.age};apply({m:8});line(n+" ile tanıştın ve çıkmaya başladınız. (+8 mutluluk)","good")}
     else{apply({m:-3});line("Kimse ilgilenmedi. (-3 mutluluk)","bad")}render()});
   if(P){
     d("Randevuya çık","Bağ: "+P.b+"/100"+(a>=18?" · -2.000 ₺":""),()=>{if(!pay(2000))return;P.b=cl(P.b+10);apply({m:8});line(P.n+" ile güzel bir akşam geçirdin. (+8 mutluluk)","good");render()});
@@ -1237,7 +1237,7 @@ function drawRel(){
   const act=(k,ic,t,d)=>`<button class="row" data-k="${k}"><span class="ic">${ic}</span><span class="tx"><b style="display:block">${t}</b><small>${d}</small></span><span class="ch">›</span></button>`;
   const L=S.people,live=L.filter(x=>!x.dead);
   let h=whoHtml()+'<div class="oh"><button class="x" id="rlsx" aria-label="Kapat">✕</button><h2>İLİŞKİLER</h2></div><div class="ol">';
-  if(S.age>=16&&!S.partner)h+=act("meet","💘","Biriyle tanış","Görünümün şansını etkiler");
+  if(S.age>12&&!S.partner)h+=act("meet","💘","Biriyle tanış","Görünümün şansını etkiler");
   if(S.age>=5)h+=act("friend","🤝","Arkadaş edin","Yeni insanlarla tanış");
   if(S.partner)h+=sec(S.married?"Eş":"Sevgili")+row("partner",((S.partner.f===undefined?!S.f:S.partner.f)?"👩":"👨"),S.partner.n,S.married?"Eş":"Sevgili","",S.partner.b);
   const fam=live.filter(x=>["Anne","Baba","Kız kardeş","Erkek kardeş"].includes(x.role));
@@ -1259,7 +1259,7 @@ function drawRel(){
 }
 function openRel(){if(S.dead)return;drawRel();$("rls").classList.add("on")}
 function meet(){
-  if(Math.random()<.25+S.g/200){const pf=pickG(),n=FN(pf).split(" ")[0];S.partner={n,b:rnd(40,60),f:pf};apply({m:8});line(n+" ile tanıştın ve çıkmaya başladınız. (+8 mutluluk)","good")}
+  if(Math.random()<.25+S.g/200){const pf=pickG(),n=FN(pf).split(" ")[0];S.partner={n,b:rnd(40,60),f:pf,pa:S.age};apply({m:8});line(n+" ile tanıştın ve çıkmaya başladınız. (+8 mutluluk)","good")}
   else{apply({m:-3});line("Kimse ilgilenmedi. (-3 mutluluk)","bad")}
   render();
 }
@@ -1271,7 +1271,7 @@ function person(q){
   d("Vakit geçir","+3 mutluluk",()=>{q.b=cl(q.b+8);apply({m:3});line(q.n+" ile güzel vakit geçirdin. (+3 mutluluk)","good");render()});
   d("Sohbet et","İlişki artar",()=>{q.b=cl(q.b+4);apply({m:1});line(q.n+" ile sohbet ettin. (+1 mutluluk)","good");render()});
   if(a>=18)d("Hediye al","-2.000 ₺",()=>{if(S.p<2000){line("Yeterli paran yok.","bad");return}S.p-=2000;q.b=cl(q.b+10);apply({m:2});line(q.n+" için hediye aldın. (-2.000 ₺, +2 mutluluk)","good");render()});
-  if(a>=14&&q.pa>=14&&/arkadaş/i.test(q.role)&&!/kardeş/.test(q.role))d("Çıkma teklif et","Şans bağa ve görünüme göre",()=>askOut(q));
+  if(datingAgeAllowed(a,q.pa)&&/arkadaş/i.test(q.role)&&!/kardeş/.test(q.role))d("Çıkma teklif et","Şans bağa ve görünüme göre",()=>askOut(q));
   if(!kid&&a>=12)d("Para iste","Bağa göre kabul eder",()=>{
     if(Math.random()<q.b/100*.8){const g=par?rnd(3000,30000):rnd(500,5000);S.p+=g;q.b=cl(q.b-3);line(q.n+" sana "+TL(g)+" verdi.","gold")}
     else{q.b=cl(q.b-6);line(q.n+" para vermeyi reddetti. (ilişki azaldı)","bad")}render()});
@@ -1788,7 +1788,12 @@ const kidsU=()=>(S.people||[]).filter(x=>!x.dead&&(x.role==="Oğul"||x.role==="K
 <script src="data/events/04-aile.js"></script>
 <script>
 
+function datingAgeAllowed(age,otherAge){
+ return age>12&&otherAge>12&&(age>=18&&otherAge>=18||age<18&&otherAge<18&&Math.abs(age-otherAge)<=2);
+}
 function askOut(q){
+  if(!datingAgeAllowed(S.age,q.pa)||q.dead)return;
+
   if(S.partner)return modal(q.n,"Zaten bir ilişkin var. Önce ilişkiyi bitirmelisin.",OK);
   if(!okG(q.f))return modal(q.n,"Bu kişi cinsel yönelimine uygun değil. Yönelimini Aktiviteler > Kimlik bölümünden değiştirebilirsin.",OK);
   let message;
@@ -3545,7 +3550,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/20-connected-year.js"></script>
 <script src="data/gameplay/21-parent-inheritance.js"></script>
 <script src="data/gameplay/22-military-career.js"></script>
-<script src="data/gameplay/23-result-bars.js?v=2"></script>
+<script src="data/gameplay/23-result-bars.js?v=3"></script>
 <script src="data/gameplay/24-driving-exam.js"></script>
 <script src="data/gameplay/25-housing.js"></script>
 <script src="data/gameplay/26-school-and-peer-balance.js"></script>
