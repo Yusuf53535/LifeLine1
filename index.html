@@ -1284,14 +1284,14 @@ function partnerMenu(){
   const P=S.partner;if(!P)return;
   const a=S.age,b=[],pay=c=>{if(a>=18){if(S.p<c){line("Yeterli paran yok.","bad");return false}S.p-=c}return true};
   const d=(t,sub,f)=>b.push({t,sub,f});
-  if(a>=18)d("Aşk yap","+8 mutluluk",()=>{P.b=cl(P.b+8);apply({m:8});line(P.n+" ile aşk yaptın. (+8 mutluluk)","good");render()});
+
   d("Randevuya çık",a>=18?"-2.000 ₺ · +8 mutluluk":"+8 mutluluk",()=>{if(!pay(2000))return;P.b=cl(P.b+10);apply({m:8});line(P.n+" ile güzel bir akşam geçirdin. (+8 mutluluk)","good");render()});
   if(a>=18)d("Hediye al","-5.000 ₺",()=>{if(!pay(5000))return;P.b=cl(P.b+12);apply({m:2});line(P.n+" için hediye aldın. (-5.000 ₺, +2 mutluluk)","good");render()});
   d("Para iste","Bağa göre kabul eder",()=>{
     if(P.b>=50&&Math.random()<P.b/130){const g=rnd(3000,25000);S.p+=g;P.b=cl(P.b-4);line(P.n+" sana "+TL(g)+" verdi.","gold")}
     else{P.b=cl(P.b-8);line(P.n+" para vermeyi reddetti. (ilişki azaldı)","bad")}render()});
   if(!S.married&&a>=20&&P.b>=60)d("Evlen","Düğün 400.000 ₺",()=>{if(S.p<400000){line("Düğün için yeterli paran yok.","bad");return}S.p-=400000;S.married=true;P.b=cl(P.b+15);apply({m:12});line(P.n+" ile evlendiniz! (+12 mutluluk)","gold");render()});
-  if(a>=18&&P.b>=50){const opp=(P.f===undefined?!S.f:P.f)!==S.f;d(opp?"Çocuk sahibi ol":"Evlat edin",opp?"Yılda bir deneme · şans yaşa bağlı":"Maliyet: "+TL(200000),()=>haveKid(P,opp))}
+
   d("Tartış","-12 bağ, -3 mutluluk",()=>{P.b=cl(P.b-12);apply({m:-3});line(P.n+" ile tartıştın. (-3 mutluluk)","bad");render();check()});
   d("İlişkiyi bitir",P.n,()=>{line(P.n+" ile yollarınızı ayırdınız. (-8 mutluluk)","bad");apply({m:-8});S.partner=null;S.married=false;render();check()});
   b.push(...OK);
@@ -3529,7 +3529,7 @@ $("next").onclick=nextYear;
 <script src="data/careers/10-club-strengths.js"></script>
 <script src="data/gameplay/10-sports-match-engine.js"></script>
 <script src="data/gameplay/01-limits-and-balance.js"></script>
-<script src="data/gameplay/02-relationship-pages.js"></script>
+<script src="data/gameplay/02-relationship-pages.js?v=2"></script>
 <script src="data/gameplay/03-friend-approval.js"></script>
 <script src="data/gameplay/04-family-tree.js"></script>
 <script src="data/gameplay/05-sports-contracts.js"></script>
