@@ -2,20 +2,60 @@
 function businessManagementState(b){
  return b.management||(b.management={quality:0,competition:1,reviews:[],actions:{}});
 }
-function businessManagementAction(b,key,cost,action){
- if(!S.biz||S.biz!==b||S.dead)return;
- const state=businessManagementState(b);
- if(state.actions[key]===S.age)return modal('Bu yıl yaptın','Bu kararı yılda bir kez uygulayabilirsin.',[{t:'Kapat',p:1}]);
- if(cost>0&&S.p<cost)return modal('Yetersiz bakiye','Bu karar için '+TL(cost)+' gerekiyor.',[{t:'Kapat',p:1}]);
- state.actions[key]=S.age;S.p-=cost;const text=action(state);line(text,'good');render();pgDraw();modal('İşletme kararı',text+(cost?' Maliyet: '+TL(cost):''),[{t:'Kapat',p:1}]);
+function businessFactor(b,kind){
+ return b[kind+"Percent"]!=null?b[kind+"Percent"]/100:((kind==="wage"?[.8,1,1.3]:[.9,1,1.2])[b[kind]]??1);
 }
-function openBusinessManagement(){
- const life=S,b=S.biz;if(!b)return;
- pgOpen(()=>{if(S!==life||S.biz!==b)return{title:'İŞLETME YÖNETİMİ',rows:[]};const state=businessManagementState(b);return{title:'İŞLETME YÖNETİMİ',intro:'<div class="sports-stats"><b>'+esc(b.n)+'</b><p>Ürün/hizmet kalitesi: '+state.quality+'/5 · Rekabet: '+state.competition+'/3</p></div>',rows:[
- {ic:'💡',t:'Ürün / hizmet geliştir',d:'Kaliteyi artır · '+TL(Math.round(b.inv*.015)),disabled:state.quality>=5,f:()=>businessManagementAction(b,'product',Math.round(b.inv*.015),s=>{s.quality=Math.min(5,s.quality+1);b.rep=cl((b.rep||50)+2);return 'Ürün ve hizmet kaliten gelişti; gelecek yıllarda müşterilerin ilgisi artacak.'})},
- {ic:'👥',t:'Çalışan eğitimi ve toplantısı',d:'Moral +6 · '+TL(Math.round(b.inv*.008)),disabled:!(b.emp>0),f:()=>businessManagementAction(b,'staff',Math.round(b.inv*.008),()=>{b.mor=cl((b.mor||60)+6);b.rep=cl((b.rep||50)+1);return 'Ekibin yeni beceriler öğrendi; çalışan morali yükseldi.'})},
- {ic:'📦',t:'Tedarikçiyle pazarlık',d:state.actions.supplier===S.age?'Bu yıl uygulandı':'Sonraki yıl ürün maliyeti −%4',disabled:state.actions.supplier===S.age,f:()=>businessManagementAction(b,'supplier',0,s=>{s.nextCosts=(s.nextCosts||0)-.04;return 'Düzenli sipariş karşılığında tedarikçiden indirim aldın.'})}
- ]}});
+function businessWage(b){return Math.round(29500*wm()*businessFactor(b,"wage"))}
+function openBusinessSlider(b,kind){
+ const life=S,wage=kind==="wage",title=wage?"Maaş politikası":"Fiyat stratejisi";
+ modal(title,wage?"Çalışan başına brüt aylık maaş.":"Standart satış fiyatına göre fiyatı ayarla.",[
+  {t:"Kaydet",p:1,f:()=>{if(S!==life||S.dead||S.biz!==b)return;b[kind+"Percent"]=Number(range.value);render();pgDraw()}},{t:"Vazgeç"}
+ ]);
+ const sheet=$("sheet"),output=document.createElement("output"),range=document.createElement("input");
+ range.type="range";range.min=wage?"80":"85";range.max="130";range.step="1";
+ range.value=String(Math.round(businessFactor(b,kind)*100));range.setAttribute("aria-label",title);range.style.width="100%";
+ const show=()=>{output.textContent=wage?TL(Math.round(29500*wm()*Number(range.value)/100))+" / ay":"Baz fiyatın %"+range.value+"’i"};
+ range.oninput=show;show();sheet.insertBefore(output,sheet.querySelector("button"));sheet.insertBefore(range,sheet.querySelector("button"));
+}
+const baseSupplier={name:"Mevcut tedarikçi",quality:60,cost:100};
+function supplierTerms(deal){return "Kalite "+deal.quality+"/100 · Maliyet %"+deal.cost}
+function openBusinessSuppliers(b){
+ const life=S,valid=()=>S===life&&!S.dead&&S.biz===b;
+ pgOpen(()=>{
+  if(!valid())return {title:"TEDARİKÇİ ANLAŞMALARI",rows:[]};
+  const current=b.supplier||baseSupplier,offers=b.supplierSearch?.age===S.age?b.supplierSearch.offers:[];
+  return {title:"TEDARİKÇİ ANLAŞMALARI",rows:[
+   {ic:"📦",t:current.name,d:supplierTerms(current),disabled:true},
+   {ic:"🔎",t:"Yeni tedarikçi ara",d:"Yılda bir teklif listesi",disabled:!!offers.length,f:()=>{
+    if(!valid()||b.supplierSearch?.age===S.age)return;
+    b.supplierSearch={age:S.age,offers:[
+     {name:"Yerel Toptan",quality:rnd(45,64),cost:rnd(78,93)},
+     {name:"Anadolu Tedarik",quality:rnd(58,78),cost:rnd(91,106)},
+     {name:"Usta Seçim",quality:rnd(75,94),cost:rnd(98,120)}
+    ]};render();pgDraw();
+   }},
+   ...offers.map(deal=>({ic:"🚚",t:deal.name,d:supplierTerms(deal),disabled:b.supplier===deal||b.supplierSignedAge===S.age,f:()=>{
+    modal(deal.name,supplierTerms(deal)+" · Mevcut anlaşma: "+supplierTerms(current),[
+     {t:"Anlaşmayı imzala",p:1,f:()=>{
+      if(!valid()||b.supplierSearch?.age!==S.age||b.supplierSignedAge===S.age)return;
+      b.supplier=deal;b.supplierSignedAge=S.age;line(deal.name+" ile anlaşma imzaladın.","good");render();pgDraw();
+     }},{t:"Vazgeç"}
+    ]);
+   }}))
+  ]};
+ });
+}
+function businessStaff(b){
+ const count=Math.max(0,Math.trunc(b.emp||0)),staff=b.staff??=[];
+ while(staff.length<count)staff.push({name:FN(Math.random()<.5)+" "+SN(),year:S.age});
+ if(staff.length>count)staff.length=count;
+ return staff;
+}
+function openBusinessStaff(b){
+ const life=S;
+ pgOpen(()=>({title:"ELEMANLAR",rows:S!==life||S.biz!==b?[]:businessStaff(b).length?businessStaff(b).map(employee=>({
+  ic:"👤",t:esc(employee.name),d:"Brüt aylık maaş "+TL(businessWage(b))+" · Kıdem "+Math.max(0,S.age-employee.year)+" yıl",disabled:true
+ })):[{ic:"👥",t:"Henüz çalışan yok",d:"İşletme ekranından eleman alabilirsin.",disabled:true}]}));
 }
 function annualBusinessDecision(b){
  const state=businessManagementState(b),stars=Math.max(1,Math.min(5,Math.round((b.rep||50)/25+1+(Math.random()-.5))));
@@ -30,7 +70,19 @@ function annualBusinessDecision(b){
 }
 const bizYearBeforeManagement=bizYear;
 bizYear=function(b){b.ins=false;const state=businessManagementState(b);if(state.appliedAge!==S.age){state.appliedAge=S.age;b.mod=b.mod||{rev:0,exp:0};b.mod.rev=(b.mod.rev||0)+state.quality*.015-state.competition*.025+(state.nextRevenue||0);
- b.mod.exp=(b.mod.exp||0)+(state.nextCosts||0);state.nextRevenue=0;state.nextCosts=0}
- const result=bizYearBeforeManagement(b);if(S.biz===b&&!S.dead)annualBusinessDecision(b);return result};
+ b.mod.exp=(b.mod.exp||0)+(state.nextCosts||0);state.nextRevenue=0;state.nextCosts=0;
+ if(b.supplier){b.mod.rev+=(b.supplier.quality-60)*.002;b.mod.exp+=(b.supplier.cost-100)/100}}
+ businessStaff(b);
+ const result=bizYearBeforeManagement(b);businessStaff(b);if(S.biz===b&&!S.dead)annualBusinessDecision(b);return result};
 const pgOpenBeforeBusinessManagement=pgOpen;
-pgOpen=function(builder){return pgOpenBeforeBusinessManagement(()=>{const page=builder();if(S.biz&&page.title===S.biz.n)page.rows.unshift({ic:'🧑‍💼',t:'İşletme yönetimi',d:'Ürün, çalışan ve tedarikçi kararları',f:openBusinessManagement});if(S.biz&&[S.biz.n,'İŞLETME YÖNETİMİ','MÜŞTERİ YORUMLARI'].includes(page.title))page.rows.forEach(row=>row.cardClass=(row.cardClass||'')+' business-compact-row');return page})};
+pgOpen=function(builder){return pgOpenBeforeBusinessManagement(()=>{
+ const page=builder(),b=S.biz;
+ if(!b||page.title!==b.n)return page;
+ businessStaff(b);
+ page.rows.unshift(
+  {ic:"📦",t:"Tedarikçi anlaşması",d:supplierTerms(b.supplier||baseSupplier),f:()=>openBusinessSuppliers(b)},
+  {ic:"👥",t:"Elemanlar",d:(b.emp||0)+" çalışan",f:()=>openBusinessStaff(b)}
+ );
+ page.rows.forEach(row=>row.cardClass=(row.cardClass||"")+" business-compact-row");
+ return page;
+})};

@@ -113,7 +113,7 @@ function openRelationshipPerson(original) {
           line(p.n + " için hediye aldın. (-" + TL(cost) + ")", "good");
         }),
       );
-    if (!partner && !family && datingAgeAllowed(S.age,age))
+    if (!partner && (!family || /^(kuzen|uzak akraba|uzak kuzen)$/i.test((person.role||"").trim())) && datingAgeAllowed(S.age,age))
       rows.push(
         action(
           "💌",
