@@ -18,7 +18,18 @@ function currentResultChanges(){if(resultAction&&resultAction.life===S)return re
 const applyBeforeResultBars=apply;
 apply=function(effects){if(!resultApplyBefore||resultApplyLife!==S){resultApplyBefore=resultStatSnapshot(S);resultApplyLife=S;queueMicrotask(()=>{resultApplyBefore=null;resultApplyLife=null})}return applyBeforeResultBars(effects)};
 function resultBarsHTML(changes){return '<section class="result-bars" aria-label="Özellik değişimleri">'+changes.map(r=>'<div class="result-bar'+(r.delta<0?' loss':'')+'"><div class="result-bar-head"><span>'+r.icon+' '+esc(r.label)+'</span><strong>'+(r.delta>0?'+':'')+r.delta+' · %'+r.after+'</strong></div><div class="result-bar-track"><span class="result-bar-fill" style="width:'+cl(r.after)+'%;background:'+r.color+'"></span><span class="result-bar-change" style="left:'+cl(Math.min(r.before,r.after))+'%;width:'+Math.abs(cl(r.after)-cl(r.before))+'%"></span></div></div>').join('')+'</section>'}
-function drawResultBars(changes){if(!changes||!changes.length)return;const sheet=$('sheet'),existing=sheet.querySelector('.result-bars');if(existing)existing.remove();const box=document.createElement('div');box.innerHTML=resultBarsHTML(changes);sheet.insertBefore(box,sheet.querySelector('button'))}
+function drawResultBars(changes){
+ const sheet=$('sheet');
+ sheet.querySelector('.result-bars')?.remove();
+ const text=sheet.querySelector('p')?.textContent||'';
+ const rows=(changes||[]).filter(row=>{
+  if(row.key!=='bond')return true;
+  const name=row.label.slice('İlişki · '.length);
+  return row.delta&&name&&text.includes(name);
+ });
+ if(!rows.length)return;
+ const box=document.createElement('div');box.innerHTML=resultBarsHTML(rows);sheet.insertBefore(box,sheet.querySelector('button'));
+}
 function resultPopupHasOnlyCloseButton(){const buttons=Array.from($('sheet').querySelectorAll('button'));return $('modal').classList.contains('on')&&buttons.length===1&&/^(Kapat|Tamam|Close|OK)$/i.test(buttons[0].textContent.trim())}
 // Sayısal etkiler barlarda gösterilir.
 function naturalResultText(text){return String(text||'').replace(/\s*\(([^()]*)\)/g,(whole,content)=>{

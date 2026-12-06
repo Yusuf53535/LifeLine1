@@ -113,7 +113,7 @@ function openRelationshipPerson(original) {
           line(p.n + " için hediye aldın. (-" + TL(cost) + ")", "good");
         }),
       );
-    if (!partner && !family && S.age >= 14 && age >= 14)
+    if (!partner && !family && datingAgeAllowed(S.age,age))
       rows.push(
         action(
           "💌",
@@ -144,24 +144,9 @@ function openRelationshipPerson(original) {
         ),
       );
       if (adult && !family) {
-        rows.push(
-          action("❤️", "Aşk yaşa", "Partnerinle yakınlaş", "love", (p) => {
-            p.b = cl(p.b + 5);
-            apply({ m: 4 });
-            line(p.n + " ile romantik vakit geçirdin.", "good");
-          }),
-        );
-        const opposite = (person.f === undefined ? !S.f : !!person.f) !== !!S.f;
-        rows.push(
-          action(
-            "👶",
-            opposite ? "Çocuk yap" : "Evlat edin",
-            opposite ? "Yılda bir deneme · yaşa bağlı şans" : "Maliyet: " + TL(200000),
-            "child",
-            (p) => haveKid(p, opposite),
-            S.kidYear === S.age,
-          ),
-        );
+        rows.push(action("❤️","Seviş","Korunma tercihini seç","love",p=>openAdultIntimacy(p)));
+        if ((person.f??!S.f)===S.f&&person.b>=50)
+          rows.push(action("👶","Evlat edin","Maliyet: "+TL(200000),"adopt",p=>haveKid(p,false),S.kidYear===S.age));
       }
       if (!S.married)
         rows.push(
@@ -210,17 +195,7 @@ function openRelationshipPerson(original) {
         ),
       );
     if(adult&&S.married&&S.partner&&!partner&&!family&&!person.enemy&&person!==S.affair){
-      rows.push(action("💌","Gizli ilişki teklif et","Eşin öğrenebilir","affair",p=>startAffair(p),Boolean(S.affair)));
-    }
-    if(person===S.affair){
-      rows.push(action("💞","Gizlice buluş","Bağ artar, fark edilme ihtimali yükselir","secret-date",p=>{
-        if(p.lastDate===S.age)return;
-        p.lastDate=S.age;p.b=cl(p.b+8);p.exposure=Math.min(4,(p.exposure||0)+1);
-        apply({m:3});line(p.n+" ile gizlice buluştun.","good");
-      },person.lastDate===S.age));
-      rows.push(action("💔","Gizli ilişkiyi bitir","Buluşmaları sonlandır","end-affair",()=>{
-        S.affair=null;PG.pop();drawRel();line("Gizli ilişkiyi bitirdin.","bad");
-      }));
+      rows.push(action("❤️","Seviş","Eşin öğrenebilir","secret-intimacy",p=>openAdultIntimacy(p)));
     }
     if(!partner&&!family&&person!==S.affair&&age>=18&&S.age>=18){
       rows.push(action(person.enemy?"🤝":"⚡",person.enemy?"Barışmayı dene":"Düşman ilan et",
@@ -292,27 +267,30 @@ function endPlayerRelationship(){
  if(S.married)settlePlayerDivorce();
  S.partner=null;S.married=false;S.affair=null;
 }
-function startAffair(person){
- if(!S.married||!S.partner||S.affair||person.dead||relationshipFamily(person))return;
- if(Math.random()>.25+cl(person.b||0)/120){
-  line(person.n+" teklifini reddetti.","bad");return;
- }
- S.affair={n:person.n,f:person.f,pa:relationshipAge(person),b:cl(person.b||50),role:"Gizli sevgili",exposure:0,sourceId:person.id};
- line(person.n+" ile gizli bir ilişkiye başladın.","good");drawRel();
+function openAdultIntimacy(person){
+ const life=S,age=S.age;
+ const valid=()=>S===life&&!S.dead&&S.age===age&&S.age>=18&&relationshipAge(person)>=18&&!person.dead&&!relationshipFamily(person)&&(S.partner===person||S.married&&S.partner&&S.people.includes(person)&&!person.enemy);
+ if(!valid())return;
+ let answered=false;
+ const choose=protectedChoice=>()=>{
+  if(answered||!valid())return;
+  answered=true;
+  if(person!==S.partner&&Math.random()>.25+cl(person.b||0)/120){
+   line(person.n+" teklifini kabul etmedi.","bad");render();pgDraw();return;
+  }
+  if(person!==S.partner){
+   const exposure=S.affair?.sourceId===person.id?S.affair.exposure||0:0;
+   S.affair={n:person.n,pa:relationshipAge(person),sourceId:person.id,exposure:Math.min(4,exposure+1)};
+  }
+  person.b=cl(person.b+5);apply({m:4});
+  line(person.n+" ile yakınlaştın.","good");
+  if(!protectedChoice&&(person.f??!S.f)!==S.f&&S.kidYear!==S.age)haveKid(person,true);
+  render();pgDraw();
+ };
+ modal("Korunma tercihi",person.n+" ile yakınlaşırken korunmak ister misin?",[
+  {t:"Korun",p:1,f:choose(true)},{t:"Korunma",f:choose(false)},{t:"Vazgeç"}
+ ]);
 }
-const drawRelBeforeAffair=drawRel;
-drawRel=function(){
- const result=drawRelBeforeAffair();
- if(!S.married||!S.affair)return result;
- const body=$("rls").querySelector(".ol");
- if(!body)return result;
- const button=document.createElement("button");
- button.className="row";
- button.innerHTML='<span class="ic">💌</span><span class="tx"><b>'+esc(S.affair.n)+'</b><small>Gizli sevgili</small></span><span class="ch">›</span>';
- button.onclick=()=>{if(S.affair)openRelationshipPerson(S.affair)};
- body.prepend(button);
- return result;
-};
 function announceAffairDiscovery(spouse){
  const affair=S.affair,life=S;
  queueLifeChoice("Eşin gizli ilişkiyi öğrendi",spouse.n+" ile konuşman gerekiyor. Gizli ilişkiniz ortaya çıktı.",[
