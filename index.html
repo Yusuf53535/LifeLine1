@@ -2820,7 +2820,7 @@ bizYear=function(b){
   b.yrs++;b.emp=b.emp||0;b.rep=b.rep==null?50:b.rep;b.hist=b.hist||[];b.total=b.total||0;b.br=b.br||1;
   b.price=b.price==null?1:b.price;b.wage=b.wage==null?1:b.wage;b.mor=b.mor==null?60:b.mor;b.loan=b.loan||0;b.share=b.share||0;
   const bt=btOf(b),md=b.mod||{rev:0,exp:0};b.mod=null;
-  const eco=Math.pow(S.eco||1,bt[4]),revF=[1.1,1,b.rep>=60?1.08:.8][b.price],cg=[.5,.4,.3][b.price],wg=[.8,1,1.3][b.wage];
+  const eco=Math.pow(S.eco||1,bt[4]),pricing=businessFactor(b,"price"),revF=pricing*(1-(pricing-1)*(b.rep>=60?.55:1.45)),cg=.4/pricing,wg=businessFactor(b,"wage");
   const demandRoll=Math.random(),demand=demandRoll<.12?.48:demandRoll<.35?.76:demandRoll<.88?1.02:1.23;
   if(demandRoll<.12)line(L8("Talep sert düştü, satışlar yavaşladı.","Demand dropped sharply and sales slowed."),"bad");
   let rev=Math.round(b.inv*b.r*demand*(.82+Math.random()*.36)*(1+.12*b.emp)*(1+.32*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+Math.max(-.4,Math.min(.4,md.rev||0))));
@@ -2840,9 +2840,9 @@ bizYear=function(b){
   if(sh>0)line(L8("Ortağın payı: -","Partner's share: -")+TL(sh));
   const rp0=Math.min(b.loan,Math.round(b.loan*.1));
   if(b.loan>0){if(rp0>0){b.loan-=rp0;S.p-=rp0}line(L8("Kredi taksiti: -","Loan instalment: -")+TL(rp0)+L8(" · faiz: "," · interest: ")+TL(intr))}
-  b.mor=cl(b.mor+([28,60,88][b.wage]-b.mor)*.35+rnd(-4,4));
+  b.mor=cl(b.mor+((wg<1?60+(wg-1)*160:60+(wg-1)*93)-b.mor)*.35+rnd(-4,4));
   if(b.mor<25&&b.emp>0&&Math.random()<.5){b.emp--;line(L8("Düşük moral yüzünden bir çalışanın istifa etti.","Low morale made an employee quit."),"bad")}
-  b.rep=cl(b.rep+(pn>=0?rnd(0,3):-rnd(2,6))+(b.mor>=75?1:0)+(b.price===2&&b.rep<60?-2:0));
+  b.rep=cl(b.rep+(pn>=0?rnd(0,3):-rnd(2,6))+(b.mor>=75?1:0)+(pricing>1.15&&b.rep<60?-2:0));
   b.neg=pn<0?(b.neg||0)+1:0;
   if(b.neg>=4&&S.p<0){S.biz=null;apply({m:-8});line(L8("İşletmen üst üste zarar edip iflas etti. (","Your business lost money repeatedly and went bankrupt. (")+fxTxt({m:-8})+")","bad");
     if(b.loan>0){const lost=Math.round(b.loan*.5);S.p-=lost;line(L8("Banka kredi borcunun bir kısmını senden tahsil etti. (-","The bank collected part of the loan from you. (-")+TL(lost)+")","bad")}return}
@@ -2860,27 +2860,25 @@ bizPage=function(){pgOpen(()=>{
   const emp=b.emp||0,br=b.br||1,rep=b.rep==null?50:b.rep,mor=b.mor==null?60:b.mor,loan=b.loan||0,price=b.price==null?1:b.price,wage=b.wage==null?1:b.wage,hist=b.hist||[];
   const ci=Math.round(b.inv*.3),ce=Math.round(30000*wm()),bc=Math.round(b.inv*.6),maxL=Math.max(0,Math.round(b.inv*.8-loan)),v=bizVal(b),sale=Math.round(v*(1-(b.share||0)))-loan;
   const nd=L8("Vazgeç","Cancel"),bad=m=>line(m,"bad"),poor=()=>bad(L8("Yeterli paran yok.","Not enough money.")),conf=(t,txt,fn)=>()=>modal(t,txt,[{t,p:1,f:rp(fn)},{t:nd}]);
-  const pick=(title,txt,names,subs,cur,set)=>()=>modal(title,txt,names.map((n,i)=>({t:n,sub:i===cur?L8("Şu an seçili","Currently selected"):subs[i],f:rp(()=>{set(i);line(title+": "+n,"good");render()})})).concat(OK));
   const rows=[
    ro8("💵",L8("Yatırım yap","Invest more"),TL(ci)+L8(" · Sermayeyi büyütür"," · Grows capital"),rp(()=>{if(S.p<ci)return poor();S.p-=ci;b.inv+=ci;line(b.n+L8(" işletmene yatırım yaptın. (-"," – you invested in your business. (-")+TL(ci)+")","good");render()})),
    ro8("👷",L8("Eleman al","Hire staff"),TL(ce)+L8(" · Gelir ve maaş gideri artar"," · Raises revenue and payroll"),rp(()=>{if(emp>=10){bad(L8("Daha fazla eleman alamazsın.","You can't hire more staff."));return}if(S.p<ce)return poor();S.p-=ce;b.emp=emp+1;line(L8("Yeni bir eleman aldın. (-","You hired a new employee. (-")+TL(ce)+")","good");render()}))];
   if(emp>0)rows.push(ro8("🧾",L8("Eleman çıkar","Lay off staff"),L8("Maaş gideri düşer, moral ve itibar azalır","Lower payroll, lower morale and reputation"),rp(()=>{b.emp=emp-1;b.rep=cl(rep-3);b.mor=cl(mor-8);line(L8("Bir çalışanı işten çıkardın.","You laid off an employee."),"bad");render()})));
   rows.push(
-   ro8("🧑‍💼",L8("Maaş politikası","Wage policy"),WG[wage]+" · "+L8("Moral: ","Morale: ")+mor+"%",pick(L8("Maaş politikası","Wage policy"),L8("Yüksek maaş morali ve verimi artırır ama gideri büyütür.","High wages lift morale and output but raise costs."),WG,[L8("Düşük gider · moral düşer","Low cost · morale drops"),L8("Dengeli","Balanced"),L8("Yüksek moral · yüksek gider","High morale · high cost")],wage,i=>{b.wage=i})),
-   ro8("🏷️",L8("Fiyat stratejisi","Pricing strategy"),PRC[price],pick(L8("Fiyat stratejisi","Pricing strategy"),L8("Düşük fiyat daha çok müşteri getirir; premium fiyat yüksek marj sağlar ama itibar 60+ gerekir.","Low prices bring volume; premium prices bring margin but need reputation 60+."),PRC,[L8("Daha çok müşteri · düşük marj","More customers · thin margin"),L8("Dengeli","Balanced"),L8("Yüksek marj · itibar 60+ gerekir","High margin · needs reputation 60+")],price,i=>{b.price=i})),
+   ro8("🧑‍💼","Maaş politikası",TL(businessWage(b))+" / ay · Moral %"+mor,()=>openBusinessSlider(b,"wage")),
+   ro8("🏷️","Fiyat stratejisi","Baz fiyatın %"+Math.round(businessFactor(b,"price")*100)+"’i",()=>openBusinessSlider(b,"price")),
    ro8("📣",L8("Reklam yap","Run an ad campaign"),b.ad?L8("Bu yıl aktif","Active this year"):TL(Math.round(b.inv*.03))+L8(" · Gelir %25 artar, gider yıl sonunda"," · Revenue +25%, paid at year end"),rp(()=>{if(b.ad){bad(L8("Reklam kampanyası zaten aktif.","The ad campaign is already running."));return}b.ad=1;line(L8("Reklam kampanyası başlattın.","You started an ad campaign."),"good");render()})));
   if(br<4)rows.push(ro8("🏬",L8("Yeni şube aç","Open a new branch"),TL(bc)+L8(" · Gelir ve sabit gider artar"," · Raises revenue and fixed costs"),conf(L8("Yeni şube aç","Open a new branch"),L8("Şube maliyeti: ","Branch cost: ")+TL(bc),()=>{if(S.p<bc)return poor();S.p-=bc;b.br=br+1;line(L8("Yeni bir şube açtın. (-","You opened a new branch. (-")+TL(bc)+")","good");render()})));
   if(loan>0)rows.push(ro8("💳",L8("Krediyi öde","Repay the loan"),TL(loan),()=>modal(L8("Krediyi öde","Repay the loan"),L8("Kalan borç: ","Remaining debt: ")+TL(loan),[1,.5].map(f=>{const a=Math.round(loan*f);return{t:f===1?L8("Tamamını öde","Pay in full"):L8("Yarısını öde","Pay half"),sub:TL(a),f:rp(()=>{if(S.p<a)return poor();S.p-=a;b.loan-=a;line(L8("Kredi ödemesi yaptın. (-","You made a loan payment. (-")+TL(a)+")","good");render()})}}).concat(OK))));
   if(b.share){const bb=Math.round((b.pPaid||b.inv*.3)*1.5);rows.push(ro8("🤝",L8("Ortağın payını al","Buy out your partner"),TL(bb)+" · %"+Math.round(b.share*100),conf(L8("Ortağın payını al","Buy out your partner"),L8("Bedel: ","Price: ")+TL(bb),()=>{if(S.p<bb)return poor();S.p-=bb;b.share=0;line(L8("Ortağın payını satın aldın. (-","You bought out your partner. (-")+TL(bb)+")","good");render()})))}
   rows.push(
-   ro8("📊",L8("Finansal tablo","Financial statement"),L8("Gelir, gider ve kâr geçmişi","Revenue, expense and profit history"),bizFin),
    ro8("🏷️",L8("İşletmeyi sat","Sell the business"),TL(sale),conf(L8("Sat","Sell"),L8("İşletme değeri: ","Business value: ")+TL(v)+(b.share?"\n"+L8("Ortak payı düşülür: ","Partner's cut: ")+"%"+Math.round(b.share*100):"")+(loan>0?"\n"+L8("Kredi borcu düşülür: ","Loan deducted: ")+TL(loan):"")+"\n"+L8("Eline geçecek: ","You receive: ")+TL(sale),()=>{S.p+=sale;S.biz=null;PG=[];$("pg").classList.remove("on");line(L8("İşletmeni sattın. (+","You sold your business. (+")+TL(sale)+")",sale>=0?"gold":"bad");render()})),
    ro8("🚪",L8("İşletmeyi kapat","Close the business"),"",conf(L8("Kapat","Close"),L8("İşletme kapatılırsa sermaye geri gelmez.","If you close the business the capital is lost.")+(loan>0?"\n"+L8("Kredi borcunun yarısı sana kalır.","Half the loan debt falls on you."):""),()=>{if(loan>0){const lost=Math.round(loan*.5);S.p-=lost;line(L8("Kredi borcunun bir kısmı sana kaldı. (-","Part of the loan debt fell on you. (-")+TL(lost)+")","bad")}S.biz=null;PG=[];$("pg").classList.remove("on");apply({m:-4});line(L8("İşletmeni kapattın.","You closed your business.")+" ("+fxTxt({m:-4})+")","bad");render()})));
   return{title:b.n,
    intro:'<div class="row cur"><span class="ic">🏢</span><span class="tx"><b>'+esc(b.n)+'</b>'
     +'<small>'+L8("Sermaye: ","Capital: ")+TL(b.inv)+' · '+L8("Faaliyet yılı: ","Years running: ")+b.yrs+' · '+L8("Şube: ","Branches: ")+br+'</small>'
     +'<small>'+L8("Çalışan: ","Employees: ")+emp+' · '+L8("İtibar: ","Reputation: ")+rep+'% · '+L8("Moral: ","Morale: ")+mor+'%</small>'
-    +'<small>'+L8("Ekonomi: ","Economy: ")+ecoTxt()+' · '+PRC[price]+' · '+WG[wage]+'</small>'
+    +'<small>'+L8("Ekonomi: ","Economy: ")+ecoTxt()+' · '+'%'+Math.round(businessFactor(b,'price')*100)+' baz fiyat · '+TL(businessWage(b))+' / ay'+'</small>'
     +(loan>0?'<small>'+L8("Kredi borcu: ","Loan debt: ")+TL(loan)+'</small>':'')
     +(b.share?'<small>'+L8("Ortak payı: ","Partner share: ")+'%'+Math.round(b.share*100)+'</small>':'')
     +(hist.length?'<small>'+L8("Son yıl net: ","Last year net: ")+(b.last>=0?'+':'')+TL(b.last)+' · '+L8("Toplam: ","Total: ")+(b.total>=0?'+':'')+TL(b.total)+'</small>':'')
@@ -3554,7 +3552,7 @@ $("next").onclick=nextYear;
 <script src="data/careers/10-club-strengths.js"></script>
 <script src="data/gameplay/10-sports-match-engine.js"></script>
 <script src="data/gameplay/01-limits-and-balance.js"></script>
-<script src="data/gameplay/02-relationship-pages.js?v=2"></script>
+<script src="data/gameplay/02-relationship-pages.js?v=3"></script>
 <script src="data/gameplay/03-friend-approval.js"></script>
 <script src="data/gameplay/04-family-tree.js"></script>
 <script src="data/gameplay/05-sports-contracts.js"></script>
@@ -3569,7 +3567,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/14-life-choices.js"></script>
 <script src="data/gameplay/15-fame-events.js"></script>
 <script src="data/gameplay/16-relationship-invitations.js"></script>
-<script src="data/gameplay/17-business-management.js"></script>
+<script src="data/gameplay/17-business-management.js?v=2"></script>
 <script src="data/gameplay/18-athlete-lifecycle.js"></script>
 <script src="data/gameplay/19-league-movement.js"></script>
 <script src="data/gameplay/20-connected-year.js"></script>
