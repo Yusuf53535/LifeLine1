@@ -2244,7 +2244,15 @@ function migrate(d){
   if(S.uni)return modal("Göç","Üniversite okurken göç edemezsin.",OK);
   const cost=d.f*2+100000;
   if(S.p<cost){line("Göç için yeterli paran yok. ("+TL(cost)+" gerekir)","bad");return}
-  S.p-=cost;S.home=d.k;S.city=d.c;S.loc={city:d.c,ctry:d.k};HOME=d.k;S.job=null;S.street=false;S.yksScore=null;S.yksYear=0;
+  syncPropertyUnits();
+  const previous=LOC();
+  S.p-=cost;S.home=d.k;S.city=d.c;S.loc={city:d.c,ctry:d.k,...(d.district?{district:d.district}:{})};HOME=d.k;
+  if(!sameHousingLocation(housingLocation(previous),housingLocation(LOC()))){
+   S.housingRequired=true;
+   if(S.housingLease){S.p+=S.housingLease.deposit||0;S.housingLease=null}
+   line("Yeni konumda kalmak için burada bir ev satın alman veya kiralaman gerekiyor.");
+  }
+ S.job=null;S.street=false;S.yksScore=null;S.yksYear=0;
   S.people.forEach(x=>{if(!x.dead&&x.role!=="Oğul"&&x.role!=="Kız")x.b=cl(x.b-8)});
   apply({m:-3});PG=[];$("pg").classList.remove("on");
   line(d.c+", "+d.k+" şehrine göç ettin. Yeni bir hayat başlıyor. (-"+TL(cost)+", -3 mutluluk)","good");
@@ -3100,7 +3108,7 @@ function yearlyCost(nn){
   const scale=(CD[country]||CD["Türkiye"]).cf*Math.min(e.prices,e.wages*1.15);
   // Everyday spending follows affordable living standards, not full market rent.
   const budget=Math.max(net,96000*scale);
-  const owned=syncPropertyUnits().some(unit=>!unit.rented);
+  const owned=!!availableOwnedHome();
   const parents=(S.people||[]).some(q=>!q.dead&&(q.role==="Anne"||q.role==="Baba"));
   if(S.street)add("temel yaşam",Math.min(budget*.16,36000*scale));
   else if(S.uni&&S.famPays)add("kişisel harcamalar",Math.min(budget*.10,12000*scale));
@@ -3349,7 +3357,10 @@ function propertyLayout(unit){return unit.layout||defaultHomeLayout(unit.name)}
 function propertyBasePrice(unit){
  return ALLA.find(asset=>asset.n===unit.name).c*HOME_LAYOUTS[propertyLayout(unit)]/HOME_LAYOUTS[defaultHomeLayout(unit.name)];
 }
-function propertyDescription(unit){return homeType(unit.name)+" · "+propertyLayout(unit)}
+function propertyDescription(unit){
+ const loc=unit.location;
+ return homeType(unit.name)+" · "+propertyLayout(unit)+(loc?" · "+esc([loc.district,loc.city,loc.country].filter(Boolean).join(", ")):"");
+}
 function buyHomeCopy(name){
  const house=ALLA.find(asset=>asset.n===name),life=S;
  if(!house||!HOMES.includes(name))return;
@@ -3361,7 +3372,7 @@ function buyHomeCopy(name){
    if(S.p<price)return modal("Ev satın al","Yeterli paran yok.",OK);
    const units=syncPropertyUnits();
    bought=true;S.p-=price;S.assets.push(name);
-   units.push({id:++S.propertySequence,name,layout,condition:100,rented:false});
+   units.push({id:++S.propertySequence,name,layout,condition:100,rented:false,location:housingLocation(LOC())});
    updatePropertyRentFlags();apply(house.fx);
    line(name+" · "+layout+" satın aldın. (-"+TL(price)+")","good");render();pgDraw();
   }};
@@ -3385,6 +3396,7 @@ function syncPropertyUnits(){
   const counts={};S.assets.filter(n=>HOMES.includes(n)).forEach(n=>counts[n]=(counts[n]||0)+1);
   const kept={};S.propertyUnits=S.propertyUnits.filter(unit=>{kept[unit.name]=(kept[unit.name]||0)+1;return kept[unit.name]<=(counts[unit.name]||0)});
   Object.keys(counts).forEach(name=>{let count=S.propertyUnits.filter(u=>u.name===name).length;const legacyRent=count===0&&!!S.rent?.[name];while(count<counts[name]){S.propertyUnits.push({id:++S.propertySequence,name,condition:S.cond?.[name]??100,rented:legacyRent&&count===0});count++}});
+  for(const unit of S.propertyUnits)unit.location??=housingLocation(LOC());
   return S.propertyUnits;
 }
 function propertyValue(unit){return Math.round(propertyBasePrice(unit)*(.55+.45*unit.condition/100)*.85)}
@@ -3447,7 +3459,7 @@ openOwned=function(name){
 const pgOpenBeforePropertyUnits=pgOpen;
 pgOpen=function(builder){return pgOpenBeforePropertyUnits(()=>{const page=builder();
   if(page.rows)page.rows.forEach(row=>{if(HOMES.includes(row.t))row.ic=homeIcon(row.t)});
-  if(page.title==="VARLIKLAR"&&!page.rows.some(row=>row.ic==="🗝️"))page.rows.unshift({ic:"🗝️",t:"Mülklerim",d:"Evlerini ayrı ayrı yönet",f:openMyAssets});
+
   return page;
 })};
 function socialFame(){
@@ -3575,7 +3587,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/22-military-career.js"></script>
 <script src="data/gameplay/23-result-bars.js?v=3"></script>
 <script src="data/gameplay/24-driving-exam.js"></script>
-<script src="data/gameplay/25-housing.js"></script>
+<script src="data/gameplay/25-housing.js?v=2"></script>
 <script src="data/gameplay/26-school-and-peer-balance.js"></script>
 <script>
 // Automatically resume the latest life independently of manual save slots.
