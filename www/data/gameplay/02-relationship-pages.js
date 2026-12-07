@@ -194,6 +194,9 @@ function openRelationshipPerson(original) {
           S.relationshipMoneyYear === S.age,
         ),
       );
+    if(S.age>=12)
+      rows.push(action("💵","Para ver","Miktarı seç · Kişi başına yılda bir","gift-money",giveRelationshipMoney,
+        S.relationshipMoneyGifts?.year===S.age&&S.relationshipMoneyGifts.keys.includes(relationshipMoneyKey(person))));
     if(adult&&S.married&&S.partner&&!partner&&!family&&!person.enemy&&person!==S.affair){
       rows.push(action("❤️","Seviş","Eşin öğrenebilir","secret-intimacy",p=>openAdultIntimacy(p)));
     }
@@ -296,12 +299,12 @@ function announceAffairDiscovery(spouse){
  queueLifeChoice("Eşin gizli ilişkiyi öğrendi",spouse.n+" ile konuşman gerekiyor. Gizli ilişkiniz ortaya çıktı.",[
   {t:"Kalması için yalvar",p:1,run:()=>{
    S.affair=null;
-   if(Math.random()<.15+cl(spouse.b)/140){spouse.b=cl(spouse.b-25);return "Eşin bir şans daha verdi. Güvenini geri kazanman zaman alacak."}
+   if(Math.random()<.05+cl(spouse.b)*.003){spouse.b=cl(spouse.b-25);return "Eşin bir şans daha verdi. Güvenini geri kazanman zaman alacak."}
    endPlayerRelationship();return "Eşin ayrılmaya karar verdi. Boşanma paylaşımı yapıldı.";
   }},
   {t:"Zaman iste",run:()=>{
    spouse.b=cl(spouse.b-18);
-   if(spouse.b<28){endPlayerRelationship();return "Eşin beklemek istemedi. Boşandınız."}
+   if(Math.random()<.8-cl(spouse.b)*.004){endPlayerRelationship();return "Eşin beklemek istemedi. Boşandınız."}
    affair.exposure=0;return "Eşin düşünmek için zaman tanıdı ama aranızdaki güven sarsıldı.";
   }},
   {t:"Boşanmayı kabul et",run:()=>{endPlayerRelationship();return "Evliliğiniz sona erdi. Mal paylaşımı yapıldı."}}
@@ -389,3 +392,56 @@ modal=function(title,text,buttons){
   }
  }));
 };
+
+const GROUP_BOND_LIMIT=2;
+function groupBondTargets(life){
+ const targets=new Map();
+ for(const person of [life.partner,...life.people,...(life.cls||[]),...(life.cw||[])]){
+  if(!person||person.dead||person.enemy||person===life.affair)continue;
+  const key=person.from??person.id??person;
+  if(!targets.has(key))targets.set(key,person);
+ }
+ return Array.from(targets.values()).filter(person=>person.b<100);
+}
+function groupBondUses(life){return life.groupBondYear===life.age?(life.groupBondUses||0):0}
+function improveGroupBonds(life){
+ if(S!==life||life.dead||life.age<5||life.jail>0)return false;
+ const targets=groupBondTargets(life),used=groupBondUses(life);
+ if(used>=GROUP_BOND_LIMIT||!targets.length)return false;
+ life.groupBondYear=life.age;life.groupBondUses=used+1;
+ for(const person of targets)person.b=cl(person.b+4);
+ return true;
+}
+const drawRelBeforeGroupBond=drawRel;
+drawRel=function(){
+ const result=drawRelBeforeGroupBond(),life=S,list=$("rls").querySelector(".ol");
+ if(!list||!life||life.dead||life.age<5||life.jail>0)return result;
+ const remaining=GROUP_BOND_LIMIT-groupBondUses(life);
+ const button=document.createElement("button");
+ button.type="button";button.className="row";
+ button.textContent="🤝 Herkesle ilişki geliştir · "+remaining+"/"+GROUP_BOND_LIMIT+" hak";
+ button.disabled=remaining<=0||!groupBondTargets(life).length;
+ button.onclick=()=>{
+  if(!improveGroupBonds(life))return;
+  line("Çevrendeki insanlarla vakit geçirdin. İlişkilerin güçlendi.","good");render();drawRel();
+ };
+ list.prepend(button);return result;
+};
+function relationshipMoneyKey(person){return person.from??person.id??person.n}
+function giveRelationshipMoney(person){
+ const life=S,age=S.age,key=relationshipMoneyKey(person);
+ const valid=()=>S===life&&!life.dead&&life.age===age&&life.age>=12&&!(life.jail>0)&&!person.dead&&
+  [life.partner,...life.people,...(life.cls||[]),...(life.cw||[])].includes(person)&&
+  !(life.relationshipMoneyGifts?.year===age&&life.relationshipMoneyGifts.keys.includes(key));
+ if(!valid())return;
+ modal("Para ver",person.n+" için karşılıksız destek miktarını seç.",[
+  ...[1000,5000,15000].map((amount,index)=>({t:TL(amount),f:()=>{
+   if(!valid())return;
+   if(life.p<amount)return modal("Para ver","Yeterli paran yok.",[{t:"Kapat",p:1}]);
+   if(life.relationshipMoneyGifts?.year!==age)life.relationshipMoneyGifts={year:age,keys:[]};
+   life.relationshipMoneyGifts.keys.push(key);
+   life.p-=amount;person.b=cl(person.b+[3,5,8][index]);
+   line(person.n+" adlı kişiye "+TL(amount)+" verdin.","good");render();pgDraw();
+  }})),{t:"Vazgeç"}
+ ]);
+}
