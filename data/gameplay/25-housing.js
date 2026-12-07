@@ -1,12 +1,17 @@
 // Mezuniyet sonrası barınma: kiracı olunan ev, kiraya verilen mülklerden ayrıdır.
 const RENTAL_HOMES=[{id:'room',n:'Paylaşımlı evde oda',monthly:3000,ic:'🛏️'},{id:'studio',n:'Stüdyo daire',monthly:5500,ic:'🏢'},{id:'apartment',n:'İki odalı daire',monthly:8500,ic:'🏠'}];
-function availableOwnedHome(){return syncPropertyUnits().find(unit=>!unit.rented)}
+function housingLocation(loc){return {city:loc.city,country:loc.ctry,district:loc.district||""}}
+function sameHousingLocation(a,b){return a.city===b.city&&a.country===b.country&&(a.district||"")===(b.district||"")}
+function availableOwnedHome(){
+ const current=housingLocation(LOC());
+ return syncPropertyUnits().find(unit=>!unit.rented&&sameHousingLocation(unit.location,current));
+}
 function updateHousingStatus(){
  if(!S||!S.housingRequired)return;
  const owned=availableOwnedHome();
  if(owned){if(S.housingLease){S.p+=S.housingLease.deposit||0;S.housingLease=null}S.street=false;return}
  const loc=LOC(),lease=S.housingLease;
- S.street=!(lease&&lease.country===loc.ctry&&lease.city===loc.city);
+ S.street=!(lease&&sameHousingLocation(lease,housingLocation(loc)));
 }
 function rentalMonthlyPrice(home){const loc=LOC(),scale=(CD[loc.ctry]||CD['Türkiye']).cf||1;const city=loc.ctry==='Türkiye'?Math.max(.8,Math.min(1.5,(RENT[loc.city]||18000)/18000)):1;return Math.round(home.monthly*scale*city)}
 function openRentalHomes(){
@@ -15,11 +20,11 @@ function openRentalHomes(){
  const rows=RENTAL_HOMES.map(home=>{const monthly=rentalMonthlyPrice(home);return{ic:home.ic,t:home.n,d:'Aylık '+TL(monthly)+' · Depozito '+TL(monthly),f:()=>{
   if(S!==life||S.dead)return;if(S.age<18)return modal('Ev kirala','18 yaşında olmalısın.',[{t:'Kapat',p:1}]);
   modal('Ev kirala',home.n+' · '+loc.city+'. Aylık '+TL(monthly)+'. Bir aylık depozito şimdi alınır; kira yıllık giderlere eklenir.',[{t:'Kirala',p:1,f:()=>{
-   if(S!==life||S.dead||LOC().city!==loc.city||LOC().ctry!==loc.ctry)return;
+   if(S!==life||S.dead||!sameHousingLocation(housingLocation(LOC()),housingLocation(loc)))return;
    const refund=S.housingLease?S.housingLease.deposit||0:0;
    if(S.p+refund<monthly)return modal('Ev kirala','Depozito için yeterli paran yok.',[{t:'Kapat',p:1}]);
    if(availableOwnedHome())return modal('Ev kirala','Kendi boş evinde kalabilirsin.',[{t:'Kapat',p:1}]);
-   S.p+=refund-monthly;S.housingLease={id:home.id,name:home.n,monthly,deposit:monthly,city:loc.city,country:loc.ctry};S.housingRequired=true;S.street=false;
+   S.p+=refund-monthly;S.housingLease={id:home.id,name:home.n,monthly,deposit:monthly,...housingLocation(loc)};S.housingRequired=true;S.street=false;
    line(home.n+' kiraladın. Aylık kira: '+TL(monthly)+'.','good');render();pgDraw();queueResultNotice('Evine yerleştin',home.n+' artık yeni evin. Depozito: '+TL(monthly)+'. Yıllık kira: '+TL(monthly*12)+'.',[{t:'Kapat',p:1}]);
   }},{t:'Vazgeç'}]);
  }}});
