@@ -804,6 +804,14 @@ function choose(ev){
 </script>
 <script src="data/events/02-gundelik-olaylar.js"></script>
 <script>
+const newAdverseEvents=[["Kırık su borusu","Binanın borusu gece patladı.","Tesisatçı çağır","Vanayı kapatıp bekle","p",-4800,-14500],["Bozulan sipariş dolabı","Soğutucu arızalandı, depodaki ürünler ısındı.","Servis çağır","Ürünleri başka depoya taşı","p",-7500,-22000,"biz"],["Faturaya yanlış sayaç","Komşunun tüketimi senin faturana yazılmış.","İtiraz et","Son ödeme gününü kaçırma","p",-1200,-7000],["Teslim tarihi öne çekildi","Yöneticin teslim tarihini iki gün öne çekti.","Ek süre iste","İşi yetiştirmeye çalış","m",-3,-10,"job"],["Buzlu kaldırım","Kaldırımda yürürken ayağın kaydı.","Olduğun yerde bekle","Yavaşça kalk","h",-2,-9],["Çamaşır makinesi taştı","Makine zemin tamamen ıslanana kadar su kaçırdı.","Servis çağır","Suyu kendi başına temizle","p",-3200,-11500],["Sınav binası karışıklığı","Sınav giriş kartındaki bina numarası son anda değişti.","Görevliye danış","Diğer binaya geç","m",-2,-8,"uni"],["İade edilen toplu sipariş","Bir müşteri toplu siparişini geri gönderdi.","Ürünleri yeniden değerlendir","İadeyi hemen kapat","p",-4200,-18000,"biz"],["Kaybolan dosya","Yarın teslim edeceğin dosya artık açılmıyor.","Yedekten dön","Baştan hazırla","m",-2,-9,"job"],["Yanlış kapıya bırakılan alışveriş","Ücretini ödediğin alışveriş başka bir binaya teslim edildi.","Destekle konuş","Siparişi yenile","p",-700,-3600],["Tavan lekesi","Yağmurdan sonra tavan sızdırmaya başladı.","Hasarı kayda al","Acil tamir ettir","p",-3100,-16000],["Son sefer iptal","Evine giden son sefer iptal edildi.","Başka güzergâh ara","Bir araç çağır","p",-600,-3600],["Mahalle grubu yanlış anlaşılması","Kısa bir mesajın mahalle grubunda ters anlaşıldı.","Yüz yüze açıkla","Mesajı düzelt","m",-2,-7],["Çatlak gözlük camı","Gözlüğün çantanda kırıldı.","Tamir ettir","Yeni gözlük bak","p",-850,-4800],["Fırtına sonrası enkaz","Fırtına önündeki yolu dallarla kapattı.","Komşulardan yardım iste","Temizliği üstlen","m",-2,-8],["Yanlış teslimat partisi","Tedarikçiden gelen ürünler sipariş fişiyle uyuşmuyor.","Tutanağı gönder","Geçici stok al","p",-3300,-15000,"biz"]];
+EV.push(...newAdverseEvents.map(([t,d,x,y,k,small,big,gate])=>({
+ t,d,a:[18,99],hideOdds:true,f:()=>!gate||Boolean(S[gate]),
+ c:[
+  {t:x,m:"Erken müdahale zararı azalttı.",fx:{[k]:small},w:[.25,"Sorun beklediğinden daha ağır çıktı.",{[k]:big}]},
+  {t:y,m:"Bu kez ciddi bir kayıp yaşamadın.",fx:{},w:[.48,"Beklediğin çözüm işe yaramadı.",{[k]:Math.round((small+big)/2)}]}
+ ]
+})));
 EV.push(...[{"a":[18,99],"t":"Mahalle panosu","d":"Mahalle panosuna asılan toplu şikâyetin altında yanlışlıkla senin adın var.","hideOdds":true,"c":[{"t":"Toplantıya git","m":"Yanlış anlaşılma tatlıya bağlandı.","fx":{"m":3},"w":[0.48,"Toplantı uzadı, kimse sorunu çözmedi.",{"m":-3}]},{"t":"İmzayı kontrol ettir","m":"İmzanın sana ait olmadığı ortaya çıktı.","fx":{"m":1},"w":[0.34,"Kayıtların bulunduğu klasör kaybolmuş.",{"m":-1}]},{"t":"Komşuyla konuş","m":"Komşun sana destek oldu.","fx":{"m":1},"w":[0.34,"Komşunun şikâyeti zaten senin hakkındaymış.",{"m":-1}]},{"t":"Bekle","m":"Herkes konuyu unuttu.","fx":{"m":1},"w":[0.34,"Bir hafta boyunca herkes seni sözcü sandı.",{"m":-1}]}]},{"a":[18,99],"t":"Boş sahne","d":"Bir etkinliğin sunucusu gelmedi. Organizatör mikrofonu sana uzatıyor.","hideOdds":true,"c":[{"t":"Sahneye çık","m":"Doğaçlama açılış alkış aldı.","fx":{"m":3},"w":[0.48,"İlk esprinden sonra salonda sessizlik oldu.",{"m":-3}]},{"t":"Bir arkadaşına haber ver","m":"Arkadaşın yetişti ve etkinliği kurtardı.","fx":{"m":1},"w":[0.34,"Arkadaşın daveti yanlış anlayıp seyirci olarak geldi.",{"m":-1}]},{"t":"Organizatöre yardım et","m":"Programı birlikte toparladınız.","fx":{"m":1},"w":[0.34,"Programı toparlarken iki konuşmacıyı aynı anda çağırdınız.",{"m":-1}]}]},{"a":[18,99],"t":"Kayıp kutu","d":"Kapında adres etiketi silinmiş bir paket buldun.","hideOdds":true,"c":[{"t":"Görevliye bırak","m":"Paket sahibine ulaştı.","fx":{"m":3},"w":[0.48,"Görevli paketin kime ait olduğunu bulamadı.",{"m":-3}]},{"t":"Komşulara sor","m":"Üst kattaki komşu paketini tanıdı.","fx":{"m":1},"w":[0.34,"Üç komşu da aynı paketin kendisine ait olduğunu söyledi.",{"m":-1}]},{"t":"Teslimat şirketini ara","m":"Takip numarasından adresi buldular.","fx":{"m":1},"w":[0.34,"Hat seni defalarca başka bir servise aktardı.",{"m":-1}]},{"t":"Kapında kısa bir not bırak","m":"Paketi arayan kişi notunu gördü.","fx":{"m":1},"w":[0.34,"Notun rüzgârla uçtu, paket hâlâ sende.",{"m":-1}]}]},{"a":[18,99],"t":"Tesadüfi davet","d":"Bir tanıdığın seni neyle ilgili olduğunu söylemeden bir kulüp toplantısına çağırdı.","hideOdds":true,"c":[{"t":"Katıl","m":"Yeni bir hobi keşfettin.","fx":{"m":3},"w":[0.48,"Toplantının tamamı geçen ayın tutanağını okumakla geçti.",{"m":-3}]},{"t":"Önce ayrıntıları sor","m":"Toplantının sana uygun olduğunu anladın.","fx":{"m":1},"w":[0.34,"Yanıt olarak sadece bir konum pini geldi.",{"m":-1}]},{"t":"Sonraki buluşmayı seç","m":"Daha rahat bir ortamda tanıştınız.","fx":{"m":1},"w":[0.34,"Sonraki buluşma sessizce iptal edildi.",{"m":-1}]}]}]);
 
 function nextYear(){
@@ -812,6 +820,7 @@ function nextYear(){
   S.age++;
   const a=S.age;yr();advanceEconomy();
   if(S.jail>0){S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
+  if(advanceSeriousIllnesses())return;
   // yaş etkileri
   if(a<=20){S.z=cl(S.z+rnd(0,2));if(Math.random()<.3)S.h=cl(S.h+1)}
   if(a>35)S.h=cl(S.h-rnd(0,Math.floor((a-30)/9)+1));
@@ -2368,11 +2377,26 @@ const wlth=()=>S.p+S.assets.reduce((t,n)=>t+((ALLA.find(x=>x.n===n)||{c:0}).c),0
 const nn=()=>LX("Yok","None");
 /* --- hastalıklar --- */
 </script>
-<script src="data/events/08-saglik.js"></script>
+<script src="data/events/08-saglik.js?v=2"></script>
 <script>
 
 const dget=id=>DIS.find(x=>x.id===id);
-const dpick=()=>{const L1=DIS.filter(d=>S.age>=d.a&&!(S.dis||[]).some(x=>x.id===d.id));return L1.length?R(L1):null};
+function severeIllnessRisk(disease,treated){return disease.fatality*(treated?.28:1)}
+function advanceSeriousIllnesses(){
+ for(const status of S.dis||[]){
+  const disease=dget(status.id);
+  if(!disease||!disease.newCondition)continue;
+  const damage=status.t?Math.max(1,Math.round(disease.sev*.25)):disease.sev;
+  apply({h:-damage});
+  if(disease.fatality&&Math.random()<severeIllnessRisk(disease,status.t)){
+   die(disease.n+" nedeniyle hayatını kaybettin.");return true;
+  }
+  if(S.h<=0){die(disease.n+" nedeniyle sağlığın tükendi ve hayatını kaybettin.");return true}
+  line(disease.n+" bu yıl sağlığını etkiledi. (-"+damage+" sağlık)","bad");
+ }
+ return false;
+}
+const dpick=()=>{const L1=DIS.filter(d=>S.age>=d.a&&!(S.dis||[]).some(x=>x.id===d.id));const regular=L1.filter(d=>!d.fatality);return L1.length?R(regular.length&&Math.random()<.85?regular:L1):null};
 function onset(treat){
   const d=S.dp,c=Math.round(d.c*CF());S.dis=S.dis||[];H().dis.push(d.n);
   if(treat&&S.p>=c){S.p-=c;
@@ -3588,7 +3612,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/01-limits-and-balance.js"></script>
 <script src="data/gameplay/02-relationship-pages.js?v=5"></script>
 <script src="data/gameplay/03-friend-approval.js"></script>
-<script src="data/gameplay/04-family-tree.js"></script>
+<script src="data/gameplay/04-family-tree.js?v=2"></script>
 <script src="data/gameplay/05-sports-contracts.js"></script>
 <script src="data/gameplay/06-sports-statistics.js"></script>
 <script src="data/gameplay/07-football-league-browser.js"></script>
@@ -3607,7 +3631,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/20-connected-year.js"></script>
 <script src="data/gameplay/21-parent-inheritance.js"></script>
 <script src="data/gameplay/22-military-career.js"></script>
-<script src="data/gameplay/23-result-bars.js?v=3"></script>
+<script src="data/gameplay/23-result-bars.js?v=4"></script>
 <script src="data/gameplay/24-driving-exam.js"></script>
 <script src="data/gameplay/25-housing.js?v=2"></script>
 <script src="data/gameplay/26-school-and-peer-balance.js"></script>
