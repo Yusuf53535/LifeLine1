@@ -8,3 +8,5 @@ const DIS = [
   ["kan", LX("Kanser", "Cancer"), 30, 5, 250000],
   ["dep", LX("Depresyon", "Depression"), 14, 2, 8000],
 ].map(([id, n, a, sev, c, ac]) => ({ id, n, a, sev, c, ac }));
+
+DIS.push(...[["bobrek","Kronik böbrek hastalığı","Chronic kidney disease",35,4,48000,0.025],["akciger","Akciğer fibrozisi","Pulmonary fibrosis",40,5,76000,0.045],["losemi","Lösemi","Leukemia",12,6,210000,0.06],["kalpyet","Kalp yetmezliği","Heart failure",42,6,125000,0.065],["siroz","Siroz","Cirrhosis",30,6,88000,0.048],["menenjit","Menenjit","Meningitis",8,6,52000,0.045],["astim","Astım","Asthma",5,2,12500,0],["migren","Kronik migren","Chronic migraine",13,2,9000,0],["romatoid","Romatoid artrit","Rheumatoid arthritis",20,3,32000,0],["anemi","Kronik anemi","Chronic anemia",12,2,11000,0],["parkinson","Parkinson hastalığı","Parkinson disease",50,4,65000,0.018],["epilepsi","Epilepsi","Epilepsy",8,3,28000,0]].map(([id,tr,en,a,sev,c,fatality])=>({id,n:LX(tr,en),a,sev,c,fatality,newCondition:true})));

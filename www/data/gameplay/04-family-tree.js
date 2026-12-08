@@ -102,7 +102,9 @@ function lifePersonality(life){
  if(life.age<18)return "";
  const titles=lifePersonalityGroups.find(([matches])=>matches(life))[1].split("|");
  const seed=[...String(life.name||"")].reduce((hash,char)=>(Math.imul(hash,31)+char.codePointAt(0))>>>0,0);
- return titles[seed%titles.length];
+ const title=titles[seed%titles.length];
+ const footnotes=["(kendi beyanı)","(aile itiraz ediyor)","(kanıtlar tartışmalı)","(deneme sürümü)","(alkış isteğe bağlı)","(tutanakta yazıyor)","(itiraz süresi doldu)"];
+ return title+" "+footnotes[Math.floor(seed/titles.length)%footnotes.length];
 }
 const genRecBeforePersonality=genRec;
 genRec=function(){
@@ -123,4 +125,12 @@ genRec=function(){
   record[key]=(S.people||[]).filter(filter).map(familyLifeTreeNode);
  }
  return record;
+};
+
+const renderBeforeLifeSubtitle=render;
+render=function(){
+ const result=renderBeforeLifeSubtitle();
+ const trait=S?lifePersonality(S):"",meta=$("meta");
+ if(meta&&trait){const subtitle=document.createElement("span");subtitle.style.display="block";subtitle.textContent=trait;meta.appendChild(subtitle)}
+ return result;
 };
