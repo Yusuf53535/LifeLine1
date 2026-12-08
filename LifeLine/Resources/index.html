@@ -1368,7 +1368,13 @@ function relationshipListBar(value){
 function pgDraw(){
   const b=PG[PG.length-1],o=$("pg");
   if(!b){o.classList.remove("on");return}
-  const {title,intro,rows}=b();
+  const {title,intro,rows:rawRows}=b();
+  let propertyCardSeen=false;
+  const rows=["VARLIKLAR","ASSETS"].includes(title)?rawRows.filter(row=>{
+    if(row.f!==openMyAssets&&!["Mülklerim","My Properties"].includes(row.t))return true;
+    if(propertyCardSeen)return false;
+    propertyCardSeen=true;return true;
+  }):rawRows;
   o.dataset.pageTitle=title;
   if(title==="VARLIKLAR")rows.sort((a,b)=>(b.t==="Finans"?1:0)-(a.t==="Finans"?1:0));
   o.innerHTML=(title==="KİŞİ"?"":whoHtml())+`<div class="oh"><button class="x" id="pgx" aria-label="Geri">${PG.length>1?"‹":"✕"}</button><h2>${title}</h2></div><div class="ol">${intro||""}${rows.map((r,i)=>`<button class="row ${r.cardClass||""}" data-k="${i}" ${r.disabled?'disabled aria-disabled="true"':''}>${r.html||`<span class="ic">${r.ic}</span><span class="tx"><b>${r.t}</b><small>${r.d}</small>${r.bond!==undefined?relationshipListBar(r.bond):""}</span><span class="ch">${r.ch===undefined?"›":r.ch}</span>`}</button>${r.after||""}`).join("")}</div>`;
@@ -2111,7 +2117,10 @@ function contAs(kid){
     const asset=ALLA.find(item=>item.n===name);
     return sum+(asset?sellVal(asset):0);
   },0);
-  const net=Math.max(0,Math.round(old.p+(multipleHeirs?saleValue:0)));
+  const liquidEstate=Math.max(0,Math.round(old.p+(multipleHeirs?saleValue:0)));
+  const allowance=Math.round(1500000*wm());
+  const settlement=Math.round(Math.max(0,Math.min(liquidEstate,allowance*4)-allowance)*.20+Math.max(0,liquidEstate-allowance*4)*.45);
+  const net=liquidEstate-settlement;
   const baseShare=Math.floor(net/Math.max(1,live.length));
   const remainder=net%Math.max(1,live.length);
   const shareFor=child=>baseShare+(live.indexOf(child)<remainder?1:0);
@@ -2134,6 +2143,7 @@ function contAs(kid){
   if(S.age>=6&&S.age<18)mkClass(1);
   $("log").innerHTML="";yr();
   line(oname+" hayatını kaybetti. Artık "+kid.n+" olarak devam ediyorsun.","gold");
+  if(settlement)line("Miras kesintisi: -"+TL(settlement),"bad");
   if(multipleHeirs)line("Miras "+live.length+" çocuk arasında paylaştırıldı. Kişi başına yaklaşık "+TL(baseShare)+".","gold");
   if(share>0||asm.length)line("Miras: "+TL(share)+(asm.length?" + "+asm.length+" varlık":"")+" sana kaldı.","gold");
   ["mnu","occ","rls"].forEach(i=>$(i).classList.remove("on"));
@@ -2826,22 +2836,32 @@ const bizVal=b=>{const h=(b.hist||[]).slice(-3),avg=h.length?h.reduce((t,x)=>t+x
   return Math.max(Math.round(b.inv*.35),Math.round(b.inv*(.55+Math.min(b.yrs,10)*.035)+Math.min(b.inv*.25,Math.max(0,avg)*2)))};
 const bizSeries=h=>[{n:L8("Gelir","Revenue"),c:"#4ade80",v:h.map(x=>x.rev)},{n:L8("Gider","Expenses"),c:"#f87171",v:h.map(x=>x.exp)},{n:L8("Net","Net"),c:"#c4b5fd",area:1,v:h.map(x=>x.net)}];
 bizYear=function(b){
+  if(b.lastSettlementAge===S.age)return;
+  b.lastSettlementAge=S.age;
   b.yrs++;b.emp=b.emp||0;b.rep=b.rep==null?50:b.rep;b.hist=b.hist||[];b.total=b.total||0;b.br=b.br||1;
   b.price=b.price==null?1:b.price;b.wage=b.wage==null?1:b.wage;b.mor=b.mor==null?60:b.mor;b.loan=b.loan||0;b.share=b.share||0;
   const bt=btOf(b),md=b.mod||{rev:0,exp:0};b.mod=null;
   const eco=Math.pow(S.eco||1,bt[4]),pricing=businessFactor(b,"price"),revF=pricing*(1-(pricing-1)*(b.rep>=60?.55:1.45)),cg=.4/pricing,wg=businessFactor(b,"wage");
   const demandRoll=Math.random(),demand=demandRoll<.12?.48:demandRoll<.35?.76:demandRoll<.88?1.02:1.23;
   if(demandRoll<.12)line(L8("Talep sert düştü, satışlar yavaşladı.","Demand dropped sharply and sales slowed."),"bad");
-  let rev=Math.round(b.inv*b.r*demand*(.82+Math.random()*.36)*(1+.12*b.emp)*(1+.32*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+Math.max(-.4,Math.min(.4,md.rev||0))));
+  const baseCapital=Math.min(b.inv,bt[1]*wm());
+  const operatingCapital=baseCapital+Math.max(0,b.inv-baseCapital)*.46;
+  let rev=Math.round(operatingCapital*b.r*demand*(.82+Math.random()*.36)*(1+.12*b.emp)*(1+.32*(b.br-1))*(.6+b.rep/125)*(.8+b.mor/250)*eco*revF*(1+S.z/400)*(b.ad?1.25:1)*(1+Math.max(-.4,Math.min(.4,md.rev||0))));
   const staffPayroll=Math.round(b.emp*(354000*wm())*wg);
-  rev+=Math.round(staffPayroll*1.55*demand*eco);
+  rev+=Math.round(b.emp*(354000*wm())*1.40*demand*eco);
   const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.105+.065*(b.br-1))),pay=staffPayroll,
     adc=b.ad?Math.round(b.inv*.03):0,ins=b.ins?Math.round(b.inv*.015):0,intr=Math.round(b.loan*countryEconomy(S.home||"Türkiye").loanRate);
   let extra=0;const r=Math.random();
   if(r<.07){extra=Math.round(b.inv*.05);line(L8("Vergi denetiminde ceza yedin. (-","You were fined in a tax audit. (-")+TL(extra)+")","bad")}
   else if(r<.12){extra=Math.round(b.inv*.06*(b.ins?.2:1));line((b.ins?L8("İşyerinde hasar oldu, sigorta büyük kısmını karşıladı. (-","There was damage; insurance covered most of it. (-"):L8("İşyerinde hasar oldu, tamirat gerekti. (-","There was damage and repairs were needed. (-"))+TL(extra)+")",b.ins?"":"bad")}
   else if(r<.2){const g=Math.round(rev*.15);rev+=g;line(L8("Büyük bir sipariş aldın! (+","You landed a big order! (+")+TL(g)+")","gold")}
-  const disruption=demandRoll<.12?Math.round(b.inv*.025):0;
+  let disruption=demandRoll<.12?Math.round(b.inv*.035):0;
+  const setback=Math.random();
+  if(setback<.17){
+    const loss=Math.round(b.inv*(setback<.06?.065:.025));
+    disruption+=loss;
+    line((setback<.06?"Ekipman arızası üretimi durdurdu.":"Tedarik gecikmesi ek masraf çıkardı.")+" (-"+TL(loss)+")","bad");
+  }
   const exp0=cogs+fixed+pay+adc+ins+intr+extra+disruption,gross=rev-exp0,tax=gross>0?Math.round(gross*.15):0,exp=exp0+tax,net=gross-tax,sh=net>0?Math.round(net*b.share):0,pn=net-sh;
   S.p+=pn;b.last=pn;b.total+=pn;b.ad=0;
   b.hist.push({y:S.age,rev,exp,net:pn,tax,sh,intr});if(b.hist.length>30)b.hist.shift();
@@ -3107,6 +3127,7 @@ function yearlyCost(nn){
   const add=(name,amount)=>{if(amount>0)parts.push([name,Math.round(amount)])};
   const net=S.job?salaryBreakdown(S.job.s).net:S.age>=65?Math.round(250000*wm()):0;
   const scale=(CD[country]||CD["Türkiye"]).cf*Math.min(e.prices,e.wages*1.15);
+  add("yüksek servet gideri",Math.max(0,S.p-3000000*scale)*.018+Math.max(0,S.p-12000000*scale)*.018);
   // Everyday spending follows affordable living standards, not full market rent.
   const budget=Math.max(net,96000*scale);
   const owned=!!availableOwnedHome();
