@@ -802,7 +802,7 @@ function choose(ev){
 <script>
 
 </script>
-<script src="data/events/02-gundelik-olaylar.js?v=2"></script>
+<script src="data/events/02-gundelik-olaylar.js?v=3"></script>
 <script>
 const newAdverseEvents=[["Kırık su borusu","Binanın borusu gece patladı.","Tesisatçı çağır","Vanayı kapatıp bekle","p",-4800,-14500],["Bozulan sipariş dolabı","Soğutucu arızalandı, depodaki ürünler ısındı.","Servis çağır","Ürünleri başka depoya taşı","p",-7500,-22000,"biz"],["Faturaya yanlış sayaç","Komşunun tüketimi senin faturana yazılmış.","İtiraz et","Son ödeme gününü kaçırma","p",-1200,-7000],["Teslim tarihi öne çekildi","Yöneticin teslim tarihini iki gün öne çekti.","Ek süre iste","İşi yetiştirmeye çalış","m",-3,-10,"job"],["Buzlu kaldırım","Kaldırımda yürürken ayağın kaydı.","Olduğun yerde bekle","Yavaşça kalk","h",-2,-9],["Çamaşır makinesi taştı","Makine zemin tamamen ıslanana kadar su kaçırdı.","Servis çağır","Suyu kendi başına temizle","p",-3200,-11500],["Sınav binası karışıklığı","Sınav giriş kartındaki bina numarası son anda değişti.","Görevliye danış","Diğer binaya geç","m",-2,-8,"uni"],["İade edilen toplu sipariş","Bir müşteri toplu siparişini geri gönderdi.","Ürünleri yeniden değerlendir","İadeyi hemen kapat","p",-4200,-18000,"biz"],["Kaybolan dosya","Yarın teslim edeceğin dosya artık açılmıyor.","Yedekten dön","Baştan hazırla","m",-2,-9,"job"],["Yanlış kapıya bırakılan alışveriş","Ücretini ödediğin alışveriş başka bir binaya teslim edildi.","Destekle konuş","Siparişi yenile","p",-700,-3600],["Tavan lekesi","Yağmurdan sonra tavan sızdırmaya başladı.","Hasarı kayda al","Acil tamir ettir","p",-3100,-16000],["Son sefer iptal","Evine giden son sefer iptal edildi.","Başka güzergâh ara","Bir araç çağır","p",-600,-3600],["Mahalle grubu yanlış anlaşılması","Kısa bir mesajın mahalle grubunda ters anlaşıldı.","Yüz yüze açıkla","Mesajı düzelt","m",-2,-7],["Çatlak gözlük camı","Gözlüğün çantanda kırıldı.","Tamir ettir","Yeni gözlük bak","p",-850,-4800],["Fırtına sonrası enkaz","Fırtına önündeki yolu dallarla kapattı.","Komşulardan yardım iste","Temizliği üstlen","m",-2,-8],["Yanlış teslimat partisi","Tedarikçiden gelen ürünler sipariş fişiyle uyuşmuyor.","Tutanağı gönder","Geçici stok al","p",-3300,-15000,"biz"]];
 EV.push(...newAdverseEvents.map(([t,d,x,y,k,small,big,gate])=>({
@@ -3124,6 +3124,12 @@ function salaryBreakdown(gross,country){
   const profile=ECON_PROFILES[country]||ECON_PROFILES["Türkiye"],e=countryEconomy(country),scale=(CD[country]||CD["Türkiye"]).w*e.wages;
   const social=Math.round(gross*profile.social),taxable=gross-social,limits=[240000,600000,1500000,Infinity];let previous=0,tax=0;
   limits.forEach((limit,i)=>{const cap=limit===Infinity?Infinity:limit*scale;tax+=Math.max(0,Math.min(taxable,cap)-previous)*profile.tax[i];previous=cap});
+  // Additional marginal bands follow local wages and preserve tax-free countries.
+  const room=Math.max(0,.60-profile.tax[3]);
+  if(profile.tax[3]>0){
+    tax+=Math.max(0,taxable-900000*scale)*Math.min(room,.06);
+    tax+=Math.max(0,taxable-3000000*scale)*Math.min(Math.max(0,room-.06),.08);
+  }
   tax=Math.round(tax);return{gross:Math.round(gross),tax,social,net:Math.round(gross)-tax-social};
 }
 function advanceEconomy(){
@@ -3165,7 +3171,9 @@ function yearlyCost(nn){
     add("yemek",budget*(S.married?GAME_BALANCE.living.marriedFood:GAME_BALANCE.living.food));add("faturalar ve ulaşım",budget*(S.married?GAME_BALANCE.living.marriedBills:GAME_BALANCE.living.bills));
   }
   const children=(S.people||[]).filter(q=>!q.dead&&(q.role==="Oğul"||q.role==="Kız")&&q.pa<18).length;
-  add("çocuk giderleri",children*Math.min(budget*.065,48000*scale));
+  add("çocuk giderleri",children*Math.min(budget*.075,72000*scale));
+  add("yüksek gelire bağlı kişisel harcamalar",Math.max(0,net-600000*scale)*.06);
+  add("ikinci ve sonraki evlerin yıllık gideri",syncPropertyUnits().map(u=>propertyValue(u)).sort((a,b)=>b-a).slice(1).reduce((sum,v)=>sum+v*.006,0));
   if(S.age>=50)add("sağlık",Math.min(budget*.04,(S.age-45)*600*scale));
   add("mülk ve araç bakımı",(S.assets.reduce((sum,n)=>sum+(HOMES.includes(n)?0:UPKEEP[n]||0),0)+syncPropertyUnits().reduce((sum,unit)=>sum+(UPKEEP[unit.name]||0)*HOME_LAYOUTS[propertyLayout(unit)]/HOME_LAYOUTS[defaultHomeLayout(unit.name)],0))*Math.min(e.prices,e.wages*1.15));
   if(S.p<0)add("borç faizi",Math.min(-S.p*.04,net>0?net*.08:5000*scale));
@@ -3455,7 +3463,17 @@ function collectPropertyRent(){
   if(!S||S.propertyRentAge===S.age)return 0;S.propertyRentAge=S.age;
   let total=0;syncPropertyUnits().filter(u=>u.rented).forEach(unit=>{
     if(Math.random()<.06){line(unit.name+" kiracısı bu yıl ödeme yapmadı.","bad");return}
-    if(Math.random()<.1)unit.condition=Math.max(5,unit.condition-rnd(8,18));total+=propertyRent(unit);
+    let rent=propertyRent(unit);
+    if(Math.random()<.15){
+      unit.condition=Math.max(5,unit.condition-rnd(8,18));
+      const repair=Math.round(rent*.45);
+      rent-=repair;
+      line(unit.name+" acil onarımı için kiradan "+TL(repair)+" kesildi.","bad");
+    }else if(Math.random()<.16){
+      rent=Math.round(rent*.67);
+      line(unit.name+" dört ay boş kaldı.","bad");
+    }
+    total+=rent;
   });return total;
 }
 openMyAssets=function(){

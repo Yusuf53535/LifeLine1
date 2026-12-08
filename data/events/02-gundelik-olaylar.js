@@ -150,7 +150,7 @@ EV.push(
       {
         t: "Bilet al",
         m: "Bilet tutmadı.",
-        w: [0.04, "Büyük ikramiye çıktı!!!", { p: 12000000, m: 20 }],
+        w: [0.0001, "Büyük ikramiye çıktı!", { p: 2499700, m: 20 }],
         fx: { p: -300 },
       },
       { t: "Almaktan vazgeç", m: "Geçtin gittin.", fx: {} },
@@ -302,7 +302,7 @@ EV.push(
       {
         t: "Dene",
         m: "Fikir tutmadı, para kaybettin.",
-        w: [0.25, "İşin tuttu, kazanç sağladın!", { p: 800000, m: 12, z: 3 }],
+        w: [0.22, "İşin tuttu, kazanç sağladın!", { p: 420000, m: 12, z: 3 }],
         fx: { p: -150000, m: -6 },
       },
       { t: "Vazgeç", m: "Riske girmedin.", fx: {} },
@@ -312,7 +312,7 @@ EV.push(
     a: [30, 80],
     t: "Miras",
     d: "Uzak bir akrabadan sana miras kaldı.",
-    c: [{ t: "Kabul et", m: "Beklemediğin bir para geldi.", fx: { p: 1500000, m: 4 } }],
+    c: [{ t: "Ortak satışı bekle", m: "Masraflar çıktıktan sonra payın hesabına geçti.", fx: { p: 42000, m: 2 }, w:[.12,"Arsa beklenenden iyi fiyata satıldı.",{p:220000,m:4}] }],
   },
   {
     a: [20, 60],
@@ -411,4 +411,31 @@ for(const [title,description,option,good,bad,goodFx,badFx] of [["Patronla tartı
  event.d=description;
  event.hideOdds=true;
  if(event.c.length<4)event.c.push({t:option,m:good,fx:goodFx,w:[.38,bad,badFx]});
+}
+
+for(const [title,d,t,m,fx,bad,loss] of [
+  ["Miras","Akrabanın vasiyeti açıldı. Aile grubunda üç yıldır yazmayan kuzenin ilk sorusu metrekare oldu.","Payımı aileye sat","Masraflardan sonra payını aldın.",{"p":65000},"Pazarlık masasında akraba indirimi sana uygulandı.",{"p":19000,"m":-2}],
+  ["Trafik","Navigasyon 12 dakikadır iki dakika kaldığını söylüyor.","Yan yola sap","Bir kestirme keşfettin.",{"m":3},"Aynı kuyruğa bu kez en arkadan katıldın.",{"m":-4,"p":-150}],
+  ["Spor salonu üyeliği","Salon yıllık üyelikte indirim yapıyor. Geçen yılın en düzenli müşterisi otomatik ödemendi.","Bir aylık deneme al","Sevdiğin bir antrenman buldun.",{"p":-1800,"h":3},"Bir duş sana 1.800 liraya geldi.",{"p":-1800,"m":-1}],
+  ["Eski sevgili","Eski sevgilin “Uyudun mu?” yazdı. Saat öğleden sonra üç.","Neden yazdığını sor","Sende kalan kitabını istiyormuş. Nihayet ayrılığın son bölümünü okudun.",{"m":3},"Yeni ilişkisi hakkında tavsiye istedi.",{"m":-4}],
+  ["Köye gidiş","Köyde hava temizmiş. Traktörün yanında sana ayrılmış bir çift çizme var.","Hasada yardım et","Akşam sofraya kendi topladıkların geldi.",{"h":2,"m":4},"“Son sıra” dedikleri yer ufuk çizgisiymiş.",{"h":-2,"m":-1}],
+  ["Kahvehane","Mahalle tavla turnuvasında hakem, geçen yıl masayı deviren kişi.","Hakemliği üstlen","İlk kez bir final masa yerinden kalkmadan bitti.",{"z":2,"m":3},"İki taraf da seni taraf tutmakla suçladı. En azından bunda anlaştılar.",{"m":-3}],
+  ["Sürpriz hediye","Adına bir paket geldi. Üzerinde “Fiyat etiketini sökmeyi unutma” yazıyor.","Göndereni ara","Eski bir dostun sesini duydun.",{"m":5},"Konuşmanın yarısı hediyenin kaç taksit olduğuyla geçti.",{"m":-1}],
+  ["Oyun gecesi","Ekip son bir maç diyor. Dün de son maçtan sonra güneş doğmuştu.","Tek maçlık alarm kur","Tam galibiyette bıraktın.",{"m":4,"h":1},"Alarmı bütün ekip duydu. Artık lakabın Yatma Saati.",{"m":-2}],
+  ["Video çektin","Videon komik ama arka planda arkadaşının özel konuşması duyuluyor.","Sesi kesip altyazı ekle","Sessiz versiyon daha komik oldu.",{"z":2,"m":4},"Espriyi açıklamak üç paragraf sürdü.",{"z":1,"m":-1}],
+  ["Ev partisi","Arkadaşın evi partiye açtı. Ailesinin bundan haberi olduğu kısmını hızlı geçti.","Buluşmayı parka taşı","Temizlik derdi olmadan eğlendiniz.",{"m":4,"h":1},"Yağmur başladı. Parti otobüs durağında bitti.",{"m":-3}],
+  ["Maç bileti","Derbi biletleri satışta. Kale arkası fiyatına kalenin de dahil olması lazım.","Arkadaşları eve çağır","Salon tribüne döndü.",{"m":5,"p":-450},"Yayın dondu. Golü üst kattan öğrendiniz.",{"m":-2,"p":-450}],
+  ["Sevgiliyle tatil","Sevgilin tatil istiyor. Otelin deniz manzarası yalnızca drone ile görülebiliyor.","Yakında bir günlük gezi öner","Birlikte sakin bir koy keşfettiniz.",{"m":5,"p":-1400},"Günün çoğunu dönüş otobüsünü arayarak geçirdiniz.",{"m":-3,"p":-1400}],
+  ["Piyango bileti","Büfeci büyük ikramiyeyi burada satacağını söylüyor. Kendisi hâlâ kirada.","Ortak bilet al","Payına küçük bir ikramiye düştü.",{"p":350,"m":2},"Dört kişi aynı anda fakir kaldınız.",{"p":-75}],
+  ["Sokak kedisi","Bir yavru kedi seni eve kadar takip etti. Ev görüşmesine gelmiş gibi içeri bakıyor.","Mahallede sahibini ara","Kaybolmuş. Ailesi sevinçten sana da sarıldı.",{"m":5},"Sahibi çıkmadı ama mahallece bakımını üstlendiniz.",{"m":2,"z":1}]
+]) {
+  const event=EV.find(e=>e.t===title);
+  if(!event || event.c.length>=4) continue;
+  event.d=d;
+  event.hideOdds=true;
+  event.c.push({t,m,fx,w:[title==="Piyango bileti" ? .92 : .4,bad,loss]});
+  if(title==="Sevgiliyle tatil") event.c.push({t:"Birlikte evde tatil planla",m:"Telefonları kapattınız. Oda servisi sırayla mutfağa gitti.",fx:{p:-600,m:2},run:bd(4)});
+  if(title==="Spor salonu üyeliği") event.c.push({t:"Parkta antrenman yap",m:"Üyelik ücretsiz. Tek eğitmenin peşinden koşan mahalle köpeği.",fx:{h:2,m:1}});
+  if(title==="Miras") event.c.push({t:"Payımı bağışla",m:"Kütüphaneye yeni kitaplar alındı. Aile grubunda sessizlik hâkim.",fx:{m:5,z:1}});
+  if(title==="Sürpriz hediye") event.c.push({t:"Paketi iade et",m:"Kargo görevlisi senden daha meraklıydı.",fx:{m:-1}});
 }
