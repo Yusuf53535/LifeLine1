@@ -787,7 +787,7 @@ function choose(ev){
   S.seen.push(ev.t);if(S.seen.length>10)S.seen.shift();
   (S.eventLastAge??={})[ev.t]=S.age;
   if(ev.once)S.once.push(ev.t);
-  modal(ev.t,typeof ev.d==="function"?ev.d():ev.d,ev.c.map(c=>({t:c.t,sub:c.w?"Riskli":(c.fx?fxTxt(c.fx):""),f:()=>{
+  modal(ev.t,typeof ev.d==="function"?ev.d():ev.d,ev.c.map(c=>({t:c.t,sub:c.w?(ev.hideOdds?"":"Sonuç değişebilir"):(ev.hideOdds?"":(c.fx?fxTxt(c.fx):"")),f:()=>{
     let fx=c.fx||{},m=c.m;
     if(c.w){const p=typeof c.w[0]==="function"?c.w[0]():c.w[0];if(Math.random()<p){m=c.w[1];fx=c.w[2]}}
     apply(fx);
@@ -804,6 +804,7 @@ function choose(ev){
 </script>
 <script src="data/events/02-gundelik-olaylar.js"></script>
 <script>
+EV.push(...[{"a":[18,99],"t":"Mahalle panosu","d":"Mahalle panosuna asılan toplu şikâyetin altında yanlışlıkla senin adın var.","hideOdds":true,"c":[{"t":"Toplantıya git","m":"Yanlış anlaşılma tatlıya bağlandı.","fx":{"m":3},"w":[0.48,"Toplantı uzadı, kimse sorunu çözmedi.",{"m":-3}]},{"t":"İmzayı kontrol ettir","m":"İmzanın sana ait olmadığı ortaya çıktı.","fx":{"m":1},"w":[0.34,"Kayıtların bulunduğu klasör kaybolmuş.",{"m":-1}]},{"t":"Komşuyla konuş","m":"Komşun sana destek oldu.","fx":{"m":1},"w":[0.34,"Komşunun şikâyeti zaten senin hakkındaymış.",{"m":-1}]},{"t":"Bekle","m":"Herkes konuyu unuttu.","fx":{"m":1},"w":[0.34,"Bir hafta boyunca herkes seni sözcü sandı.",{"m":-1}]}]},{"a":[18,99],"t":"Boş sahne","d":"Bir etkinliğin sunucusu gelmedi. Organizatör mikrofonu sana uzatıyor.","hideOdds":true,"c":[{"t":"Sahneye çık","m":"Doğaçlama açılış alkış aldı.","fx":{"m":3},"w":[0.48,"İlk esprinden sonra salonda sessizlik oldu.",{"m":-3}]},{"t":"Bir arkadaşına haber ver","m":"Arkadaşın yetişti ve etkinliği kurtardı.","fx":{"m":1},"w":[0.34,"Arkadaşın daveti yanlış anlayıp seyirci olarak geldi.",{"m":-1}]},{"t":"Organizatöre yardım et","m":"Programı birlikte toparladınız.","fx":{"m":1},"w":[0.34,"Programı toparlarken iki konuşmacıyı aynı anda çağırdınız.",{"m":-1}]}]},{"a":[18,99],"t":"Kayıp kutu","d":"Kapında adres etiketi silinmiş bir paket buldun.","hideOdds":true,"c":[{"t":"Görevliye bırak","m":"Paket sahibine ulaştı.","fx":{"m":3},"w":[0.48,"Görevli paketin kime ait olduğunu bulamadı.",{"m":-3}]},{"t":"Komşulara sor","m":"Üst kattaki komşu paketini tanıdı.","fx":{"m":1},"w":[0.34,"Üç komşu da aynı paketin kendisine ait olduğunu söyledi.",{"m":-1}]},{"t":"Teslimat şirketini ara","m":"Takip numarasından adresi buldular.","fx":{"m":1},"w":[0.34,"Hat seni defalarca başka bir servise aktardı.",{"m":-1}]},{"t":"Kapında kısa bir not bırak","m":"Paketi arayan kişi notunu gördü.","fx":{"m":1},"w":[0.34,"Notun rüzgârla uçtu, paket hâlâ sende.",{"m":-1}]}]},{"a":[18,99],"t":"Tesadüfi davet","d":"Bir tanıdığın seni neyle ilgili olduğunu söylemeden bir kulüp toplantısına çağırdı.","hideOdds":true,"c":[{"t":"Katıl","m":"Yeni bir hobi keşfettin.","fx":{"m":3},"w":[0.48,"Toplantının tamamı geçen ayın tutanağını okumakla geçti.",{"m":-3}]},{"t":"Önce ayrıntıları sor","m":"Toplantının sana uygun olduğunu anladın.","fx":{"m":1},"w":[0.34,"Yanıt olarak sadece bir konum pini geldi.",{"m":-1}]},{"t":"Sonraki buluşmayı seç","m":"Daha rahat bir ortamda tanıştınız.","fx":{"m":1},"w":[0.34,"Sonraki buluşma sessizce iptal edildi.",{"m":-1}]}]}]);
 
 function nextYear(){
   if(!S)return;
@@ -2822,7 +2823,7 @@ const ecoTxt=()=>{const e=S.eco||1;return e>=1.12?L8("Canlı","Booming"):e>=.92?
 const riskTxt=v=>v<.45?L8("Düşük","Low"):v<.7?L8("Orta","Medium"):L8("Yüksek","High");
 const btOf=b=>BT[b.k]||BT.find(t=>t[0]===b.n)||BT[0];
 const bizVal=b=>{const h=(b.hist||[]).slice(-3),avg=h.length?h.reduce((t,x)=>t+x.net,0)/h.length:0;
-  return Math.max(Math.round(b.inv*.35),Math.round(b.inv*(.6+Math.min(b.yrs,10)*.04)*(1+.4*((b.br||1)-1))+Math.max(0,avg)*3))};
+  return Math.max(Math.round(b.inv*.35),Math.round(b.inv*(.55+Math.min(b.yrs,10)*.035)+Math.min(b.inv*.25,Math.max(0,avg)*2)))};
 const bizSeries=h=>[{n:L8("Gelir","Revenue"),c:"#4ade80",v:h.map(x=>x.rev)},{n:L8("Gider","Expenses"),c:"#f87171",v:h.map(x=>x.exp)},{n:L8("Net","Net"),c:"#c4b5fd",area:1,v:h.map(x=>x.net)}];
 bizYear=function(b){
   b.yrs++;b.emp=b.emp||0;b.rep=b.rep==null?50:b.rep;b.hist=b.hist||[];b.total=b.total||0;b.br=b.br||1;
@@ -2869,7 +2870,7 @@ bizPage=function(){pgOpen(()=>{
   const ci=Math.round(b.inv*.3),ce=Math.round(30000*wm()),bc=Math.round(b.inv*.6),maxL=Math.max(0,Math.round(b.inv*.8-loan)),v=bizVal(b),sale=Math.round(v*(1-(b.share||0)))-loan;
   const nd=L8("Vazgeç","Cancel"),bad=m=>line(m,"bad"),poor=()=>bad(L8("Yeterli paran yok.","Not enough money.")),conf=(t,txt,fn)=>()=>modal(t,txt,[{t,p:1,f:rp(fn)},{t:nd}]);
   const rows=[
-   ro8("💵",L8("Yatırım yap","Invest more"),TL(ci)+L8(" · Sermayeyi büyütür"," · Grows capital"),rp(()=>{if(S.p<ci)return poor();S.p-=ci;b.inv+=ci;line(b.n+L8(" işletmene yatırım yaptın. (-"," – you invested in your business. (-")+TL(ci)+")","good");render()})),
+   ro8("💵",L8("Yatırım yap","Invest more"),TL(ci)+L8(" · Yılda bir · Sermayeyi büyütür"," · Once yearly · Grows capital"),rp(()=>{if(S.biz!==b||b.investmentAge===S.age)return;if(S.p<ci)return poor();S.p-=ci;b.inv+=ci;b.investmentAge=S.age;line(b.n+L8(" işletmene yatırım yaptın. (-"," – you invested in your business. (-")+TL(ci)+")","good");render()})),
    ro8("👷",L8("Eleman al","Hire staff"),TL(ce)+L8(" · Gelir ve maaş gideri artar"," · Raises revenue and payroll"),rp(()=>{if(emp>=10){bad(L8("Daha fazla eleman alamazsın.","You can't hire more staff."));return}if(S.p<ce)return poor();S.p-=ce;b.emp=emp+1;line(L8("Yeni bir eleman aldın. (-","You hired a new employee. (-")+TL(ce)+")","good");render()}))];
   if(emp>0)rows.push(ro8("🧾",L8("Eleman çıkar","Lay off staff"),L8("Maaş gideri düşer, moral ve itibar azalır","Lower payroll, lower morale and reputation"),rp(()=>{b.emp=emp-1;b.rep=cl(rep-3);b.mor=cl(mor-8);line(L8("Bir çalışanı işten çıkardın.","You laid off an employee."),"bad");render()})));
   rows.push(
