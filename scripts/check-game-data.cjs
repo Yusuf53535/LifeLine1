@@ -78,7 +78,8 @@ function loadGame(directory) {
   const html = fs.readFileSync(path.join(directory, "index.html"), "utf8");
   let count = 0;
   for (const match of html.matchAll(/<script(?:\s+src="([^"]+)")?>([\s\S]*?)<\/script>/g)) {
-    const filename = match[1] || "inline-" + count + ".js";
+    // Cache query strings and fragments are URL metadata, not filesystem paths.
+    const filename = match[1] ? match[1].split(/[?#]/, 1)[0] : "inline-" + count + ".js";
     let source = match[1] ? fs.readFileSync(path.join(directory, filename), "utf8") : match[2];
     new vm.Script(source, { filename });
     const startup = source.indexOf("if(!resumeCurrentLife())start();");
