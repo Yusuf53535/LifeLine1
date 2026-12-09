@@ -45,17 +45,40 @@ function openBusinessSuppliers(b){
   ]};
  });
 }
+function newStaffMember(){
+ const f=Math.random()<.5?1:0;
+ return {name:FN(f)+" "+SN(),year:S.age,f,ageAtHire:rnd(20,48)};
+}
+function staffContact(e){
+ return e.contactId==null?null:S.people.find(q=>q.id===e.contactId&&q.n===e.name);
+}
 function businessStaff(b){
  const count=Math.max(0,Math.trunc(b.emp||0)),staff=b.staff??=[];
- while(staff.length<count)staff.push({name:FN(Math.random()<.5)+" "+SN(),year:S.age});
+ while(staff.length<count)staff.push(newStaffMember());
  if(staff.length>count)staff.length=count;
+ for(let i=0;i<staff.length;i++)if(staffContact(staff[i])?.dead)staff[i]=newStaffMember();
  return staff;
+}
+function meetStaff(b,e){
+ if(!S||S.dead||S.biz!==b||!businessStaff(b).includes(e))return;
+ let q=staffContact(e);
+ if(!q){
+  const first=e.name.split(" ")[0];
+  const pools=Object.values(localNames);
+  e.f??=pools.some(p=>p.f.includes(first))?1:pools.some(p=>p.m.includes(first))?0:rnd(0,1);
+  const age=(e.ageAtHire??30)+Math.max(0,S.age-e.year);
+  PID=Math.max(PID,...[...S.people,...(S.cls||[]),...(S.cw||[])].map(p=>Number(p.id)||0));
+  q=Pn("İş arkadaşı",e.name,e.f,age,rnd(35,60));
+  e.contactId=q.id;S.people.push(q);queueLifeSave();
+ }
+ openRelationshipPerson(q);
 }
 function openBusinessStaff(b){
  const life=S;
- pgOpen(()=>({title:"ELEMANLAR",rows:S!==life||S.biz!==b?[]:businessStaff(b).length?businessStaff(b).map(employee=>({
-  ic:"👤",t:esc(employee.name),d:"Brüt aylık maaş "+TL(businessWage(b))+" · Kıdem "+Math.max(0,S.age-employee.year)+" yıl",disabled:true
- })):[{ic:"👥",t:"Henüz çalışan yok",d:"İşletme ekranından eleman alabilirsin.",disabled:true}]}));
+ pgOpen(()=>({title:"ELEMANLAR",rows:S!==life||S.biz!==b?[]:businessStaff(b).length?businessStaff(b).map(e=>{
+  const q=staffContact(e),person=q&&S.partner?.from===q.id?S.partner:q;
+  return {ic:"👤",t:esc(e.name),d:"Brüt aylık maaş "+TL(businessWage(b))+" · Kıdem "+Math.max(0,S.age-e.year)+" yıl"+(person?" · İlişki %"+Math.round(person.b):" · Tanış"),bond:person?Math.round(person.b):undefined,f:()=>meetStaff(b,e)};
+ }):[{ic:"👥",t:"Henüz çalışan yok",d:"İşletme ekranından eleman alabilirsin.",disabled:true}]}));
 }
 function annualBusinessDecision(b){
  const state=businessManagementState(b),stars=Math.max(1,Math.min(5,Math.round((b.rep||50)/25+1+(Math.random()-.5))));

@@ -740,7 +740,7 @@ function start(o){
   o=o&&(o.name!==undefined||o.f!==undefined||o.city!==undefined||o.country!==undefined)?o:{};
   const f=o.f!==undefined?o.f:Math.random()<.5;
   HOME=o.country||R(Object.keys(CD));S=null;
-  S={name:o.name||FN(f)+" "+SN(),f,city:o.city||(HOME==="Türkiye"?R(CITY):R(CD[HOME].cities)),home:HOME,age:0,h:rnd(65,95),m:rnd(55,90),z:rnd(30,85),g:rnd(30,90),
+  S={name:o.name||FN(f,HOME)+" "+SN(HOME),f,city:o.city||(HOME==="Türkiye"?R(CITY):R(CD[HOME].cities)),home:HOME,age:0,h:rnd(65,95),m:rnd(55,90),z:rnd(30,85),g:rnd(30,90),
      p:0,job:null,uni:false,grad:false,cause:"",dead:false,hist:[],people:[],partner:null,married:false,seen:[],once:[],assets:[],perf:50,worked:false,gigN:0,orient:"straight",cls:[],dept:null,gpa:60,fam:(r=>r<.18?0:r<.8?1:2)(Math.random()),street:false,famPays:false,tyt:0,ayt:0,jail:0};
   S.loc={city:S.city,ctry:S.home};S.people=mkPeople();S.anc=[];S.gp=mkGP();$("log").innerHTML="";
   PG=[];$("pg").classList.remove("on");
@@ -821,7 +821,7 @@ function nextYear(){
   const a=S.age;yr();advanceEconomy();
   if(S.jail>0){S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
   if(advanceSeriousIllnesses())return;
-  planYear();
+  planYear();advanceAcademicStudy();
   // yaş etkileri
   if(a<=20){S.z=cl(S.z+rnd(0,2));if(Math.random()<.3)S.h=cl(S.h+1)}
   if(a>35)S.h=cl(S.h-rnd(0,Math.floor((a-30)/9)+1));
@@ -1210,7 +1210,7 @@ function drawOcc(){
    :`<div class="row cur"><span class="ic">💼</span><span class="tx"><b>Şu an işsizsin</b><small>Aşağıdan bir iş seç</small></span></div>`;
   $("occ").innerHTML=`<div class="who"><div class="wi"><div id="name2" style="color:var(--ac);font-weight:800;font-size:19px">${S.name}</div><div id="meta">${stage()}</div></div><div class="mn"><div style="color:${S.p<0?"var(--red)":"var(--gold)"};font-weight:800;font-size:22px">${TL(S.p)}</div><small>Banka Bakiyesi</small></div></div>
   <div class="oh"><button class="x" id="occx" aria-label="Kapat">✕</button><h2>MESLEKLER</h2></div>
-  <div class="ol">${uniRow()}${cur}${ROWS.map((r,i)=>(S.uni||S.job)&&i===0?"":`<button class="row" data-k="${i}"><span class="ic">${r[0]}</span><span class="tx"><b>${r[1]}</b><small>${r[1]==="Eğitim"&&ABR()?"Giriş sınavına gir, üniversiteye yerleş":r[2]}</small></span><span class="ch">›</span></button>`).join("")}</div>`;
+  <div class="ol">${uniRow()}${cur}${ROWS.map((r,i)=>(S.uni||S.age<18)&&i===0?"":`<button class="row" data-k="${i}"><span class="ic">${r[0]}</span><span class="tx"><b>${r[1]}</b><small>${i===0?(S.advancedStudy?S.advancedStudy.title+" · Tez ve ilerleme":"Üniversite sınavı, bölüm ve lisansüstü eğitim"):r[2]}</small></span><span class="ch">›</span></button>`).join("")}</div>`;
   $("occx").onclick=()=>$("occ").classList.remove("on");
   $("occ").querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k;b.onclick=()=>k==="u"?openUni():k==="w"?jobWork():ROWS[k][3]()});
 }
@@ -1473,6 +1473,48 @@ function openActs(){
   PG=[];pgOpen(()=>({title:"AKTİVİTELER",rows:ACTS.map(c=>({ic:c.ic,t:c.t,d:c.d,f:()=>pgOpen(()=>({title:c.t.toUpperCase(),rows:c.items.map(it=>({
     ic:c.ic,t:it.t,d:it.special==="orient"?"Şu an: "+OR[S.orient]:it.special==="travel"?"Şu an: "+LOC().city:it.crime?"Yakalanırsan hapse girersin":it.special==="kill"?"Çok ağır sonuçları var":it.special==="hit"?"Bedel: "+TL(500000)+" ve üzeri":it.cas?"Bahsi sen belirle":it.gamble?"Şansını dene · %"+Math.round(it.gamble[1]*100)+" kazanma":((it.c&&S.age>=18?TL(it.c)+" · ":"")+fxTxt(it.fx)+(S.age<it.a?" · "+it.a+"+ yaş":"")),f:()=>doAct(it)}))}))}))}));
 }
+function academicDegrees(){
+ if(S.grad&&!S.uni&&S.dept)recordCompletedDegree(S.dept,S.deptN);
+ return S.previousDegrees||[];
+}
+function advancedLevel(id){
+ return (S.advancedDegrees||[]).reduce((n,d)=>d.id===id?Math.max(n,d.level):n,0);
+}
+function academicMenu(){
+ if(S.age<18||S.uni||S.dead)return;
+ const a=S.advancedStudy;
+ const degrees=academicDegrees();
+ const summary=degrees.map(d=>d.name+" · Lisans"+(advancedLevel(d.id)>=1?" · Yüksek lisans":"")+(advancedLevel(d.id)>=2?" · Doktora":"")).join("\n");
+ if(a)return modal(a.title+" · "+a.name,a.done+"/"+a.years+" yıl tamamlandı. İşine devam edebilirsin. Her yıl tez çalışması yapmak zekânı geliştirir. Mezuniyet için en az "+a.required+" çalışma gerekli.\nTez ilerlemesi "+a.research+"/"+a.required,[
+ {t:"Tez üzerine çalış",sub:a.last===S.age?"Bu yıl çalıştın":"Yılda bir kez · Stres +6",f:()=>{
+ if(S.advancedStudy!==a||a.last===S.age)return;
+ a.last=S.age;a.research++;S.z=cl(S.z+2);lifePlan().stress=cl(lifePlan().stress+6);line(a.name+" tezinde ilerledin.");render();academicMenu();
+ }},
+ {t:"Programı bırak",f:()=>modal("Kaydını sil","İlerlemen silinecek. Kayıt ücreti iade edilmeyecek.",[{t:"Bırak",f:()=>{if(S.advancedStudy===a){delete S.advancedStudy;render();drawOcc()}}},{t:"Vazgeç",f:academicMenu}])},...OK]);
+ const choices=[];
+ for(const d of degrees){
+  const level=advancedLevel(d.id)+1;if(level>2)continue;
+  const title=level===1?"Yüksek lisans":"Doktora",years=level*2,required=level,fee=Math.round(wm()*level*24000);
+  choices.push({t:title+" · "+d.name,sub:years+" yıl · Tek seferlik "+TL(fee),f:()=>modal(title,d.name+" alanında en az "+required+" yıl tez çalışması yapmalısın. Çalışırken okuyabilirsin. Kayıt ücreti "+TL(fee)+".",[
+   {t:"Kaydol",f:()=>{
+    if(S.dead||S.uni||S.advancedStudy||advancedLevel(d.id)!==level-1)return;
+    if(S.p<fee)return modal(title,"Kayıt ücreti için yeterli paran yok.",OK);
+    S.p-=fee;S.advancedStudy={id:d.id,name:d.name,title,level,years,required,done:0,research:0};
+    line(d.name+" alanında "+title+" programına başladın.");render();drawOcc();academicMenu();
+   }},{t:"Vazgeç",f:academicMenu}
+  ])});
+ }
+ modal("Diplomalar ve lisansüstü eğitim",summary||"Önce bir lisans bölümünden mezun olmalısın.",[...choices,...OK]);
+}
+function advanceAcademicStudy(){
+ const a=S.advancedStudy;if(!a||S.dead||S.jail>0||a.year===S.age)return;
+ a.year=S.age;a.done=Math.min(a.years,a.done+1);
+ if(a.done<a.years)return;
+ if(a.research<a.required){line("Mezuniyetin uzadı. Eğitim menüsünden tezine çalışmalısın.");return}
+ (S.advancedDegrees??=[]).push({id:a.id,name:a.name,level:a.level,age:S.age});
+ S.z=cl(S.z+3);delete S.advancedStudy;
+ line(a.name+" alanında "+a.title+" diplomanı aldın!","gold");
+}
 function recordCompletedDegree(id,name){
  if(!id)return;
  const degrees=S.previousDegrees??=[];
@@ -1524,9 +1566,9 @@ function mkClass(big){
 }
 function pickDept(){
   const life=S,age=S.age;
-  if(S.dead||S.uni||age<18||S.yksYear!==age)return;
-  modal("Bölüm seç",(ABR()?"Sınav puanın: ":"YKS puanın: ")+yks()+". Bölüm, mezun olunca açılacak işleri belirler.",DEPTS.slice().sort((a,b)=>b.y-a.y).map(d=>({t:d.n,sub:"Puan "+d.y+"+ · "+d.d+(d.y>yks()?" (puanın yetmiyor)":""),f:()=>{
-    if(S!==life||S.dead||S.uni||S.age!==age||S.yksYear!==age)return;
+  if(S.dead||S.uni||S.advancedStudy||age<18||S.yksYear!==age)return;
+  modal("Bölüm seç",(ABR()?"Sınav puanın: ":"YKS puanın: ")+yks()+". Kayıt 5.000 TL. Eğitim dört yıl sürer."+(S.job&&!S.job.part?" Kaydolursan tam zamanlı işinden ayrılacaksın.":""),DEPTS.slice().sort((a,b)=>b.y-a.y).map(d=>({t:d.n,sub:"Puan "+d.y+"+ · "+d.d+(d.y>yks()?" (puanın yetmiyor)":""),f:()=>{
+    if(S!==life||S.dead||S.uni||S.advancedStudy||S.age!==age||S.yksYear!==age)return;
     if(S.p<5000)return modal("Üniversiteye kayıt","Kayıt ücreti için yeterli paran yok.",OK);
     if(yks()<d.y){line(d.n+" için puanın yetmedi.","bad");pickDept();return}
     if(S.grad)recordCompletedDegree(S.dept,S.deptN);
@@ -2084,9 +2126,88 @@ const NMS={
  jp:{m:["Haruto","Ren","Yuto","Sota","Kaito","Hiroshi","Takumi","Daiki"],f:["Yui","Hina","Sakura","Aoi","Rin","Mio","Yuna","Akari"],s:["Sato","Suzuki","Takahashi","Tanaka","Watanabe","Ito","Yamamoto","Nakamura","Kobayashi","Kato"]},
  ar:{m:["Mohammed","Ahmed","Khalid","Omar","Yusuf","Hamad","Saeed","Rashid","Ali","Zayed"],f:["Fatima","Aisha","Maryam","Noura","Layla","Salma","Hessa","Amal","Mariam","Reem"],s:["Al-Mansoori","Al-Hashimi","Al-Suwaidi","Al-Ketbi","Haddad","Nasser","Al-Falasi","Rahman","Khan","Al-Zaabi"]}};
 const NMAP={"ABD":"en","İngiltere":"en","Almanya":"de","Fransa":"fr","İtalya":"it","İspanya":"es","Hollanda":"nl","Japonya":"jp","BAE":"ar"};
+const countryCodes={"AF":"Afganistan","DZ":"Cezayir","AD":"Andorra","AO":"Angola","AR":"Arjantin","AW":"Aruba","AU":"Avustralya","AT":"Avusturya","BS":"Bahamalar","BD":"Bangladeş","BE":"Belçika","BZ":"Belize","BO":"Bolivya","BR":"Brezilya","CA":"Kanada","CL":"Şili","CN":"Çin","CO":"Kolombiya","CR":"Kosta Rika","HR":"Hırvatistan","CU":"Küba","CZ":"Çekya","DK":"Danimarka","DJ":"Cibuti","DO":"Dominik Cumhuriyeti","CD":"Demokratik Kongo Cumhuriyeti","EC":"Ekvador","EG":"Mısır","SV":"El Salvador","EE":"Estonya","ET":"Etiyopya","FI":"Finlandiya","GE":"Gürcistan","GR":"Yunanistan","GT":"Guatemala","GY":"Guyana","HT":"Haiti","HK":"Hong Kong","HU":"Macaristan","IN":"Hindistan","ID":"Endonezya","IR":"İran","IQ":"Irak","IE":"İrlanda","IL":"İsrail","JM":"Jamaika","JO":"Ürdün","KZ":"Kazakistan","KE":"Kenya","KW":"Kuveyt","LB":"Lübnan","MY":"Malezya","MX":"Meksika","MC":"Monako","MN":"Moğolistan","MA":"Fas","NP":"Nepal","NZ":"Yeni Zelanda","NI":"Nikaragua","NG":"Nijerya","NO":"Norveç","PK":"Pakistan","PA":"Panama","PG":"Papua Yeni Gine","PY":"Paraguay","PE":"Peru","PH":"Filipinler","PL":"Polonya","PT":"Portekiz","PR":"Porto Riko","QA":"Katar","RO":"Romanya","RU":"Rusya","WS":"Samoa","SA":"Suudi Arabistan","RS":"Sırbistan","SG":"Singapur","SK":"Slovakya","ZA":"Güney Afrika","KR":"Güney Kore","SE":"İsveç","CH":"İsviçre","SY":"Suriye","TW":"Tayvan","TH":"Tayland","TN":"Tunus","UG":"Uganda","UA":"Ukrayna","UY":"Uruguay","VE":"Venezuela","VN":"Vietnam","ZW":"Zimbabve","TR":"Türkiye","US":"ABD","GB":"İngiltere","DE":"Almanya","FR":"Fransa","IT":"İtalya","ES":"İspanya","NL":"Hollanda","JP":"Japonya","AE":"BAE"};
+const localNames={"Türkiye":{m:MALE,f:FEM,s:SUR}};
+for(const [country,key] of Object.entries(NMAP))localNames[country]={...NMS[key]};
+for(const row of `TR|Alaz Ayaz Pars Tibet Bartu Ilgaz Sarp Dorukan Tamer Kıvanç Yaman Cihan Atlas Mertcan|İdil İpek Beste Gökçe Nehir İnci İklim Serra Melis Asel Aden Lidya|Ergin Yalçınkaya Sarıbaş Gökmen Işıksoy Korkut Türel Özgüven Bayındır Atalay Karahan Aksu Bozkurt Yücel Ural
+US GB AU CA NZ BS JM GY BZ|Ethan Liam Mason Dylan Caleb Aaron Isaac Lucas Noah Owen Miles Julian Nathan Elliot Connor Wesley|Amelia Hazel Harper Grace Evelyn Chloe Maya Zoe Audrey Eleanor Violet Paige Lucy Isla Ruby Claire|Brooks Hayes Parker Reed Cooper Bennett Foster Morgan Collins Walker Mitchell Turner Bailey Carter Murphy Lewis
+DE AT CH|Jonas Felix Moritz Lukas Tobias Florian Leon Elias|Leonie Hannah Greta Lena Johanna Klara Emilia Marie|Wagner Hoffmann Berger Baumann Weber Schmid Fischer Koch
+FR MC BE|Hugo Jules Louis Théo Gabriel Arthur Raphaël Étienne|Camille Manon Zoé Léa Inès Juliette Amélie Margot|Moreau Petit Bernard Garnier Laurent Girard Fontaine Dubois
+IT|Lorenzo Matteo Edoardo Federico Davide Tommaso Alessio Riccardo|Ginevra Chiara Aurora Vittoria Elisa Martina Bianca Arianna|Marino Greco Gallo Conti Costa Giordano Mancini Lombardi
+ES AD AR BO CL CO CR CU DO EC SV GT MX NI PA PY PE PR UY VE|Mateo Andrés Diego Nicolás Javier Santiago Daniel Martín Tomás Felipe Rafael Pablo Sebastián Alejandro Emilio|Valentina Lucía Sofía Camila Martina Isabel Daniela Elena Gabriela Julia Clara Natalia Victoria Paula Adriana|García Fernández López Pérez Díaz Torres Romero Ruiz Navarro Rojas Morales Castro Vargas Gómez Molina Reyes Ortiz Herrera Mendoza Flores
+NL AW|Bram Daan Thijs Sem Joris Luuk Sander Pieter|Sanne Lieke Femke Floor Lotte Noor Marit Eva|Bakker Visser Smit Meijer Bos Vos Mulder Dekker
+JP|Itsuki Riku Minato Shota Yuki Naoki Takeru Hayato|Koharu Mei Hana Airi Nanami Saki Ayaka Kaori|Sasaki Matsumoto Inoue Kimura Shimizu Mori Abe Ikeda Fujita
+AE QA KW SA JO IQ LB SY EG DZ MA TN|Omar Ali Sami Youssef Khaled Karim Hamza Hassan Ahmad Zaid Amin Faris|Lina Noor Amal Rana Salma Huda Farah Dalia Mariam Yasmin Rania Sara|Hassan Mansour Salem Nasser Khalil Abbas Hamdan Saleh Said Mahmoud
+AO PT BR|João Paulo André Miguel Bruno Pedro Lucas Tiago Rafael Gabriel|Ana Júlia Sofia Mariana Beatriz Isabel Carolina Clara Luísa Helena|Silva Santos Ferreira Pereira Costa Rodrigues Oliveira Martins Sousa Almeida Gomes
+CN HK TW SG|Wei Jun Hao Ming Jie Tao Jian Bo Chen Lei|Mei Fang Jing Yan Ling Xue Min Hui Lan Xin|Wang Li Zhang Chen Lin Huang Wu Liu Yang Zhou Xu Zhao
+AF|Farid Ahmad Hamid Zahir Wahid Najib Jawad Latif|Laila Shabnam Soraya Maryam Zarmina Farzana Nasrin Mina|Ahmadi Rahimi Safi Noori Wardak Azizi Karimi Mohammadi
+BD PK|Imran Hasan Arif Faisal Salman Adnan Bilal Tariq|Ayesha Fatima Sana Mariam Nadia Samina Sadia Zara|Khan Ahmed Rahman Ali Iqbal Hasan Malik Karim
+HR RS|Marko Luka Ivan Nikola Filip Petar Stefan Milan|Ana Ivana Milica Sara Jelena Petra Nina Marija|Jovanović Petrović Kovačević Nikolić Marić Tomić Pavlović Ilić
+CZ SK|Martin Adam Jakub Marek Tomáš Lukáš Michal Pavel|Eva Jana Anna Petra Lucia Martina Zuzana Veronika|Novák Kováč Horák Urban Polák Dvořák Král Černý
+DK NO SE|Erik Emil Oscar Viktor Axel Oliver Elias Magnus|Ida Emma Nora Astrid Ingrid Alma Freja Ella|Berg Lind Dahl Lund Holm Strand Sand Vik
+DJ|Hassan Abdi Ismail Aden Moussa Ali Omar Idris|Amina Safia Fadumo Hawa Fatouma Zahra Hibo Asma|Hassan Omar Ali Ahmed Aden Osman Mohamed Ibrahim
+CD|Patrick Jean Christian Didier Alain Joseph Emmanuel Junior|Grâce Chantal Esther Mireille Ruth Nadine Marie Carine|Mbala Kabongo Tshibanda Ilunga Mbuyi Mutombo Kasongo Kalala
+EE|Jaan Mart Tõnu Rasmus Karl Andres Siim Priit|Liis Maarja Kadi Annika Kadri Triin Laura Kaisa|Tamm Saar Sepp Kask Mägi Ilves Oja Rebane
+ET|Abel Dawit Tesfaye Samuel Daniel Bereket Yared Henok|Hana Selam Tigist Meron Helen Eden Almaz Bethlehem|Bekele Alemu Tesfaye Tadesse Abebe Kebede Girma Desta
+FI|Eero Juhani Onni Mikko Lauri Aapo Olli Antti|Aino Salla Helmi Elina Kaisa Venla Saara Emilia|Korhonen Virtanen Nieminen Mäkinen Laine Koskinen Salonen Heikkinen
+GE|Giorgi Luka Nika Davit Levan Irakli Sandro Zurab|Nino Mariam Tamar Ana Ketevan Salome Natia Eka|Beridze Kapanadze Gelashvili Maisuradze Tsiklauri Lomidze Abashidze Kvaratskhelia
+GR|Nikos Giorgos Kostas Dimitris Andreas Petros Yannis Stavros|Eleni Maria Sofia Katerina Georgia Anna Dimitra Ioanna|Pappas Papadopoulos Nikolaou Georgiou Antoniou Ioannou Dimitriou Christou
+HT|Jean Pierre Junior Emmanuel Yves Michel Frantz Samuel|Marie Nadège Rose Esther Manoucheka Judith Ruth Fabienne|Joseph Pierre Charles Baptiste Louis Jean Étienne Paul
+HU|Bence Ádám Gábor Máté Dániel Levente Balázs Márk|Anna Réka Eszter Zsófia Lili Luca Hanna Nóra|Nagy Kovács Tóth Szabó Horváth Varga Kiss Molnár
+IN|Arjun Rahul Rohan Aditya Vikram Amit Dev Karan Ravi|Priya Ananya Kavya Neha Meera Aditi Pooja Isha Riya|Sharma Patel Singh Gupta Rao Mehta Das Joshi Kumar
+ID MY|Adam Amir Rizal Farhan Adi Hakim Irfan Hafiz|Siti Nur Aisyah Nadia Putri Dewi Alya Intan|Rahman Ismail Yusuf Ibrahim Hasan Aziz Ahmad Zain
+IR|Reza Arash Amir Kian Ali Omid Navid Dariush|Shirin Neda Leila Zahra Mahsa Sara Laleh Parisa|Mohammadi Hosseini Ahmadi Karimi Moradi Jafari Rahimi Ebrahimi
+IE|Seán Cian Liam Oisín Finn Conor Patrick Ronan|Aoife Niamh Saoirse Maeve Orla Ciara Fiona Aisling|Murphy Kelly Byrne Walsh Ryan Doyle O’Brien O’Connor
+IL|Noam Eitan Itai Daniel Amit Yonatan David Uri|Noa Yael Tamar Shira Maya Talia Michal Lior|Cohen Levi Mizrahi Peretz Biton Shapiro Katz Golan
+KZ|Alikhan Dias Arman Timur Askar Nurlan Daniyar Azamat|Aigerim Amina Dana Madina Aizhan Aliya Kamila Dinara|Sadykov Omarov Akhmetov Nuriev Karimov Abayev Isayev Bekov
+KE UG|David Samuel Isaac Moses Joseph Daniel Peter Brian|Grace Faith Esther Mercy Sarah Lydia Ruth Rebecca|Okello Ochieng Otieno Odongo Wanyama Okoth Onyango Ouma
+MN|Bat Bold Temuulen Ganbold Erdene Bilguun Munkh Bayar|Anu Nomin Bolor Saruul Enkhjin Solongo Tuya Oyun|Batbayar Ganbaatar Enkhbat Dorj Bold Batsaikhan Purev Erdenebat
+NP|Sagar Bikash Raj Prakash Suman Ramesh Nabin Anil|Sita Anjali Maya Sunita Sabina Anita Asha Nisha|Shrestha Thapa Gurung Rai Sharma Tamang Karki Adhikari
+NG|Chinedu Emeka Tunde Adewale Ibrahim Samuel David Chidi|Ngozi Adaeze Aisha Funke Chioma Grace Amaka Fatima|Okafor Adeyemi Ibrahim Okeke Bello Balogun Eze Musa
+PG|John Peter Michael Jacob Samuel Simon David Joseph|Mary Anna Esther Grace Lucy Margaret Ruth Lydia|Kila Wari Kora Duma Kaupa Marape Somare O’Neill
+PH|Jose Carlo Miguel Paolo Angelo Mark Joshua Luis|Maria Angelica Bea Nicole Jasmine Mariel Camille Andrea|Santos Reyes Cruz Garcia Ramos Mendoza Aquino Bautista
+PL|Jan Piotr Adam Jakub Filip Tomasz Kamil Mateusz|Zofia Anna Julia Alicja Maja Natalia Lena Emilia|Nowak Wójcik Kaczmarek Mazur Krawczyk Zając Król Dudek
+RO|Andrei Mihai Alexandru Radu Vlad Ștefan Daniel Ionuț|Ioana Elena Ana Andreea Maria Irina Daria Teodora|Popescu Ionescu Dumitrescu Stan Radu Marin Stoica Dobre
+RU|Ivan Dmitri Nikolai Alexei Pavel Maxim Ilya Sergei|Anastasia Olga Irina Natalia Daria Svetlana Ekaterina Alina|Ivanov Petrov Smirnov Sokolov Kuznetsov Volkov Orlov Morozov
+WS|Tavita Ioane Mika Sione Manu Tui Pita Laki|Sina Luisa Mele Malia Ana Losa Lina Salote|Tuilagi Fale Sefo Tupu Samoa Leota Faumuina Tuala
+ZA|Sipho Thabo Lunga Themba Johan Kabelo Sizwe Pieter|Nomsa Lerato Zanele Naledi Anika Thandi Ayanda Lindiwe|Dlamini Mokoena Nkosi Botha Naidoo Ndlovu Jacobs Khumalo
+KR|Minjun Jiho Seojoon Hyunwoo Junseo Dohyun Jisung Taemin|Seoyeon Jiwoo Minji Yuna Haeun Jiyoung Sujin Nayeon|Kim Lee Park Choi Jung Kang Cho Yoon Jang Han
+TH|Somchai Niran Anan Kittisak Chai Arun Prasit Saran|Malee Siriporn Pimchanok Araya Mali Kanya Anong Suda|Saetang Wongchai Chaisiri Srisuk Thongdee Boonmee Saelee Rattanakul
+UA|Oleksandr Andrii Taras Bohdan Maksym Dmytro Oleh Mykola|Oksana Iryna Olena Kateryna Yuliia Sofiia Lesia Mariia|Shevchenko Kovalenko Bondarenko Tkachenko Melnyk Kovalchuk Boyko Moroz
+VN|Minh Huy Nam Anh Duy Quang Bao Long|Linh Mai Lan Thao Trang Huong Nhi Ngoc|Nguyen Tran Le Pham Hoang Phan Vu Dang
+ZW|Tendai Tawanda Simba Farai Tafadzwa Kudakwashe Blessing Tatenda|Nyasha Rudo Tariro Chipo Rutendo Tsitsi Vimbai Shingai|Moyo Ncube Dube Sibanda Mlambo Chikomba Mutasa Mpofu
+CA|Olivier Félix|Élodie Amélie|Tremblay Gagnon
+DK|Mikkel Søren|Mette Sofie|Jensen Nielsen
+NO|Håkon Lars|Solveig Sigrid|Hansen Johansen
+SE|Gustav Nils|Maja Linnea|Andersson Johansson
+MX|Emiliano Gael|Ximena Guadalupe|Hernández Ramírez
+BR|Caio Vinícius|Vitória Letícia|Nascimento Carvalho
+AR|Facundo Lautaro|Milagros Agustina|Acosta Giménez
+HK|Ka-Wai Chi-Ho|Wing-Yan Hoi-Lam|Chan Wong Leung
+MA|Mehdi Yassine|Imane Kenza|Bennani El-Idrissi
+KE|Kamau Kiptoo|Wanjiku Akinyi|Mwangi Kimani
+UG|Kato Mugisha|Namukasa Nakato|Kintu Ssemakula
+ID|Budi Agus|Ayu Kartika|Santoso Wijaya
+BE|Wout Jeroen|Wendy Elise|Peeters Janssens
+AD|Jordi Marc|Laia Núria|Pujol Serra
+SA|Fahad Saud|Noura Hessa|Al-Qahtani Al-Otaibi
+BD|Tanvir Rahim|Nusrat Jannat|Hossain Islam`.split("\n")){
+ const [codes,...groups]=row.split("|");
+ for(const code of codes.split(" ")){
+  const pool=localNames[countryCodes[code]]??={};
+  ["m","f","s"].forEach((k,i)=>pool[k]=[...new Set([...(pool[k]||[]),...groups[i].split(" ")])]);
+ }
+}
 const cult=()=>S?(S.home||"Türkiye"):HOME;
-const FN=f=>{const k=NMAP[cult()];return k?R(NMS[k][f?"f":"m"]):R(f?FEM:MALE)};
-const SN=()=>{const k=NMAP[cult()];return k?R(NMS[k].s):R(SUR)};
+const nameBags=new Map();
+function localPick(country,key){
+ const id=country+"/"+key;
+ let bag=nameBags.get(id);
+ if(!bag?.length){bag=[...(localNames[country]||localNames["Türkiye"])[key]];nameBags.set(id,bag)}
+ return bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+}
+const FN=(f,country=cult())=>localPick(country,f?"f":"m");
+const SN=(country=cult())=>localPick(country,"s");
 </script>
 <script src="data/events/05-ulke-kosullari.js"></script>
 <script>
@@ -2235,10 +2356,12 @@ function edu(){
   const ab=ABR();
   if(S.age<18)return modal("Eğitim","Üniversite için 18 yaşında olmalısın."+(ab?"":" YKS'ye 18 yaşında girebilirsin."),OK);
   if(S.uni)return modal("Eğitim","Zaten üniversite okuyorsun.",OK);
+  if(S.advancedStudy)return academicMenu();
   const took=S.yksYear===S.age,nm=EXAMN[S.home]||"Giriş Sınavı";
   const b=[{t:ab?"Giriş sınavına gir":"YKS'ye gir",sub:took?"Bu yıl girdin":ab?nm+" · Yılda bir kez":"Yılda bir kez · Puan hazırlığına bağlı",f:yksExam},
     {t:ab?"Giriş sınavına hazırlan":"YKS'ye hazırlan",sub:ab?"Hazırlık "+S.tyt+"%":"TYT "+S.tyt+"% · AYT "+S.ayt+"%",f:prepYks}];
   if(took)b.push({t:"Bölüm tercihi yap",sub:(ab?"Sınav puanın: ":"YKS puanın: ")+S.yksScore,f:pickDept});
+  if(academicDegrees().length)b.push({t:"Diplomalar ve lisansüstü eğitim",sub:"Yüksek lisans ve doktora",f:academicMenu});
   b.push(...OK);
   modal("Eğitim",S.yksScore==null?(ab?"Üniversiteye girmek için önce giriş sınavına girmelisin.":"Üniversiteye girmek için önce YKS'ye girmelisin."):(ab?"Son sınav puanın: ":"Son YKS puanın: ")+S.yksScore+(took?"":" (eski sınav, tercih için yeniden girmelisin)"),b);
 }
@@ -2837,7 +2960,7 @@ function jobExtra(r){
      line(L8("Kursa katıldın. (-","You took a course. (-")+TL(cc)+", +"+g+"% "+L8("performans","performance")+", "+fxTxt({z:2,m:-1})+")","good");render()})),
    ro8("🤝",L8("Mülakata katıl","Interview elsewhere"),L8("Daha yüksek maaşlı teklif alabilirsin","You may land a better-paid offer"),rp(()=>{
      if(S.intvY===S.age){line(L8("Bu yıl zaten mülakatlara girdin.","You already interviewed this year."),"bad");return}
-     S.intvY=S.age;const ch=Math.min(.75,.15+S.perf/250+S.z/400+(S.grad?.08:0)+Math.min(.15,(S.certs||0)*.03));
+     S.intvY=S.age;const ch=Math.min(.75,.15+S.perf/250+S.z/400+(S.grad?.08:0)+Math.min(.15,(S.certs||0)*.03)+Math.max(0,...(S.advancedDegrees||[]).filter(d=>j.d?.includes(d.id)).map(d=>d.level*.04)));
      if(Math.random()<ch){const up=rnd(5,10);S.job.s=Math.round(S.job.s*(1+up/100));S.perf=50;S.cw=[];S.cwJob=null;apply({m:6});
        line(L8("Başka bir şirketten daha iyi bir teklif aldın! Maaşın arttı: %","You got a better offer from another company! Your salary rose: %")+up+" · "+TL(S.job.s)+" ("+fxTxt({m:6})+")","gold")}
      else{apply({m:-2});line(L8("Mülakattan olumlu dönüş alamadın.","The interview didn't lead to an offer.")+" ("+fxTxt({m:-2})+")","bad")}
@@ -2990,10 +3113,6 @@ function organizeHistoryCards(){
 organizeHistoryCards();
 const historyCardObserver=new MutationObserver(()=>organizeHistoryCards());
 historyCardObserver.observe(document.getElementById("log"),{childList:true});
-const pickDeptBeforeRegistration=pickDept;
-pickDept=function(){
-  modal("Üniversiteye kayıt","Üniversiteye kayıt olmak için okuyacağın bölümü seç. Eğitim dört yıl sürer; kayıt ücreti "+TL(5000)+".",[{t:"Bölüm seç",p:1,f:pickDeptBeforeRegistration},{t:"Kapat"}]);
-};
 // Show action results and important milestones without replacing active choices.
 let resultNotices=[],resultNoticeScheduled=false,resultAction=null,resultModalVersion=0;
 function showNextResultNotice(){
@@ -3648,7 +3767,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/14-life-choices.js"></script>
 <script src="data/gameplay/15-fame-events.js"></script>
 <script src="data/gameplay/16-relationship-invitations.js"></script>
-<script src="data/gameplay/17-business-management.js?v=2"></script>
+<script src="data/gameplay/17-business-management.js?v=3"></script>
 <script src="data/gameplay/18-athlete-lifecycle.js"></script>
 <script src="data/gameplay/19-league-movement.js"></script>
 <script src="data/gameplay/20-connected-year.js"></script>
@@ -3869,6 +3988,8 @@ pgOpen=function(builder){return pgOpenBeforeAdoption(()=>{
  if(S.age>=18&&S.jail<=0&&["AKTİVİTELER","ACTIVITIES"].includes(page.title))page.rows.push({ic:"👶",t:"Evlat edinme",d:"Çocuk profillerini incele",f:openAdoption});
  return page;
 })};
+// Resolve the current education handler after all school scripts load.
+ROWS[0][3]=()=>edu();
 if(!resumeCurrentLife())start();
 saveCurrentLife();
 setTimeout(()=>{const l=$("ld");l.classList.add("off");setTimeout(()=>l.remove(),600)},2000);
