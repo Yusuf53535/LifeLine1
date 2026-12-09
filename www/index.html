@@ -2803,7 +2803,7 @@ function bizPage(){pgOpen(()=>{
   const rows=[
    {ic:"💵",t:L7("Yatırım yap","Invest more"),d:TL(ci)+L7(" · Sermayeyi büyütür"," · Grows capital"),f:rp(()=>{if(S.p<ci){line(L7("Yeterli paran yok.","Not enough money."),"bad");return}S.p-=ci;b.inv+=ci;line(b.n+L7(" işletmene yatırım yaptın. (-"," – you invested in your business. (-")+TL(ci)+")","good");render()})},
    {ic:"👷",t:L7("Eleman al","Hire staff"),d:TL(ce)+L7(" · Gelir ve maaş gideri artar"," · Raises revenue and payroll"),f:rp(()=>{if(emp>=10){line(L7("Daha fazla eleman alamazsın.","You can't hire more staff."),"bad");return}if(S.p<ce){line(L7("Yeterli paran yok.","Not enough money."),"bad");return}S.p-=ce;b.emp=emp+1;line(L7("Yeni bir eleman aldın. (-","You hired a new employee. (-")+TL(ce)+")","good");render()})}];
-  if(emp>0)rows.push({ic:"🧾",t:L7("Eleman çıkar","Lay off staff"),d:L7("Maaş gideri düşer, itibar azalır","Lower payroll, lower reputation"),f:rp(()=>{b.emp=emp-1;b.rep=cl(rep-3);line(L7("Bir çalışanı işten çıkardın.","You laid off an employee."),"bad");render()})});
+  if(emp>0)rows.push({ic:"🧾",t:"İşten çıkar",d:"Çalışan seç",f:()=>chooseDismissal(b)});
   rows.push({ic:"📣",t:L7("Reklam yap","Run an ad campaign"),d:b.ad?L7("Bu yıl aktif","Active this year"):TL(Math.round(b.inv*.03))+L7(" · Gelir %25 artar, gider yıl sonunda"," · Revenue +25%, paid at year end"),f:rp(()=>{if(b.ad){line(L7("Reklam kampanyası zaten aktif.","The ad campaign is already running."),"bad");return}b.ad=1;line(L7("Reklam kampanyası başlattın.","You started an ad campaign."),"good");render()})},
    {ic:"📊",t:L7("Finansal tablo","Financial statement"),d:L7("Gelir, gider ve kâr geçmişi","Revenue, expense and profit history"),f:bizFin},
    {ic:"🏷️",t:L7("İşletmeyi sat","Sell the business"),d:TL(v),f:bye(L7("Sat","Sell"),L7("Satış bedeli: ","Sale price: ")+TL(v),()=>{S.p+=v;S.biz=null;PG=[];$("pg").classList.remove("on");line(L7("İşletmeni sattın. (+","You sold your business. (+")+TL(v)+")","gold");render()})},
@@ -3041,7 +3041,7 @@ bizPage=function(){pgOpen(()=>{
   const rows=[
    ro8("💵",L8("Yatırım yap","Invest more"),TL(ci)+L8(" · Yılda bir · Sermayeyi büyütür"," · Once yearly · Grows capital"),rp(()=>{if(S.biz!==b||b.investmentAge===S.age)return;if(S.p<ci)return poor();S.p-=ci;b.inv+=ci;b.investmentAge=S.age;line(b.n+L8(" işletmene yatırım yaptın. (-"," – you invested in your business. (-")+TL(ci)+")","good");render()})),
    ro8("👷",L8("Eleman al","Hire staff"),TL(ce)+L8(" · Gelir ve maaş gideri artar"," · Raises revenue and payroll"),rp(()=>{if(emp>=10){bad(L8("Daha fazla eleman alamazsın.","You can't hire more staff."));return}if(S.p<ce)return poor();S.p-=ce;b.emp=emp+1;line(L8("Yeni bir eleman aldın. (-","You hired a new employee. (-")+TL(ce)+")","good");render()}))];
-  if(emp>0)rows.push(ro8("🧾",L8("Eleman çıkar","Lay off staff"),L8("Maaş gideri düşer, moral ve itibar azalır","Lower payroll, lower morale and reputation"),rp(()=>{b.emp=emp-1;b.rep=cl(rep-3);b.mor=cl(mor-8);line(L8("Bir çalışanı işten çıkardın.","You laid off an employee."),"bad");render()})));
+  if(emp>0)rows.push({ic:"🧾",t:"İşten çıkar",d:"Çalışan seç",f:()=>chooseDismissal(b)});
   rows.push(
    ro8("🧑‍💼","Maaş politikası",TL(businessWage(b))+" / ay · Moral %"+mor,()=>openBusinessSlider(b,"wage")),
    ro8("🏷️","Fiyat stratejisi","Baz fiyatın %"+Math.round(businessFactor(b,"price")*100)+"’i",()=>openBusinessSlider(b,"price")),
@@ -3752,7 +3752,7 @@ $("next").onclick=nextYear;
 <script src="data/careers/10-club-strengths.js"></script>
 <script src="data/gameplay/10-sports-match-engine.js"></script>
 <script src="data/gameplay/01-limits-and-balance.js"></script>
-<script src="data/gameplay/02-relationship-pages.js?v=5"></script>
+<script src="data/gameplay/02-relationship-pages.js?v=6"></script>
 <script src="data/gameplay/03-friend-approval.js"></script>
 <script src="data/gameplay/04-family-tree.js?v=2"></script>
 <script src="data/gameplay/05-sports-contracts.js"></script>
@@ -3767,7 +3767,7 @@ $("next").onclick=nextYear;
 <script src="data/gameplay/14-life-choices.js"></script>
 <script src="data/gameplay/15-fame-events.js"></script>
 <script src="data/gameplay/16-relationship-invitations.js"></script>
-<script src="data/gameplay/17-business-management.js?v=3"></script>
+<script src="data/gameplay/17-business-management.js?v=4"></script>
 <script src="data/gameplay/18-athlete-lifecycle.js"></script>
 <script src="data/gameplay/19-league-movement.js"></script>
 <script src="data/gameplay/20-connected-year.js"></script>

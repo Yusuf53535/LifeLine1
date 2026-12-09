@@ -55,7 +55,8 @@ function staffContact(e){
 function businessStaff(b){
  const count=Math.max(0,Math.trunc(b.emp||0)),staff=b.staff??=[];
  while(staff.length<count)staff.push(newStaffMember());
- if(staff.length>count)staff.length=count;
+ if(staff.length>count)for(const e of staff.splice(count))retireStaffContact(e);
+ for(const e of staff){const q=staffContact(e);if(q&&q.role==="İş arkadaşı")q.role=q.friend?"Arkadaş":"Çalışan"}
  for(let i=0;i<staff.length;i++)if(staffContact(staff[i])?.dead)staff[i]=newStaffMember();
  return staff;
 }
@@ -68,7 +69,7 @@ function meetStaff(b,e){
   e.f??=pools.some(p=>p.f.includes(first))?1:pools.some(p=>p.m.includes(first))?0:rnd(0,1);
   const age=(e.ageAtHire??30)+Math.max(0,S.age-e.year);
   PID=Math.max(PID,...[...S.people,...(S.cls||[]),...(S.cw||[])].map(p=>Number(p.id)||0));
-  q=Pn("İş arkadaşı",e.name,e.f,age,rnd(35,60));
+  q=Pn("Çalışan",e.name,e.f,age,rnd(35,60));
   e.contactId=q.id;S.people.push(q);queueLifeSave();
  }
  openRelationshipPerson(q);
@@ -109,3 +110,50 @@ pgOpen=function(builder){return pgOpenBeforeBusinessManagement(()=>{
  page.rows.forEach(row=>row.cardClass=(row.cardClass||"")+" business-compact-row");
  return page;
 })};
+
+function retireStaffContact(e){
+ const q=staffContact(e);
+ if(q)q.role=q.friend?"Arkadaş":"Eski çalışan";
+}
+function chooseDismissal(b){
+ pgOpen(()=>({title:"İşten çıkar",rows:S.biz!==b?[]:businessStaff(b).map(e=>({
+  ic:"👤",t:esc(e.name),d:Math.max(0,S.age-e.year)+" yıl kıdem · "+TL(businessWage(b))+" / ay",
+  f:()=>confirmDismissal(b,e)
+ }))}));
+}
+function confirmDismissal(b,e){
+ const life=S;
+ modal("İşten çıkar",e.name+" işten çıkarılsın mı? İşletmenin itibarı 3, morali 8 puan düşer.",[
+ {t:"İşten çıkar",f:()=>{
+  if(S!==life||S.dead||S.biz!==b)return;
+  const index=businessStaff(b).indexOf(e);if(index<0)return;
+  retireStaffContact(e);b.staff.splice(index,1);b.emp=b.staff.length;
+  b.rep=cl((b.rep??50)-3);b.mor=cl((b.mor??60)-8);
+  line(e.name+" işten çıkarıldı.","bad");PG.pop();refreshStaffViews();
+ }},{t:"Vazgeç"}]);
+}
+function refreshStaffViews(){
+ render();drawOcc();pgDraw();
+ if($("rls").classList.contains("on"))drawRel();
+ queueLifeSave();
+}
+function staffRelationshipRows(original){
+ const b=S.biz;if(!b)return [];
+ const id=original===S.partner?original.from:original.id;
+ const e=b.staff?.find(x=>x.contactId!=null&&x.contactId===id);
+ if(!e)return [];
+ const q=staffContact(e);if(!q||q.dead)return [];
+ const rows=[];
+ if(!q.friend&&!q.enemy&&original!==S.partner){
+  const used=q.staffInviteAge===S.age;
+  rows.push({ic:"🤝",t:"Arkadaş ol",d:used?"Bu yıl zaten teklif ettin":"Yakınlığınız arttıkça kabul etmesi kolaylaşır.",disabled:used,f:()=>{
+   if(S.biz!==b||!b.staff.includes(e)||q.friend||q.staffInviteAge===S.age)return;
+   q.staffInviteAge=S.age;
+   if(Math.random()<.35+q.b*.006){q.friend=true;q.role="Arkadaş";q.b=cl(q.b+10);line(q.n+" ile arkadaş oldun.","good")}
+   else line(q.n+" ilişkinizin iş sınırlarında kalmasını istedi.");
+   refreshStaffViews();
+  }});
+ }
+ rows.push({ic:"🧾",t:"İşten çıkar",d:b.n+" · Çalışanın işine son ver",f:()=>confirmDismissal(b,e)});
+ return rows;
+}
