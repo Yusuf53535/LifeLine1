@@ -13,6 +13,7 @@ function yearly() {
   }
   S.dis = S.dis.filter((x) => {
     const d = dget(x.id);
+    if(d.newCondition)return true;
     if (d.ac) {
       if (x.t || Math.random() < 0.6) {
         line(d.n + LX(" geçti, iyileştin.", " passed; you recovered."), "good");
@@ -40,7 +41,18 @@ function yearly() {
     return die(
       R([
         LX("Bir trafik kazasında hayatını kaybettin.", "You died in a traffic accident."),
-        LX("Beklenmedik bir kazada hayatını kaybettin.", "You died in an unexpected accident."),
+        "Bir bina çökmesinde hayatını kaybettin.",
+        "Bir gaz sızıntısında hayatını kaybettin.",
+        "Bir sel felaketinde hayatını kaybettin.",
+        "Yıldırım çarpması sonucu hayatını kaybettin.",
+        "Elektrik çarpması sonucu hayatını kaybettin.",
+        "Karbonmonoksit zehirlenmesi sonucu hayatını kaybettin.",
+        "Bir tren kazasında hayatını kaybettin.",
+        "Bir otobüs kazasında hayatını kaybettin.",
+        "Denizde boğularak hayatını kaybettin.",
+        "Bir heyelan sırasında hayatını kaybettin.",
+        "Şiddetli alerjik reaksiyon sonucu hayatını kaybettin.",
+        "Ani beyin kanaması sonucu hayatını kaybettin.",
         LX("Bir yangında hayatını kaybettin.", "You died in a fire."),
       ]),
     );

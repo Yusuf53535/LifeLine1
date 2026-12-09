@@ -2516,30 +2516,37 @@ const wlth=()=>S.p+S.assets.reduce((t,n)=>t+((ALLA.find(x=>x.n===n)||{c:0}).c),0
 const nn=()=>LX("Yok","None");
 /* --- hastalıklar --- */
 </script>
-<script src="data/events/08-saglik.js?v=2"></script>
+<script src="data/events/08-saglik.js?v=3"></script>
 <script>
 
 const dget=id=>DIS.find(x=>x.id===id);
 function severeIllnessRisk(disease,treated){return disease.fatality*(treated?.28:1)}
 function advanceSeriousIllnesses(){
+ if(S.illnessTickAge===S.age)return false;S.illnessTickAge=S.age;
+ const recovered=new Set();
  for(const status of S.dis||[]){
-  const disease=dget(status.id);
-  if(!disease||!disease.newCondition)continue;
+  const disease=dget(status.id);if(!disease?.newCondition)continue;
+  status.years=(status.years||0)+1;
+  if(status.t&&disease.minYears&&status.years>=disease.minYears&&Math.random()<disease.recovery){
+   recovered.add(status.id);line(disease.n+" tedavisi sonrası hastalığın aktif dönemi sona erdi.","good");continue;
+  }
+  const progression=disease.fatality?Math.min(2,1+(status.years-1)*.04):1;
   const damage=status.t?Math.max(1,Math.round(disease.sev*.25)):disease.sev;
   apply({h:-damage});
-  if(disease.fatality&&Math.random()<severeIllnessRisk(disease,status.t)){
-   die(disease.n+" nedeniyle hayatını kaybettin.");return true;
+  if(status.t){const fee=Math.round(disease.c*CF()/4);S.p-=fee;line(disease.n+" takip ve tedavi gideri: -"+TL(fee))}
+  if(disease.fatality&&Math.random()<severeIllnessRisk(disease,status.t)*progression){
+   die(disease.n+" komplikasyonları nedeniyle hayatını kaybettin.");return true;
   }
-  if(S.h<=0){die(disease.n+" nedeniyle sağlığın tükendi ve hayatını kaybettin.");return true}
-  line(disease.n+" bu yıl sağlığını etkiledi. (-"+damage+" sağlık)","bad");
+  if(S.h<=0){die(disease.n+" nedeniyle sağlığın tükendi.");return true}
+  line(disease.n+" · "+status.years+". yıl · "+(status.t?"Tedavi sürüyor":"Tedavi uygulanmıyor")+" · -"+damage+" sağlık","bad");
  }
- return false;
+ S.dis=(S.dis||[]).filter(x=>!recovered.has(x.id));return false;
 }
 const dpick=()=>{const L1=DIS.filter(d=>S.age>=d.a&&!(S.dis||[]).some(x=>x.id===d.id));const regular=L1.filter(d=>!d.fatality);return L1.length?R(regular.length&&Math.random()<.85?regular:L1):null};
 function onset(treat){
   const d=S.dp,c=Math.round(d.c*CF());S.dis=S.dis||[];H().dis.push(d.n);
   if(treat&&S.p>=c){S.p-=c;
-    if(Math.random()<(d.ac?1:d.id==="kan"?.35:.1)){line(LX("Tedavi işe yaradı, tamamen iyileştin. (-","Treatment worked and you fully recovered. (-")+TL(c)+")","good");return}
+    if(Math.random()<(d.minYears?0:d.ac?1:d.id==="kan"?.35:.1)){line(LX("Tedavi işe yaradı, tamamen iyileştin. (-","Treatment worked and you fully recovered. (-")+TL(c)+")","good");return}
     S.dis.push({id:d.id,t:1});line(LX("Tedaviye başladın, hastalık kontrol altında. (-","You started treatment and the illness is under control. (-")+TL(c)+")","good")}
   else{if(treat)line(LX("Tedavi için yeterli paran yok.","You can't afford the treatment."),"bad");S.dis.push({id:d.id,t:0});line(LX("Tedavi olmadın, hastalık ilerleyebilir.","You skipped treatment; the illness may get worse."),"bad")}
 }
@@ -2647,7 +2654,7 @@ const _db=deathBtns;deathBtns=function(){const b=_db();b.splice(b.length-1,0,{t:
 const _dmn=drawMenu;drawMenu=function(){_dmn();if(mv==="main"){const ol=$("mnu").querySelector(".ol"),b=document.createElement("button");b.className="row";b.innerHTML='<span class="ic">📜</span><span class="tx"><b>'+LX("Hayat Özeti","Life Summary")+'</b><small>'+LX("Hayatının şu ana kadarki özeti","Your life so far")+'</small></span><span class="ch">›</span>';b.onclick=()=>{$("mnu").classList.remove("on");openSummary()};ol.insertBefore(b,ol.firstChild)}};
 /* --- yıllık döngü --- */
 </script>
-<script src="data/events/08-saglik-yillik.js"></script>
+<script src="data/events/08-saglik-yillik.js?v=2"></script>
 <script>
 
 const _ny4=nextYear;nextYear=function(){const r=_ny4();yearly();return r};
