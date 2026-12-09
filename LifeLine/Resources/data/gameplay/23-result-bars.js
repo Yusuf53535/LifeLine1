@@ -118,11 +118,18 @@ function showLifeSummary(actions=deathBtns()){
  const estateRows=[recapRow("Nakit",TL(Math.max(0,life.p)))];
  for(const [name,count] of assets){
   const asset=ALLA.find(item=>item.n===name);
-  const value=asset?sellVal(asset)*count:null;
+  const value=HOMES.includes(name)?syncPropertyUnits().filter(u=>u.name===name).reduce((v,u)=>v+propertyValue(u),0):asset?sellVal(asset)*count:null;
   if(value!==null)assetTotal+=value;
   estateRows.push(recapRow(name+(count>1?" × "+count:""),value===null?"Değer kaydı yok":TL(value)));
  }
  if(life.p<0)estateRows.push(recapRow("Borç",TL(life.p)));
+ const heirs=children.filter(c=>!c.dead);
+ if(heirs.length){
+  const estate=splitHomeEstate(heirs);
+  estateRows.push(recapRow("Miras kesintisi",TL(estate.settlement)));
+  for(const h of estate.shares)estateRows.push(recapRow(h.child.n,h.units.map(u=>u.name+" "+u.layout+(u.rented?" (kirada)":"")).concat((h.cash<0?"Denkleştirme borcu ":"Nakit ")+TL(Math.abs(h.cash))).join(" · ")));
+  estateRows.push(recapRow("Kesinti sonrası toplam",TL(estate.net)));
+ }
  const stats=[recapRow("Son bakiye",TL(life.p)),recapRow("Çocuk",children.length),recapRow("Varlık",(life.assets||[]).length)];
  if(life.job?.coach?.sport==="football"){
   stats.push(recapRow("Teknik direktörlük sezonu",life.job.coach.years||0));
@@ -159,7 +166,7 @@ function showLifeSummary(actions=deathBtns()){
  (life.job?.n?'<p>Son meslek · '+esc(life.job.n)+'</p>':'')+(life.cause?'<p>'+esc(life.cause)+'</p>':'')+'</div>'+
  list("Hayatından rakamlar",stats)+(personal.length?list("Hayatına özel",personal):'')+
  (quotes?'<section><h3>Ailesi onu nasıl hatırlıyor?</h3><ul>'+quotes+'</ul></section>':'')+
- list("Kalan miras",[...estateRows,recapRow("Tahmini net miras",TL(life.p+assetTotal))])+'</div>';
+ list("Kalan miras",[...estateRows,recapRow("Kesinti öncesi toplam",TL(life.p+assetTotal))])+'</div>';
 }
 dm=showLifeSummary;
 die=function(cause){

@@ -3,7 +3,7 @@ function familyTreeSurname(people,fallback){const person=people.find(p=>p&&p.n);
 function familyTreeCard(person,tag,highlight){
   const age=Number.isFinite(person.age)?person.age:Number.isFinite(person.pa)?person.pa:null;
   const face=pface({f:person.f,pa:age===null?30:age,dead:false});
-  return '<article class="family-person '+(highlight?'family-person-self ':'')+(person.dead?'family-person-dead':'')+'"><span class="family-person-face">'+face+'</span><span class="family-person-info"><b>'+esc(person.n)+'</b><small><span aria-hidden="true">♡</span> '+esc(tag||person.role||"Aile üyesi")+'</small>'+(person.job?'<small><span aria-hidden="true">▣</span> '+esc(person.job)+'</small>':'')+(age!==null?'<small><span aria-hidden="true">▦</span> '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</small>':person.dead?'<small>Vefat etti</small>':'') +(person.familyLife?'<small>'+esc([person.familyLife.job,person.familyLife.city,person.familyLife.romance].filter(Boolean).join(' · '))+'</small>':'')+(person.trait?'<small class="family-trait">'+esc(person.trait)+'</small>':'')+'</span></article>';
+  return '<article class="family-person '+(highlight?'family-person-self ':'')+(person.dead?'family-person-dead':'')+'"><span class="family-person-face">'+face+'</span><span class="family-person-info"><b>'+esc(person.n)+'</b><small><span aria-hidden="true">♡</span> '+esc(tag||person.role||"Aile üyesi")+'</small>'+(person.job?'<small><span aria-hidden="true">▣</span> '+esc(person.job)+'</small>':'')+(age!==null?'<small><span aria-hidden="true">▦</span> '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</small>':person.dead?'<small>Vefat etti</small>':'') +(person.familyLife?'<small>'+esc([person.familyLife.job,person.familyLife.city,person.familyLife.romance].filter(Boolean).join(' · '))+'</small>':'')+(personalityLabels.has(person.trait)?'<small class="family-trait">'+esc(person.trait)+'</small>':'')+'</span></article>';
 }
 function familyTreeConnector(split){return '<div class="family-connector '+(split?'family-connector-fork':'')+'" aria-hidden="true"><i></i><span></span></div>'}
 const familyTreeTheme=`<style>
@@ -75,36 +75,43 @@ treeHtml=function(){
   return html+'</div>';
 };
 
-// A stable title based on the life the player actually lived.
-const lifePersonalityGroups=[
- [life=>life.job?.president||life.presidency?.termEnd,
-  "Kurdele Kesme Uzmanı|Vaat Deposu Bekçisi|Bütçe Açığı Şairi|Anketle Uyanan|Komisyon Koleksiyoncusu|Makam Koltuğu Müdavimi|Vergi Takvimi Sevdalısı|Kriz Bülteni Yazarı|Basın Odası Sakini|İhale Takvimi Cambazı|Tutanak İmparatoru|Yarım Proje Açılışçısı|Grafik Makyajcısı|Protokol Meraklısı|Rapor Rafı Koruyucusu|Tasarruf Töreni Mimarı|Hazine Nabzı Ölçer|Toplantı Erteleme Ustası|Süslü Dosya Diplomatı|Gündemi Mesaiye Bırakan"],
- [life=>life.job?.coach,
-  "Yedek Kulübesi Filozofu|Boş Vitrin Bekçisi|Kadro Tahtası Düşünürü|Düdüğün Son Sahibi|Maç Sonu Bahane Uzmanı|Yönetim Toplantısı Gazisi|Deplasman Oteli Dedektifi|Skor Tabelası Tamircisi|Gol Sevinci Yönetmeni|Korner Bayrağı Danışmanı|Soyunma Odası Psikoloğu|Taktik Defteri Nöbetçisi|Fikstürle Kavgalı|Prim Bordrosu Şüphelisi|Maskotun Menajeri|Duran Top Tarihçisi|Devre Arası Vaizi|Üç Puanın Peşinde|Çim Bütçesi Muhafızı|Forma Laneti Araştırmacısı"],
- [life=>life.job?.sport||Object.keys(life.retiredSports||{}).length,
-  "Kramponla Doğan|Buz Paketi Müdavimi|Isınma Şampiyonu|Soyunma Dolabı Sakini|Yedek Forma Koleksiyoncusu|Son Düdük Sprinteri|Kondisyon Testi Hayaleti|Maaş Günü Nöbetçisi|Su Şişesi Patatesi|Sakatlık Raporu Gazisi|Gıcırdayan Ayakkabı|Deplasman Bavulu|Saha Kenarı Maratoncusu|Skor Panosu Muhasebecisi|İdman Yeleği Müdavimi|Sezon Sonu Göçmeni|Prim Peşinde Koşan|Otobüste Uyuyan Yıldız|Forma Numarası Mirasçısı|Kronometreyle Yaşlanan"],
- [life=>life.biz,
-  "Fiş Rulosu Baronu|Tedarikçi Pazarlığı Ustası|Yazar Kasa Nöbetçisi|Kâr Marjı Şüphelisi|Kira Günü Kaçağı|Faturayla Kavgalı|Tabela Açılışçısı|Stok Sayımı Filozofu|Depo Anahtarı Bekçisi|Müşteri Yorumları Müdavimi|Zam Listesi Şairi|Vergi Dairesi Misafiri|İndirim Etiketi Cambazı|Toptancı Çayı Uzmanı|Bozuk Para Toplayıcısı|Maliyet Tablosu Kâhini|Personel Çizelgesi Koleksiyoncusu|Kepenk Açma Gazisi|Defter Borcu Tarihçisi|Nakit Akışı Nöbetçisi"],
- [life=>life.jail>0||life.honor<35,
-  "Vicdanı Mesai Dışında|Özür Dilekçesi Müdavimi|Kötü Fikir Danışmanı|Mazeretler Müdürü|Güven Kredisi Bitmiş|Kırmızı Bayrak Koleksiyoncusu|Plan B’ye Mahkûm|Aile Grubunda Sessize Alınmış|Sözünün Vade Tarihi Geçmiş|Tutarsızlık Ustası|Kayıp Sorumluluk Dedektifi|İkinci Şans Müdavimi|Yanlış Kararın Gönüllüsü|Bahane Arşivcisi|Hesap Verme Kaçağı|Pişmanlık Defteri Yazarı|Gölgesine Bile Borçlu|Kötü Örnek Kurulu Üyesi|Sözlerini Geri Çağıran|Vicdanı Bakımda"],
- [life=>life.p<0,
-  "Eksi Bakiye Aristokratı|Bozuklukla Servet Kuran|Faiz Takvimi Tutkunu|Kart Ekstresi Şairi|Çay Hesabı Stratejisti|Son Taksit Efsanesi|Maaş Gelmeden Harcayan|Cüzdanında Yankı Var|Bütçe Mezarlığı Bekçisi|Kuruş Parkuru Şampiyonu|Kırık Kumbara Filozofu|Taksit Arkeoloğu|Kredi Bildirimi Müdavimi|Faizle Yaşlanan|Kira Gününün Düşmanı|Ay Sonu Kâhini|Banka Mesajı Koleksiyoncusu|Hesap Makinesi Yorgunu|Bütçesi İzinli|Kumbaradan Avans Alan"],
- [life=>life.p>=3000000,
-  "Kumbara Milyoneri|Faiz Kahvaltıcısı|Tapu Dosyası Müdavimi|Virgül Saymayı Seven|Kasası Kalabalık|Banka Koltuğu Eskiten|Portföyle Uyuyan|Bütçe Defteri Baroneti|Pahalı Fiş Koleksiyoncusu|Kasa Şifresi Filozofu|Kâr Tablosu Bekçisi|Hisse Panosu Seyircisi|Hesap Özeti Şampiyonu|Lüks Alışveriş Mazlumuydu|Kasada Ağır Çeken|Varlık Envanteri Yazarı|Tapu Harcı Gazisi|Parayı Sayarken Yaşlanan|Bozukluğu Yatırıma Bağlayan|Nakit Akışı Romantiği"],
- [life=>life.honor>=65,
-  "İade Fişi Kahramanı|Güvenilir Komşu|Apartman Kasası Koruyucusu|Kayıp Cüzdan Kurdu|Doğruyu Söyleme Müdavimi|Vicdanı Fazla Mesai Yapan|Hesabı Açık Tutan|Başkasının Hakkını Yazan|Şikâyet Kutusu Arabulucusu|Borç Defterine Sadık|Emanet Anahtar Bekçisi|Sessiz İyilikçi|Mahallenin Son Tanığı|Adil Sıra Muhafızı|Teşekkür Notu Biriktiren|Övgüyü Paylaştıran|Sözünün Makbuzu Olan|Kavga Ayırma Gönüllüsü|Güveni Faize Koyan|Emeğin Avukatı"],
- [life=>(life.people||[]).filter(p=>p.role==="Oğul"||p.role==="Kız").length>=2,
-  "Aile Grubu Moderatörü|Bebek Bezi Gazisi|Pazar Kahvaltısı Mareşali|Koltuk Kumandası Arabulucusu|Oyuncak Enkazı Uzmanı|Uyku Borcu Koleksiyoncusu|Ev Ödevi Denetçisi|Çocuk Koltuğu Ustası|Doğum Günü Takvimi Bekçisi|Evden Çıkış Komitesi Başkanı|Son Kurabiye Hakemi|Aile Albümü Arşivcisi|Gece Nöbeti Müdavimi|Beslenme Çantası Filozofu|Kardeş Kavgaları Hakemi|Kaybolan Çorap Sorumlusu|Çocukça Pazarlık Uzmanı|Bayram Harçlığı Bakanı|Aile Mesaisi Şampiyonu|Salon Tabanı Oyuncak Mayıncısı"],
- [()=>true,
-  "Sessizce Yaşlandı|Uzaktan Kumanda Dedektifi|Son Çayı Bekleyen|Mahallenin Çay Müdavimi|Asansör Komşusu|Oturma Odası Filozofu|Yanlış Kata İnen|Geç Kalmaya Erken Başlayan|Çorap Eşleştirme Gazisi|Dolapta Kahve Arayan|Kendine Mesaj Atan|Takvim Yaprağı Biriktiren|Kahvaltıyı Toplantıya Çeviren|Pencere Düeti Ustası|Gündelik Hayat Müdavimi|Markette Fiş Bekçisi|Komşu Zili Şüphelisi|Yarım Kalan Liste Yazarı|Çay Molası Savunucusu|Son Lokma Diplomatı"]
-];
+// Recalculate the living character's description from choices and milestones.
+const personalityLabels=new Set("Lider|Şöhretli|Suçlu|Acımasız|Vicdanlı|Fedakâr|Analitik|Savurgan|Çözümcü|Aileci|İşkolik|Tükenmiş|Girişimci|Akademisyen|Bilge|Yetenekli|Atletik|Sosyal|Yalnız|Borçlu|Varlıklı|Azimli|Hayırsever|Dürüst|Asi|Çalışkan|Öğrenci|Emektar|Sakin|Dost canlısı|Hırslı|Şanssız|Sanatçı|Araştırmacı|Sportif|Bağımsız|İyimser".split("|"));
 function lifePersonality(life){
- if(life.age<18)return "";
- const titles=lifePersonalityGroups.find(([matches])=>matches(life))[1].split("|");
- const seed=[...String(life.name||"")].reduce((hash,char)=>(Math.imul(hash,31)+char.codePointAt(0))>>>0,0);
- const title=titles[seed%titles.length];
- const footnotes=["(kendi beyanı)","(aile itiraz ediyor)","(kanıtlar tartışmalı)","(deneme sürümü)","(alkış isteğe bağlı)","(tutanakta yazıyor)","(itiraz süresi doldu)"];
- return title+" "+footnotes[Math.floor(seed/titles.length)%footnotes.length];
+ if(!life||life.age<18)return "";
+ const p=life.lifePlan||{},people=(life.people||[]).filter(x=>!x.dead);
+ const friends=people.filter(x=>x.friend||x.role==="Arkadaş"),kids=people.filter(x=>["Oğul","Kız"].includes(x.role));
+ const [style,count]=Object.entries(life.decisionHistory||{}).sort((a,b)=>b[1]-a[1])[0]||[];
+ const habits={selfish:"Acımasız",fair:"Vicdanlı",caring:"Fedakâr",analytical:"Analitik",spender:"Savurgan",practical:"Çözümcü"};
+ if(life.jail>0)return "Suçlu";
+ if(life.job?.president)return "Lider";
+ if(life.fame>=75)return "Şöhretli";
+ if(p.stress>=85)return "Tükenmiş";
+ if(life.honor<20)return "Asi";
+ if(count>=3&&habits[style])return habits[style];
+ if(life.advancedDegrees?.some(d=>d.level===2))return "Bilge";
+ if(life.advancedStudy)return "Araştırmacı";
+ if(p.focus==="family"&&kids.some(x=>x.b>=70))return "Aileci";
+ if(p.pace===2&&life.job)return "İşkolik";
+ if(life.biz)return "Girişimci";
+ if(life.job?.sport||life.job?.teamSport)return "Atletik";
+ if(p.skills?.[0]>=80||p.skills?.[3]>=80)return "Sanatçı";
+ if(p.skills?.some(x=>x>=75))return "Yetenekli";
+ if(friends.length>=5)return "Sosyal";
+ if(life.p< -100000)return "Borçlu";
+ if(life.p>=10000000)return "Varlıklı";
+ if(life.honor>=80)return "Dürüst";
+ if(kids.length&&kids.every(x=>x.b>=75))return "Aileci";
+ if(life.job&&life.perf>=85)return "Çalışkan";
+ if(life.uni)return "Öğrenci";
+ if(p.focus==="sport")return "Sportif";
+ if(life.z>=85)return "Analitik";
+ if(life.age>=65)return "Emektar";
+ if(friends.some(x=>x.b>=75))return "Dost canlısı";
+ if(life.m>=85)return "İyimser";
+ if(!people.length&&!life.partner)return "Yalnız";
+ if(life.job)return "Bağımsız";
+ return "Sakin";
 }
 const genRecBeforePersonality=genRec;
 genRec=function(){
