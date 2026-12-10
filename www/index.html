@@ -2516,7 +2516,7 @@ const wlth=()=>S.p+S.assets.reduce((t,n)=>t+((ALLA.find(x=>x.n===n)||{c:0}).c),0
 const nn=()=>LX("Yok","None");
 /* --- hastalıklar --- */
 </script>
-<script src="data/events/08-saglik.js?v=3"></script>
+<script src="data/events/08-saglik.js?v=4"></script>
 <script>
 
 const dget=id=>DIS.find(x=>x.id===id);
@@ -2542,7 +2542,7 @@ function advanceSeriousIllnesses(){
  }
  S.dis=(S.dis||[]).filter(x=>!recovered.has(x.id));return false;
 }
-const dpick=()=>{const L1=DIS.filter(d=>S.age>=d.a&&!(S.dis||[]).some(x=>x.id===d.id));const regular=L1.filter(d=>!d.fatality);return L1.length?R(regular.length&&Math.random()<.85?regular:L1):null};
+const dpick=()=>{const L1=DIS.filter(d=>S.age>=d.a&&(d.id!=="endometriozis"||S.f)&&!(S.dis||[]).some(x=>x.id===d.id));const regular=L1.filter(d=>!d.fatality);return L1.length?R(regular.length&&Math.random()<.85?regular:L1):null};
 function onset(treat){
   const d=S.dp,c=Math.round(d.c*CF());S.dis=S.dis||[];H().dis.push(d.n);
   if(treat&&S.p>=c){S.p-=c;
@@ -2654,7 +2654,7 @@ const _db=deathBtns;deathBtns=function(){const b=_db();b.splice(b.length-1,0,{t:
 const _dmn=drawMenu;drawMenu=function(){_dmn();if(mv==="main"){const ol=$("mnu").querySelector(".ol"),b=document.createElement("button");b.className="row";b.innerHTML='<span class="ic">📜</span><span class="tx"><b>'+LX("Hayat Özeti","Life Summary")+'</b><small>'+LX("Hayatının şu ana kadarki özeti","Your life so far")+'</small></span><span class="ch">›</span>';b.onclick=()=>{$("mnu").classList.remove("on");openSummary()};ol.insertBefore(b,ol.firstChild)}};
 /* --- yıllık döngü --- */
 </script>
-<script src="data/events/08-saglik-yillik.js?v=2"></script>
+<script src="data/events/08-saglik-yillik.js?v=3"></script>
 <script>
 
 const _ny4=nextYear;nextYear=function(){const r=_ny4();yearly();return r};
