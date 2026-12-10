@@ -9,7 +9,8 @@
     "check:game": "node scripts/check-game-data.cjs",
     "check:satire-casino": "node scripts/check-satire-casino.cjs",
     "check:family-partnership": "node scripts/check-family-partnership.cjs",
-    "check:long-term": "node scripts/check-long-term.cjs"
+    "check:long-term": "node scripts/check-long-term.cjs",
+    "check:events-250": "node scripts/check-250-events.cjs"
   },
   "dependencies": {
     "@capacitor/android": "latest",
