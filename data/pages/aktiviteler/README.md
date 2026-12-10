@@ -10,3 +10,7 @@ Bu klasör aktiviteler ekranının temel fonksiyonlarını içerir. Dosya adınd
 Bu ekrana sonradan eklenen özellikler aşağıdaki dosyalardadır.
 
 - [01-limits-and-balance.js](../../gameplay/01-limits-and-balance.js)
+
+## Kumarhane
+
+[kumarhane.js](./kumarhane.js) bahis miktarı girişini, bakiye doğrulamasını ve oyun sonucunu yönetir. Oyun oranları `../shared/16.js` içindeki `CAS` tanımındadır. İşletme olarak kumarhane `../../careers/08-isletmeler.js` içindeki `BT` listesindedir.

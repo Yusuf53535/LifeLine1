@@ -239,41 +239,6 @@ const CAS={
    if(u===2)return{mult:.8,txt:t+" — İki sembol tuttu."};
    return{mult:0,txt:t}}}
 };
-function casPlay(gid,arg,bet){
-  const G=CAS[gid];
-  if(S.p<bet){line("Yeterli paran yok.","bad");return casino(gid)}
-  S.p-=bet;
-  const r=G.roll(arg),back=Math.round(bet*r.mult),net=back-bet;
-  S.p+=back;
-  let msg;
-  if(net>0){apply({m:2});msg=r.txt+" Kazandın! +"+TL(net);line(msg,"gold")}
-  else if(net<0&&back>0){apply({m:-1});msg=r.txt+" Bahsin bir kısmını geri aldın. -"+TL(-net);line(msg,"bad")}
-  else{apply({m:-3});msg=r.txt+" Kaybettin. -"+TL(bet);line(msg,"bad")}
-  render();check();
-  if(S.dead)return;
-  casino(gid,msg,bet);
-}
-function casino(gid,msg,prev){
-  const G=CAS[gid],mn=1000;
-  if(S.p<mn){$("modal").classList.remove("on");line("Kumar oynamak için en az "+TL(mn)+" gerekir.","bad");return}
-  const mx=Math.max(mn,Math.min(Math.floor(S.p/1000)*1000,20000000));
-  const nice=v=>{if(v>=mx)return mx;const m=Math.pow(10,Math.max(0,String(Math.round(v)).length-2));return Math.min(mx,Math.max(mn,Math.round(v/m)*m))};
-  const at=v=>mx<=mn?mn:nice(mn*Math.pow(mx/mn,v/100));
-  const pos=prev&&mx>mn?Math.round(Math.max(0,Math.min(100,100*Math.log(Math.min(prev,mx)/mn)/Math.log(mx/mn)))):0;
-  const s=$("sheet");s.style.animation="none";void s.offsetWidth;s.style.animation="";
-  s.innerHTML=`<h2>${G.ic} ${G.n}</h2><p>${G.d}</p><div class="bet"><div class="bv" id="bv"></div><input type="range" id="br" min="0" max="100" value="${pos}" aria-label="Bahis miktarı"><div class="bm"><span>${TL(mn)}</span><span>${TL(mx)}</span></div></div>${G.num?'<label for="cn" style="color:var(--mut)">Sayın (0-36)</label><input type="number" id="cn" min="0" max="36" value="7">':""}<div class="cres" id="cres"></div><div class="cgrid" id="cg"></div><button class="p" id="cx" style="margin-top:10px">Kapat</button>`;
-  const br=$("br"),bv=$("bv"),upd=()=>{bv.textContent=TL(at(+br.value))};
-  br.oninput=upd;upd();
-  const cr=$("cres");cr.textContent=msg||"";cr.style.color=msg&&/Kazandın/.test(msg)?"var(--gold)":"var(--red)";
-  G.opts.forEach(o=>{const e=document.createElement("button");e.textContent=o.t;
-    e.onclick=()=>{let a=o.a;if(G.num)a=Math.max(0,Math.min(36,Math.round(+$("cn").value)||0));casPlay(gid,a,at(+br.value))};
-    $("cg").appendChild(e)});
-  $("cx").onclick=()=>$("modal").classList.remove("on");
-  $("modal").classList.add("on");
-}
-
-
-
 const RENT={"İstanbul":45510,"Ankara":34440,"İzmir":33369,"Antalya":29306,"Bursa":24207,"Gaziantep":18000,"Konya":18000,"Trabzon":20000,"Mardin":14000};
 const HOMES=["Köy evi","Kırsal müstakil ev","Stüdyo daire","Daire","Bahçeli müstakil ev","Dubleks","Rezidans dairesi","Deniz manzaralı yazlık","Çiftlik evi","Villa","Taş konak","Penthouse","Boğaz köşkü","Yalı"];
 const UPKEEP={"Stüdyo daire":12000,"Daire":18000,"Villa":120000,"Yalı":500000,"Araba":60000,"Sedan":80000,"Spor araba":150000,"Lüks araba":250000,"Sürat teknesi":80000,"Yelkenli":150000,"Yat":600000};
