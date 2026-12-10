@@ -10,3 +10,7 @@ Bu klasör işletmeler ekranının temel fonksiyonlarını içerir. Dosya adınd
 Bu ekrana sonradan eklenen özellikler aşağıdaki dosyalardadır.
 
 - [17-business-management.js](../../gameplay/17-business-management.js)
+
+## Yeni sistemler
+
+- [ortaklik.js](./ortaklik.js)

@@ -55,7 +55,7 @@ function familyLifeMember(person){
 }
 function annualIndependentFamily(){
  for(const person of S.people||[]){
-  if(person.dead||person.pa<18||!familyLifeMember(person))continue;
+  if(person.dead||person.pa<18||!familyLifeMember(person)||["Oğul","Kız"].includes(person.role))continue;
   const profile=person.familyLife??={country:S.home,city:S.city};
   const roll=Math.random();
   if(!profile.job&&person.pa<65&&roll<.32){

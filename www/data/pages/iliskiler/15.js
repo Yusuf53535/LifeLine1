@@ -30,12 +30,16 @@ function drawRel(){
   if(S.age>12&&!S.partner)h+=act("meet","💘","Biriyle tanış","Görünümün şansını etkiler");
   if(S.age>=5)h+=act("friend","🤝","Arkadaş edin","Yeni insanlarla tanış");
   if(S.partner)h+=sec(S.married?"Eş":"Sevgili")+row("partner",((S.partner.f===undefined?!S.f:S.partner.f)?"👩":"👨"),S.partner.n,S.married?"Eş":"Sevgili","",S.partner.b);
-  const fam=live.filter(x=>["Anne","Baba","Kız kardeş","Erkek kardeş"].includes(x.role));
+  const fam=live.filter(x=>["Anne","Baba","Kız kardeş","Erkek kardeş","Üvey kardeş"].includes(x.role));
   if(fam.length)h+=sec("Aile")+fam.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
-  const ext=live.filter(x=>["Büyükanne","Büyükbaba","Teyze","Dayı","Hala","Amca"].includes(x.role));
+  const ext=live.filter(x=>["Büyükanne","Büyükbaba","Teyze","Dayı","Hala","Amca","Gelin","Damat"].includes(x.role));
   if(ext.length)h+=sec("Geniş aile")+ext.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
   const fr=live.filter(x=>/arkadaş/i.test(x.role)&&!/kardeş/.test(x.role));
   if(fr.length)h+=sec("Arkadaşlar")+fr.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
+  const ex=live.filter(x=>/^(Eski eş|Eski sevgili)$/.test(x.role)&&S.partner?.from!==x.id);
+  if(ex.length)h+=sec("Eski partnerler")+ex.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
+  const associates=live.filter(x=>["İş ortağı","Eski iş ortağı"].includes(x.role));
+  if(associates.length)h+=sec("İş ortakları")+associates.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
   const kd=live.filter(x=>x.role==="Oğul"||x.role==="Kız");
   if(kd.length)h+=sec("Çocuklar")+kd.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
   const ne=live.filter(x=>x.role==="Yeğen");
