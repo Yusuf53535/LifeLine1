@@ -5,11 +5,11 @@ function jobEmoji(name){
 
 function jobs(){
   pgOpen(()=>({title:"İŞLER",intro:`<div class="row cur"><span class="ic">💼</span><span class="tx"><b>İş ilanları</b><small>${S.age<18?"Tam zamanlı çalışmak için 18 yaşında olmalısın.":S.uni?"Öğrenciyken tam zamanlı çalışamazsın.":S.grad?"Mezun olduğun bölümlere uygun ilanlar açık.":"Diplomalı ilanlar için üniversiteden mezun olmalısın."}</small></span></div>`,
-    rows:S.age<18||S.uni?[]:JOBS.filter(ju).map(j=>({ic:jobEmoji(j.n),t:j.n,d:"Brüt aylık "+TL(j.s*wm()/12)+" · Net aylık "+TL(salaryBreakdown(j.s*wm(),S.home||"Türkiye").net/12)+(j.z?" · Zeka "+j.z+"+":""),f:()=>{
+    rows:S.age<18||S.uni?[]:countryJobListings().map(j=>({ic:jobEmoji(j.n),t:j.n,d:"Brüt aylık "+TL(j.s*wm()/12)+" · Net aylık "+TL(salaryBreakdown(j.s*wm(),S.home||"Türkiye").net/12)+(j.z?" · Zeka "+j.z+"+":""),f:()=>{
       if(S.dead||S.age<18||S.uni||!canStartCareer())return;
-      const ch=Math.min(.95,Math.max(.1,.5+(S.z-j.z)/100));
+      const ch=Math.min(.95,Math.max(.1,(.5+(S.z-j.z)/100)*(.75+countryLife().jobs*.3)+(S.upbringing?(S.upbringing.confidence-50)/500:0)));
       const accepted=Math.random()<ch;
-      if(accepted){S.job={...j,s:Math.round(j.s*wm())};S.perf=50;line(j.n+" olarak işe alındın!","gold")}else line(j.n+" başvurun reddedildi.","bad");
+      if(accepted){S.job={...j,s:Math.round(j.s*wm())};delete S.unemployment;S.perf=50;line(j.n+" olarak işe alındın!","gold")}else line(j.n+" başvurun reddedildi.","bad");
       render();drawOcc();pgDraw();
       modal("Başvuru sonucu",accepted?j.n+" olarak işe alındın! Aylık net maaş: "+TL(salaryBreakdown(S.job.s).net/12):j.n+" başvurun reddedildi. Başka bir işe başvurabilirsin.",[{t:"Kapat",p:1}]);
     }}))}));

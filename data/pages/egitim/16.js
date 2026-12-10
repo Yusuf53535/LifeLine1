@@ -17,7 +17,7 @@ function academicMenu(){
  const choices=[];
  for(const d of degrees){
   const level=advancedLevel(d.id)+1;if(level>2)continue;
-  const title=level===1?"Yüksek lisans":"Doktora",years=level*2,required=level,fee=Math.round(wm()*level*24000);
+  const title=level===1?"Yüksek lisans":"Doktora",years=level*2,required=level,fee=educationCost(level*24000);
   choices.push({t:title+" · "+d.name,sub:years+" yıl · Tek seferlik "+TL(fee),f:()=>modal(title,d.name+" alanında en az "+required+" yıl tez çalışması yapmalısın. Çalışırken okuyabilirsin. Kayıt ücreti "+TL(fee)+".",[
    {t:"Kaydol",f:()=>{
     if(S.dead||S.uni||S.advancedStudy||advancedLevel(d.id)!==level-1)return;
@@ -54,12 +54,12 @@ function mkClass(big){
 function pickDept(){
   const life=S,age=S.age;
   if(S.dead||S.uni||S.advancedStudy||age<18||S.yksYear!==age)return;
-  modal("Bölüm seç",(ABR()?"Sınav puanın: ":"YKS puanın: ")+yks()+". Kayıt 5.000 TL. Eğitim dört yıl sürer."+(S.job&&!S.job.part?" Kaydolursan tam zamanlı işinden ayrılacaksın.":""),DEPTS.slice().sort((a,b)=>b.y-a.y).map(d=>({t:d.n,sub:"Puan "+d.y+"+ · "+d.d+(d.y>yks()?" (puanın yetmiyor)":""),f:()=>{
+  modal("Bölüm seç",(ABR()?"Sınav puanın: ":"YKS puanın: ")+yks()+". Kayıt "+TL(educationCost(5000))+". Eğitim dört yıl sürer."+(S.job&&!S.job.part?" Kaydolursan tam zamanlı işinden ayrılacaksın.":""),DEPTS.slice().sort((a,b)=>b.y-a.y).map(d=>({t:d.n,sub:"Puan "+d.y+"+ · "+d.d+(d.y>yks()?" (puanın yetmiyor)":""),f:()=>{
     if(S!==life||S.dead||S.uni||S.advancedStudy||S.age!==age||S.yksYear!==age)return;
-    if(S.p<5000)return modal("Üniversiteye kayıt","Kayıt ücreti için yeterli paran yok.",OK);
+    if(S.p<educationCost(5000))return modal("Üniversiteye kayıt","Kayıt ücreti için yeterli paran yok.",OK);
     if(yks()<d.y){line(d.n+" için puanın yetmedi.","bad");pickDept();return}
     if(S.grad)recordCompletedDegree(S.dept,S.deptN);
-    S.uni=true;S.uniEnd=age+4;S.dept=d.id;S.deptN=d.n;S.gpa=60;mkClass();S.p-=5000;if(S.job&&!S.job.part)S.job=null;if(d.id==="sanat")apply({m:5});
+    S.uni=true;S.uniEnd=age+4;S.dept=d.id;S.deptN=d.n;S.gpa=60;mkClass();S.p-=educationCost(5000);if(S.job&&!S.job.part)S.job=null;if(d.id==="sanat")apply({m:5});
     line(d.n+" bölümünü kazandın! Sınıfında "+S.cls.length+" kişi var.","gold");render();askFamily()}})).concat([{t:"Vazgeç",p:1,f:()=>{if(S!==life||S.uni)return;line("Üniversiteye kaydolmaktan vazgeçtin.");render()}}]));
 }
 

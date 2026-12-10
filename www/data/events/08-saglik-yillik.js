@@ -27,7 +27,7 @@ function yearly() {
       dm = x.t ? d.sev : d.sev * 3;
     apply({ [k]: -dm });
     if (x.t) {
-      const c = Math.round((d.c * CF()) / 4);
+      const c = healthcareCost(d.c / 4);
       S.p -= c;
       line(d.n + LX(" tedavi masrafı: -", " treatment costs: -") + TL(c));
     } else

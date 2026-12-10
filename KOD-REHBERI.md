@@ -33,3 +33,5 @@ Bir ekranı düzenlemek için aşağıdaki bağlantıdan başlayın. Her klasör
 - `data/gameplay/` mevcut ekran genişletmeleridir. İlgili kod sayfasında bağlantıları bulunur.
 
 JavaScript dosyaları klasik script olarak aynı global durumu paylaşır. Aynı isimli fonksiyonun sonraki tanımı ve sonradan atanan genişletmeleri önceki tanımı etkileyebilir. Bu ilk düzenlemede yükleme aşamaları korundu.
+
+[İlişki geçmişi, yetiştirme, emeklilik, ülke koşulları ve soruşturma kodları](UZUN-VADELI-SISTEMLER.md)

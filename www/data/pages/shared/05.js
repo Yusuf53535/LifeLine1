@@ -30,7 +30,7 @@ function nextYear(){
   if(S.partner){S.partner.b=cl(S.partner.b-rnd(0,6));
     if(S.partner.b<=8){line(S.partner.n+" ilişkiyi bitirdi. (-10 mutluluk)","bad");S.m=cl(S.m-10);S.partner=null;S.married=false}}
   if(S.job){S.perf=cl(S.perf+rnd(-6,3));
-    if(S.perf<=10&&Math.random()<.5){line("Performansın çok düşük olduğu için "+S.job.n+" işinden çıkarıldın.","bad");S.job=null;S.m=cl(S.m-8)}
+    if(S.perf<=10&&Math.random()<.5){line("Performansın çok düşük olduğu için "+S.job.n+" işinden çıkarıldın.","bad");markEmploymentExit("dismissed");S.job=null;S.m=cl(S.m-8)}
     else if(S.perf>=50){const pc=+(Math.min(3,.5+(S.perf-50)/25+Math.random()*.5)).toFixed(2);S.job.s=Math.round(S.job.s*(1+pc/100));line("%"+pc+" zam aldın. Yeni maaşın "+TL(S.job.s)+".","gold")}}
   S.worked=false;S.gigN=0;S.studied=false;S.tytD=false;S.aytD=false;if((S.age>=6&&S.age<18)||(S.uni&&S.dept))S.gpa=cl(S.gpa+rnd(-5,3)+(S.z>70?1:0));
   if(a>=6&&a<18){
@@ -42,7 +42,7 @@ function nextYear(){
   if(S.street&&!S.housingRequired&&a>=18&&(S.job||S.p>=300000)){S.street=false;line("Kendine kalacak bir yer buldun.","gold")}
   // gelir/gider
   if(S.job){incomeSalary(S.job.s)}
-  else if(a>=65){S.p+=Math.round(250000*wm());line("Emekli maaşı aldın: "+TL(250000*wm()),"gold")}
+  else {payRetirementIncome()}
   let cost=0,cdesc="";if(a>=18){const y=yearlyCost();cost=y.t;cdesc=y.d}
   
   if(cost){S.p-=cost;line("Yıllık giderler: -"+TL(cost)+(cdesc?" ("+cdesc+")":""))}

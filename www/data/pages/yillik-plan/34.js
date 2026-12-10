@@ -13,7 +13,7 @@ function planMoney(n){return TL(Math.round(n*Math.max(.05,wm())))}
 function planBudget(){
  pgOpen(()=>{
  const p=lifePlan(),cost=yearlyCost(),pay=S.job?salaryBreakdown(S.job.s):null;
- const income=pay?pay.net:S.age>=65?Math.round(250000*wm()):0;
+ const income=pay?pay.net:pensionExpectedAnnual()+unemploymentExpectedAnnual();
  const rent=syncPropertyUnits().filter(u=>u.rented).reduce((a,u)=>a+propertyRent(u),0);
  const delta=income+rent-cost.t;
  return {title:"Yıllık bütçe",rows:[

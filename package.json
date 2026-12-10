@@ -8,7 +8,8 @@
     "sync:game": "node scripts/sync-game-data.cjs",
     "check:game": "node scripts/check-game-data.cjs",
     "check:satire-casino": "node scripts/check-satire-casino.cjs",
-    "check:family-partnership": "node scripts/check-family-partnership.cjs"
+    "check:family-partnership": "node scripts/check-family-partnership.cjs",
+    "check:long-term": "node scripts/check-long-term.cjs"
   },
   "dependencies": {
     "@capacitor/android": "latest",

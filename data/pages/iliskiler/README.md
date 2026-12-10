@@ -22,3 +22,7 @@ Bu ekrana sonradan eklenen özellikler aşağıdaki dosyalardadır.
 - [eski-partnerler.js](./eski-partnerler.js)
 - [aile-hikayeleri.js](./aile-hikayeleri.js)
 - [olay-kisi-etiketleri.js](./olay-kisi-etiketleri.js)
+
+## Uzun vadeli sistemler
+
+- [gecmis-ve-yetistirme.js](./gecmis-ve-yetistirme.js)

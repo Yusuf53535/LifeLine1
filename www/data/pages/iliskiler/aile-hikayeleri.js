@@ -37,14 +37,14 @@ function childDecision(person,kind){
  p.lastDecision=person.pa;person.independentDecisions=(person.independentDecisions||0)+1;
  const life=S,age=S.age,fee=Math.round(12000*wm()),valid=()=>S===life&&S.age===age&&!person.dead&&S.people.includes(person);
  queueLifeChoice("Çocuğunun kararı",text,[
-  {t:"Kararını destekle",p:1,run:()=>{person.b=cl(person.b+7);apply({m:2});return person.n+" kararına saygı duymana sevindi."}},
+  {t:"Kararını destekle",p:1,run:()=>{person.b=cl(person.b+7);rememberRelationship(person,"child-support","Bağımsız kararına destek oldun.",5);apply({m:2});return person.n+" kararına saygı duymana sevindi."}},
   {t:"Masraflarına katkıda bulun",run:()=>{
    if(S.p<fee)return "Destek için "+TL(fee)+" gerekiyor. Bütçen yetmedi.";
    S.p-=fee;person.b=cl(person.b+10);return person.n+" için "+TL(fee)+" destek verdin.";
   }},
   {t:"Kaygılarımı anlat",run:()=>{person.b=cl(person.b+2);lifePlan().stress=cl(lifePlan().stress+3);return "Birbirinizi dinlediniz. "+person.n+" kararını korudu."}},
   {t:"Karşı çık ve baskı yap",run:()=>{
-   person.b=cl(person.b-12);apply({m:-3});
+   person.b=cl(person.b-12);rememberRelationship(person,"child-pressure","Yetişkinlik kararına baskı yaptın.",-8);apply({m:-3});
    return person.n+" baskına tepki gösterdi. Yetişkin çocuğunun kararını değiştiremedin.";
   }}
  ],valid);
@@ -59,10 +59,10 @@ function annualChildDecisions(){
   }
  }
  if(S.age-(S.lastChildDecisionAge??-10)<2)return false;
- const eligible=kids.filter(p=>p.pa-(childProfile(p).lastDecision??-10)>=4&&independentChildOptions(p).length);
+ const eligible=kids.filter(p=>p.pa-(childProfile(p).lastDecision??-10)>=(childProfile(p).education?.status==="studying"?1:4)&&independentChildOptions(p).length);
  if(!eligible.length||Math.random()>.28)return false;
  const person=R(eligible),options=independentChildOptions(person);
- const kind=options.includes("education")?"education":R(options);
+ const kind=preferChildOption(person,options);
  S.lastChildDecisionAge=S.age;childDecision(person,kind);return true;
 }
 function revealFamilySecret(kind){

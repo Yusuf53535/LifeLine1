@@ -17,3 +17,8 @@ Bu ekrana sonradan eklenen özellikler aşağıdaki dosyalardadır.
 
 - [22-military-career.js](../../gameplay/22-military-career.js)
 - [26-school-and-peer-balance.js](../../gameplay/26-school-and-peer-balance.js)
+
+## Uzun vadeli sistemler
+
+- [emeklilik.js](./emeklilik.js)
+- [ulke-kosullari.js](./ulke-kosullari.js)

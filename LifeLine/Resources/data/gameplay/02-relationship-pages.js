@@ -24,7 +24,7 @@ function requestRelationshipMoney(person) {
       [{ t: "Kapat", p: 1 }],
     );
   S.relationshipMoneyYear = S.age;
-  if (person.b >= 50 && Math.random() < person.b / 180) {
+  if (person.b >= 50 && Math.random() < Math.max(.05,person.b / 180+(relationshipTrust(person)-50)/250)) {
     const parent = person.role === "Anne" || person.role === "Baba",
       amount = Math.round(rnd(parent ? 300 : 150, parent ? 1500 : 500) * Math.min(2, wm()));
     S.p += amount;
@@ -61,7 +61,7 @@ function openRelationshipPerson(original) {
         if (limit && !useAnnualAction(key, limit)) return;
         const scroller = $("pg").querySelector(".ol"),
           position = scroller ? scroller.scrollTop : 0;
-        runResultBarAction(()=>callback(person), "İlişki sonucu");
+        runResultBarAction(()=>{const before=person.b;callback(person);rememberRelationshipAction(person,kind,before)}, "İlişki sonucu");
         render();
         pgDraw();
         const fresh = $("pg").querySelector(".ol");
@@ -207,7 +207,7 @@ function openRelationshipPerson(original) {
           else makeLifeEnemy(p);
         }));
     }
-    rows.push(...formerPartnerRows(original),...staffRelationshipRows(original));
+    rows.push(...relationshipMemoryRows(original),...parentingRows(original),...formerPartnerRows(original),...staffRelationshipRows(original));
     return { title: "KİŞİ", intro, rows };
   });
 }
@@ -297,6 +297,7 @@ function openAdultIntimacy(person){
 }
 function announceAffairDiscovery(spouse){
  const affair=S.affair,life=S,married=S.married,label=married?"Eşin":"Sevgilin";
+ if(spouse&&affair)rememberRelationship(spouse,"betrayal","Gizli ilişkin ortaya çıktı.",-25);
  if(!spouse||!affair)return;
  queueLifeChoice(label+" gizli ilişkiyi öğrendi",spouse.n+" ile konuşman gerekiyor. Gizli ilişkiniz ortaya çıktı.",[
   {t:"Kalması için yalvar",p:1,run:()=>{
@@ -443,6 +444,7 @@ function giveRelationshipMoney(person){
    if(life.relationshipMoneyGifts?.year!==age)life.relationshipMoneyGifts={year:age,keys:[]};
    life.relationshipMoneyGifts.keys.push(key);
    life.p-=amount;person.b=cl(person.b+[3,5,8][index]);
+   rememberRelationship(person,"financial-support","Zor gününde "+TL(amount)+" maddi destek verdin.",6);
    line(person.n+" adlı kişiye "+TL(amount)+" verdin.","good");render();pgDraw();
   }})),{t:"Vazgeç"}
  ]);
