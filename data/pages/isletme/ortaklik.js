@@ -11,7 +11,7 @@ function ensureNamedPartnership(b){
  }
  const p=b.partnership;
  if(!partnershipContact(b)){
-  const q=Pn("İş ortağı",p.name,p.f??0,Math.max(18,(p.pa||35)+Math.max(0,(b.yrs||0)-(p.joinedYears||0))),p.trust||50);
+  const q=Pn("İş ortağı",p.name,p.f??0,Math.max(18,(p.pa||35)+Math.max(0,(b.yrs||0)-(p.joinedYears||0))),p.trust??50);
   S.people.push(q);p.personId=q.id;
  }
  return p;
@@ -35,7 +35,7 @@ function partnershipOffer(b,offer){
   if(offer.personId&&!q)return;
   if(!q){q=Pn("İş ortağı",offer.n,offer.f,offer.pa,55);S.people.push(q)}
   const reserve=Math.round(amount*.2);b.inv+=amount-reserve;b.share=offer.share;b.pPaid=amount;
-  b.partnership={personId:q.id,name:q.n,investment:amount,joined:S.age,joinedYears:b.yrs||0,f:q.f,pa:q.pa,reserve,trust:cl(q.b||55)};
+  b.partnership={personId:q.id,name:q.n,investment:amount,joined:S.age,joinedYears:b.yrs||0,f:q.f,pa:q.pa,reserve,trust:cl(q.b??55)};
   delete b.partnershipOffers;
   line(q.n+" işletmenin %"+Math.round(offer.share*100)+" ortağı oldu.","gold");refreshPartnership();
  }},{t:"Vazgeç"}
@@ -76,7 +76,7 @@ function partnershipMenu(b){
    {ic:"🤝",t:esc(p.name)+" · %"+Math.round(b.share*100),d:"Güven %"+p.trust+" · Zarar rezervi "+TL(p.reserve||0),f:()=>{const q=partnershipContact(b);if(q)openRelationshipPerson(q)}},
    {ic:"💬",t:"Ortakla plan yap",d:p.meetingAge===S.age?"Bu yıl görüştünüz":"Güven ve çalışan morali artar · Yılda bir",disabled:p.meetingAge===S.age,f:()=>{
     if(S.biz!==b||b.partnership!==p||p.meetingAge===S.age)return;
-    p.meetingAge=S.age;p.trust=cl(p.trust+5);b.mor=cl((b.mor||60)+2);
+    p.meetingAge=S.age;p.trust=cl(p.trust+5);b.mor=cl((b.mor??60)+2);
     const q=partnershipContact(b);if(q)q.b=cl(q.b+3);refreshPartnership();
    }},
    {ic:"🛟",t:"Ortak rezervi",d:"Zararın ortak payı, bu rezerv bitene kadar karşılanır.",disabled:true},
@@ -111,14 +111,14 @@ function annualPartnershipDecision(b){
    return "Ölçülü bir denemeye "+TL(fee)+" ayırdınız.";
   }},
   {t:"Riski anlatıp ertele",run:()=>{p.trust=cl(p.trust-3);return "Bu yıl büyümediniz. Ortağın biraz hayal kırıklığına uğradı."}},
-  {t:"Kararı tek başıma veririm",run:()=>{p.trust=cl(p.trust-12);b.mor=cl((b.mor||60)-4);if(q)q.b=cl(q.b-7);return "Kararın uygulandı, ortaklıkta güven azaldı."}}
+  {t:"Kararı tek başıma veririm",run:()=>{p.trust=cl(p.trust-12);b.mor=cl((b.mor??60)-4);if(q)q.b=cl(q.b-7);return "Kararın uygulandı, ortaklıkta güven azaldı."}}
  ],()=>S===life&&S.biz===b&&b.partnership===p);
 }
 const pgOpenBeforePartnership=pgOpen;
 pgOpen=function(builder){return pgOpenBeforePartnership(()=>{
  const page=builder(),b=S?.biz;
  if(b&&page.title===b.n&&page.rows){
-  page.rows=page.rows.filter(r=>!/^Ortağın payını (al|satın al)$/.test(r.t));
+  page.rows=page.rows.filter(r=>!/^(?:Ortağın payını (?:al|satın al)|Buy out your partner)$/.test(r.t));
   page.rows.push({ic:"🤝",t:"Ortaklık",d:b.share?"Ortak payı %"+Math.round(b.share*100):"Sermaye ortağı bul",f:()=>partnershipMenu(b)});
  }
  return page;
