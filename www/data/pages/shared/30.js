@@ -1,0 +1,3 @@
+
+
+/* --- işletme: derin sistem --- */
