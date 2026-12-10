@@ -27,5 +27,5 @@ function doAct(it){
 function openActs(){
   if(S.dead)return;
   PG=[];pgOpen(()=>({title:"AKTİVİTELER",rows:ACTS.map(c=>({ic:c.ic,t:c.t,d:c.d,f:()=>pgOpen(()=>({title:c.t.toUpperCase(),rows:c.items.map(it=>({
-    ic:c.ic,t:it.t,d:it.special==="orient"?"Şu an: "+OR[S.orient]:it.special==="travel"?"Şu an: "+LOC().city:it.crime?"Yakalanırsan hapse girersin":it.special==="kill"?"Çok ağır sonuçları var":it.special==="hit"?"Bedel: "+TL(500000)+" ve üzeri":it.cas?"Bahsi sen belirle":it.gamble?"Şansını dene · %"+Math.round(it.gamble[1]*100)+" kazanma":((it.c&&S.age>=18?TL(it.c)+" · ":"")+fxTxt(it.fx)+(S.age<it.a?" · "+it.a+"+ yaş":"")),f:()=>doAct(it)}))}))}))}));
+    ic:c.ic,t:it.t,d:it.special==="orient"?"Şu an: "+OR[S.orient]:it.special==="travel"?"Şu an: "+LOC().city:it.crime?"Yakalanırsan hapse girersin":it.special==="kill"?"Çok ağır sonuçları var":it.special==="investigation-files"?"Açık ve geçmiş suç dosyalarını gör":it.special==="hit"?"Bedel: "+TL(500000)+" ve üzeri":it.cas?"Bahsi sen belirle":it.gamble?"Şansını dene · %"+Math.round(it.gamble[1]*100)+" kazanma":((it.c&&S.age>=18?TL(it.c)+" · ":"")+fxTxt(it.fx||{})+(S.age<it.a?" · "+it.a+"+ yaş":"")),f:()=>doAct(it)}))}))}))}));
 }

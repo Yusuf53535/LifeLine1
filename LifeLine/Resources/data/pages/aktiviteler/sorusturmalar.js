@@ -83,7 +83,7 @@ function openInvestigationFiles(){
  })):[{ic:"📁",t:"Kayıtlı dosya yok",d:"Yeni suçların soruşturmaları burada görünür.",disabled:true}]}));
 }
 const crimeActivities=ACTS.find(c=>c.items.some(it=>it.crime));
-if(crimeActivities)crimeActivities.items.push({t:"Soruşturma dosyaları",a:14,special:"investigation-files"});
+if(crimeActivities)crimeActivities.items.push({t:"Soruşturma dosyaları",a:14,special:"investigation-files",fx:{}});
 const doActBeforeInvestigations=doAct;
 doAct=function(it){
  if(it.special==="investigation-files")return openInvestigationFiles();
