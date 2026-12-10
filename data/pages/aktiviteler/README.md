@@ -14,3 +14,7 @@ Bu ekrana sonradan eklenen özellikler aşağıdaki dosyalardadır.
 ## Kumarhane
 
 [kumarhane.js](./kumarhane.js) bahis miktarı girişini, bakiye doğrulamasını ve oyun sonucunu yönetir. Oyun oranları `../shared/16.js` içindeki `CAS` tanımındadır. İşletme olarak kumarhane `../../careers/08-isletmeler.js` içindeki `BT` listesindedir.
+
+## Uzun vadeli sistemler
+
+- [sorusturmalar.js](./sorusturmalar.js)

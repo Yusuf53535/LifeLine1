@@ -238,6 +238,7 @@ function advanceEconomy(){
   line("Ekonomi: yıllık enflasyon %"+(e.inflation*100).toFixed(1)+" · "+(cycle>=1.12?"Canlı":cycle>=.92?"Dengeli":cycle>=.75?"Durgun":"Kriz")+".");
 }
 function incomeSalary(gross){
+  recordEmploymentYear(gross);
   const pay=salaryBreakdown(gross);S.p+=pay.net;
   line(S.job.n+" olarak net "+TL(pay.net)+" kazandın. (Brüt "+TL(pay.gross)+", vergi "+TL(pay.tax)+", sigorta "+TL(pay.social)+")","gold");
 }
@@ -246,7 +247,7 @@ function yearlyCost(nn){
   if(S.age<18)return{p:[],t:0,d:""};
   const country=S.home||"Türkiye",e=countryEconomy(country),parts=[];
   const add=(name,amount)=>{if(amount>0)parts.push([name,Math.round(amount)])};
-  const net=S.job?salaryBreakdown(S.job.s).net:S.age>=65?Math.round(250000*wm()):0;
+  const net=S.job?salaryBreakdown(S.job.s).net:pensionExpectedAnnual()+unemploymentExpectedAnnual();
   const scale=(CD[country]||CD["Türkiye"]).cf*Math.min(e.prices,e.wages*1.15);
   add("yüksek servet gideri",Math.max(0,S.p-3000000*scale)*.018+Math.max(0,S.p-12000000*scale)*.018);
   // Everyday spending follows affordable living standards, not full market rent.
@@ -268,7 +269,8 @@ function yearlyCost(nn){
   add("çocuk giderleri",children*Math.min(budget*.075,72000*scale));
   add("yüksek gelire bağlı kişisel harcamalar",Math.max(0,net-600000*scale)*.06);
   add("ikinci ve sonraki evlerin yıllık gideri",syncPropertyUnits().map(u=>propertyValue(u)).sort((a,b)=>b-a).slice(1).reduce((sum,v)=>sum+v*.006,0));
-  if(S.age>=50)add("sağlık",Math.min(budget*.04,(S.age-45)*600*scale));
+  if(S.uni&&!S.famPays)add("üniversite öğrenim gideri",educationCost(18000));
+  if(S.age>=50)add("sağlık",Math.min(budget*.04,(S.age-45)*600*scale)*countryLife().patient);
   add("mülk ve araç bakımı",(S.assets.reduce((sum,n)=>sum+(HOMES.includes(n)?0:UPKEEP[n]||0),0)+syncPropertyUnits().reduce((sum,unit)=>sum+(UPKEEP[unit.name]||0)*HOME_LAYOUTS[propertyLayout(unit)]/HOME_LAYOUTS[defaultHomeLayout(unit.name)],0))*Math.min(e.prices,e.wages*1.15));
   if(S.p<0)add("borç faizi",Math.min(-S.p*.04,net>0?net*.08:5000*scale));
   return{p:parts,t:parts.reduce((sum,p)=>sum+p[1],0),d:parts.map(p=>p[0]+" "+TL(p[1])).join(", ")};

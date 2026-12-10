@@ -12,7 +12,7 @@ function advanceSeriousIllnesses(){
   const progression=disease.fatality?Math.min(2,1+(status.years-1)*.04):1;
   const damage=status.t?Math.max(1,Math.round(disease.sev*.25)):disease.sev;
   apply({h:-damage});
-  if(status.t){const fee=Math.round(disease.c*CF()/4);S.p-=fee;line(disease.n+" takip ve tedavi gideri: -"+TL(fee))}
+  if(status.t){const fee=healthcareCost(disease.c/4);S.p-=fee;line(disease.n+" takip ve tedavi gideri: -"+TL(fee))}
   if(disease.fatality&&Math.random()<severeIllnessRisk(disease,status.t)*progression){
    die(disease.n+" komplikasyonları nedeniyle hayatını kaybettin.");return true;
   }
@@ -23,7 +23,7 @@ function advanceSeriousIllnesses(){
 }
 
 function onset(treat){
-  const d=S.dp,c=Math.round(d.c*CF());S.dis=S.dis||[];H().dis.push(d.n);
+  const d=S.dp,c=healthcareCost(d.c);S.dis=S.dis||[];H().dis.push(d.n);
   if(treat&&S.p>=c){S.p-=c;
     if(Math.random()<(d.minYears?0:d.ac?1:d.id==="kan"?.35:.1)){line(LX("Tedavi işe yaradı, tamamen iyileştin. (-","Treatment worked and you fully recovered. (-")+TL(c)+")","good");return}
     S.dis.push({id:d.id,t:1});line(LX("Tedaviye başladın, hastalık kontrol altında. (-","You started treatment and the illness is under control. (-")+TL(c)+")","good")}

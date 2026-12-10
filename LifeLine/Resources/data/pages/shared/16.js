@@ -175,18 +175,26 @@ function classmate(q){
   relWrap(b);
   modal(q.n,"Sınıf arkadaşı · "+q.pa+" yaşında · bağ "+q.b+"/100",b);
 }
-function jailTerm(y,why){
+function applyJailSentence(y,why){
+  markEmploymentExit("incarcerated");delete S.unemployment;
   S.jail=y;S.job=null;apply({m:-10});PG=[];$("pg").classList.remove("on");
   line((why||"Yakalandın")+"! "+y+" yıl hapis cezası aldın. (-10 mutluluk)","bad");
 }
+function jailTerm(y,why){return applyJailSentence(y,why)}
 function crime(it){
-  const c=it.crime;
-  if(Math.random()<c.p){
-    const g=c.g[1]?rnd(c.g[0],c.g[1]):0;S.p+=g;apply({m:c.m||2});
-    line(c.kill?"Bir cinayet işledin ve yakalanmadın. (-12 mutluluk)":it.t+": başardın. (+"+TL(g)+")",c.kill?"bad":"gold");
-  }else if(Math.random()<.75)jailTerm(rnd(c.j[0],c.j[1]),it.t+" sırasında yakalandın");
-  else line(it.t+" girişimin başarısız oldu ama yakalanmadın.","bad");
-  render();check();
+ const c=it.crime;
+ if(Math.random()<c.p){
+  const g=c.g[1]?rnd(c.g[0],c.g[1]):0;S.p+=g;apply({m:c.m||2});
+  openCrimeInvestigation(it.t,c.j[0],c.j[1],c.kill?3:c.j[1]>=7?2:1);
+  line(c.kill?"Bir cinayet işledin ve yakalanmadın. Dosya sonraki yıllarda açılabilir.":it.t+": başardın. (+"+TL(g)+")",c.kill?"bad":"gold");
+ }else if(Math.random()<.75){
+  const record=openCrimeInvestigation(it.t,c.j[0],c.j[1],c.kill?3:1);record.status="charged";record.evidence=90;
+  presentInvestigation(record);
+ }else{
+  openCrimeInvestigation(it.t+" girişimi",c.j[0],c.j[1],1);
+  line(it.t+" girişimin başarısız oldu ama yakalanmadın.","bad");
+ }
+ render();check();
 }
 function killed(q){
   if(q.partner){S.partner=null;S.married=false}
@@ -194,21 +202,25 @@ function killed(q){
   (S.people||[]).forEach(x=>{if(!x.dead)x.b=cl(x.b-15)});
 }
 function doKill(q,hit){
-  const fam=q.partner||["Anne","Baba","Kız kardeş","Erkek kardeş"].includes(q.role);
-  PG=[];$("pg").classList.remove("on");
-  if(hit){
-    const cost=rnd(500000,1000000);
-    if(S.p<cost){line("Kiralık katil "+TL(cost)+" istedi, yeterli paran yok.","bad");render();return}
-    S.p-=cost;
-    if(Math.random()<.8){killed(q);apply({m:-10});line("Kiralık katil işini bitirdi, "+q.n+" öldü. (-"+TL(cost)+", -10 mutluluk)","bad");
-      if(Math.random()<.18)jailTerm(rnd(6,14),"Azmettirici olarak yakalandın")}
-    else line("Kiralık katil işi başaramadı, parayı da geri alamadın. (-"+TL(cost)+")","bad");
-  }else{
-    killed(q);apply({m:-15});
-    if(Math.random()<(fam?.4:.55))line(q.n+" öldü ve hakkında şüphelenilmedin. (-15 mutluluk)","bad");
-    else jailTerm(rnd(15,30),q.n+" cinayetinden yakalandın");
-  }
-  render();check();
+ if(S.dead||S.age<18||q.dead||q.partner&&!S.partner)return;
+ const fam=q.partner||["Anne","Baba","Kız kardeş","Erkek kardeş"].includes(q.role);
+ PG=[];$("pg").classList.remove("on");
+ if(hit){
+  const cost=rnd(500000,1000000);
+  if(S.p<cost){line("Kiralık katil "+TL(cost)+" istedi, yeterli paran yok.","bad");render();return}
+  S.p-=cost;
+  if(Math.random()<.8){
+   const record=openCrimeInvestigation(q.n+" ölümüne azmettirme",6,14,3);
+   killed(q);apply({m:-10});line(q.n+" öldü. (-"+TL(cost)+", -10 mutluluk)","bad");
+   if(Math.random()<.18){record.status="charged";record.evidence=90;presentInvestigation(record)}
+  }else line("Kiralık katil işi başaramadı, parayı da geri alamadın. (-"+TL(cost)+")","bad");
+ }else{
+  const record=openCrimeInvestigation(q.n+" cinayeti",15,30,3);
+  killed(q);apply({m:-15});
+  if(Math.random()<(fam?.4:.55))line(q.n+" öldü ve şimdilik hakkında şüphelenilmedin. (-15 mutluluk)","bad");
+  else{record.status="charged";record.evidence=90;presentInvestigation(record)}
+ }
+ render();check();
 }
 function pickTarget(hit){
   pgOpen(()=>{

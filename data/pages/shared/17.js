@@ -89,7 +89,7 @@ const _ny2=nextYear;nextYear=function(){const r=_ny2();if(S&&!S.dead&&S.px)updMa
 const portVal=()=>{initMkt();return MK_ALL.reduce((t,m)=>t+(S.inv[m.id]||0)*S.px[m.id],0)};
 const portCost=()=>MK_ALL.reduce((t,m)=>t+(S.cost[m.id]||0),0);
 function financeCashflow(){
-  const salary=S.job?salaryBreakdown(S.job.s).net:0,pension=!S.job&&S.age>=65?Math.round(250000*wm()):0;
+  const salary=S.job?salaryBreakdown(S.job.s).net:0,pension=pensionExpectedAnnual()+unemploymentExpectedAnnual();
   const fans=S.socialMedia&&S.socialMedia.lifefans,social=S.age>=18&&fans?lifeFansAnnualRevenue(fans,fans.followers):0;
   const rental=typeof propertyRent==="function"?(S.propertyUnits||[]).filter(u=>u.rented).reduce((sum,u)=>sum+(typeof tenantRent==="function"?tenantRent(u):propertyRent(u)),0):0;
   const income=Math.round((salary+pension+social+rental)/12),expenses=Math.round((S.age>=18?yearlyCost(true).t:0)/12);return{income,expenses,net:income-expenses,annualIncome:Math.round(salary+pension+social+rental)};

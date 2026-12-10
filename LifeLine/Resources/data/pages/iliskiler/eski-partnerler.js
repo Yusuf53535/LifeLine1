@@ -20,6 +20,7 @@ function archiveFormerPartner(partner,married){
   list.push(person);
  }
  Object.assign(person,{n:partner.n,f:partner.f??person.f,pa:relationshipAge(partner),b:cl(partner.b??person.b),role:married?"Eski eş":person.wasSpouse?"Eski eş":"Eski sevgili",wasSpouse:!!(married||person.wasSpouse),separatedAge:S.age,dead:false});
+ if(partner.relationshipMemory)person.relationshipMemory=partner.relationshipMemory;
  partner.historyId=person.historyId;
  if(!S.people.includes(person))S.people.push(person);
  return person;
@@ -30,7 +31,8 @@ function formerPartnerRows(person){
  return [{ic:"💞",t:"Yeniden birlikte ol",d:S.partner?"Önce mevcut ilişkini bitirmelisin":person.enemy?"Önce aranızdaki düşmanlığı bitir":person.b<50?"Önce aranızdaki ilişkiyi geliştir":used?"Bu yıl zaten teklif ettin":"İkinizin de kabul etmesi gerekiyor · Yılda bir kez",disabled:!!S.partner||person.enemy||person.dead||used||person.b<50||!datingAgeAllowed(S.age,relationshipAge(person)),f:()=>{
   if(S!==life||S.dead||S.age!==age||S.partner||person.enemy||person.dead||person.reconcileAge===S.age||person.b<50)return;
   person.reconcileAge=S.age;
-  if(Math.random()<Math.min(.85,.15+person.b/140)){
+  if(Math.random()<Math.max(.05,Math.min(.85,.15+person.b/140+(relationshipTrust(person)-50)/200))){
+   rememberRelationship(person,"reconcile","İlişkinize yeniden şans verdiniz.",10);
    person.formerRole=person.role;person.role="Arkadaş";
    S.partner={n:person.n,f:person.f,pa:person.pa,b:cl(person.b),from:person.id,historyId:person.historyId};
    S.married=false;person.b=S.partner.b;apply({m:7});
