@@ -33,7 +33,7 @@ function element() {
     children: [],
   };
 }
-function loadGame(directory) {
+function loadGame(directory, exposeContext = false) {
   const nodes = new Map();
   const document = {
     getElementById(id) {
@@ -122,13 +122,17 @@ function loadGame(directory) {
   );
   assert(health, "Event veya kariyer tanımları eksik / geçersiz.");
   console.log(path.relative(root, directory) || "Web", ":", count, "script sorunsuz yüklendi.");
-  return state;
+  return exposeContext ? { state, context } : state;
 }
-const expected = loadGame(root);
-for (const copy of ["www", "LifeLine/Resources"])
-  assert.equal(
-    loadGame(path.join(root, copy)),
-    expected,
-    copy + " eşleşmiyor; npm run sync:game çalıştırın.",
-  );
-console.log("Event ve meslek dosyaları geçerli; tüm paketler eşleşiyor.");
+module.exports = { loadGame, root };
+if (require.main === module) {
+  const expected = loadGame(root);
+  for (const copy of ["www", "LifeLine/Resources"])
+    assert.equal(
+      loadGame(path.join(root, copy)),
+      expected,
+      copy + " eşleşmiyor; npm run sync:game çalıştırın.",
+    );
+  console.log("Event ve meslek dosyaları geçerli; tüm paketler eşleşiyor.");
+  
+}
