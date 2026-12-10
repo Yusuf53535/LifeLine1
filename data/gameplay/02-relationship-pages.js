@@ -113,7 +113,7 @@ function openRelationshipPerson(original) {
           line(p.n + " için hediye aldın. (-" + TL(cost) + ")", "good");
         }),
       );
-    if (!partner && (!family || /^(kuzen|uzak akraba|uzak kuzen)$/i.test((person.role||"").trim())) && datingAgeAllowed(S.age,age))
+    if (!partner && !person.historyId && (!family || /^(kuzen|uzak akraba|uzak kuzen)$/i.test((person.role||"").trim())) && datingAgeAllowed(S.age,age))
       rows.push(
         action(
           "💌",
@@ -207,7 +207,7 @@ function openRelationshipPerson(original) {
           else makeLifeEnemy(p);
         }));
     }
-    rows.push(...staffRelationshipRows(original));
+    rows.push(...formerPartnerRows(original),...staffRelationshipRows(original));
     return { title: "KİŞİ", intro, rows };
   });
 }

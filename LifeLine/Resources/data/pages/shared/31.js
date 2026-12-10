@@ -7,7 +7,7 @@ const ecoTxt=()=>{const e=S.eco||1;return e>=1.12?L8("Canlı","Booming"):e>=.92?
 const riskTxt=v=>v<.45?L8("Düşük","Low"):v<.7?L8("Orta","Medium"):L8("Yüksek","High");
 const btOf=b=>BT[b.k]||BT.find(t=>t[0]===b.n)||BT[0];
 const bizVal=b=>{const h=(b.hist||[]).slice(-3),avg=h.length?h.reduce((t,x)=>t+x.net,0)/h.length:0;
-  return Math.max(Math.round(b.inv*.35),Math.round(b.inv*(.55+Math.min(b.yrs,10)*.035)+Math.min(b.inv*.25,Math.max(0,avg)*2)))};
+  return Math.max(Math.round(b.inv*.35),Math.round(b.inv*(.55+Math.min(b.yrs,10)*.035)+Math.min(b.inv*.25,Math.max(0,avg)*2)))+(b.partnership?.reserve||0)};
 const bizSeries=h=>[{n:L8("Gelir","Revenue"),c:"#4ade80",v:h.map(x=>x.rev)},{n:L8("Gider","Expenses"),c:"#f87171",v:h.map(x=>x.exp)},{n:L8("Net","Net"),c:"#c4b5fd",area:1,v:h.map(x=>x.net)}];
 bizYear=function(b){
   if(b.lastSettlementAge===S.age)return;
@@ -36,7 +36,7 @@ bizYear=function(b){
     disruption+=loss;
     line((setback<.06?"Ekipman arızası üretimi durdurdu.":"Tedarik gecikmesi ek masraf çıkardı.")+" (-"+TL(loss)+")","bad");
   }
-  const exp0=cogs+fixed+pay+adc+ins+intr+extra+disruption,gross=rev-exp0,tax=gross>0?Math.round(gross*.15):0,exp=exp0+tax,net=gross-tax,sh=net>0?Math.round(net*b.share):0,pn=net-sh;
+  const exp0=cogs+fixed+pay+adc+ins+intr+extra+disruption,gross=rev-exp0,tax=gross>0?Math.round(gross*.15):0,exp=exp0+tax,net=gross-tax,sh=settlePartnershipNet(b,net),pn=net-sh;
   S.p+=pn;b.last=pn;b.total+=pn;b.ad=0;
   b.hist.push({y:S.age,rev,exp,net:pn,tax,sh,intr});if(b.hist.length>30)b.hist.shift();
   line(b.n+L8(" işletmesi bu yıl "," business this year: ")+(pn>=0?"+":"")+TL(pn)+(pn>=0?L8(" kâr"," profit"):L8(" zarar"," loss"))+L8(" (gelir "," (revenue ")+TL(rev)+L8(", gider ",", expenses ")+TL(exp)+")",pn>=0?"gold":"bad");

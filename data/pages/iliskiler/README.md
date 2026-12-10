@@ -16,3 +16,9 @@ Bu ekrana sonradan eklenen özellikler aşağıdaki dosyalardadır.
 - [02-relationship-pages.js](../../gameplay/02-relationship-pages.js)
 - [03-friend-approval.js](../../gameplay/03-friend-approval.js)
 - [16-relationship-invitations.js](../../gameplay/16-relationship-invitations.js)
+
+## Yeni sistemler
+
+- [eski-partnerler.js](./eski-partnerler.js)
+- [aile-hikayeleri.js](./aile-hikayeleri.js)
+- [olay-kisi-etiketleri.js](./olay-kisi-etiketleri.js)
