@@ -79,7 +79,7 @@ function openRelationshipPerson(original) {
       role = partner ? (S.married ? "Eşin" : "Sevgilin") : person.enemy?"Düşman":person.role || "Tanıdığın";
     const bond = cl(person.b || 0),
       face = pface({ pa: age, f: person.f, dead: person.dead });
-    const intro='<section class="relationship-profile"><span class="relationship-avatar">'+face+'</span><div class="relationship-profile-info"><strong>'+esc(person.n)+'</strong><div class="relationship-detail"><span aria-hidden="true">♡</span><span>'+esc(role)+' · '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</span></div><div class="relationship-detail relationship-detail-job"><span aria-hidden="true">💼</span><span>'+esc(typeof pjob==="function"?pjob(person):"")+'</span></div><div class="relationship-bond-box"><span>İlişki</span><div class="relationship-bond-track"><i style="width:'+bond+'%"></i></div><b>'+bond+'%</b></div></div></section>';
+    const intro='<section class="relationship-profile"><span class="relationship-avatar">'+face+'</span><div class="relationship-profile-info"><strong>'+esc(person.n)+'</strong><div class="relationship-detail"><span aria-hidden="true">♡</span><span>'+esc(role)+' · '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</span></div><div class="relationship-detail relationship-detail-job"><span aria-hidden="true">💼</span><span>'+esc(typeof pjob==="function"?pjob(person):"")+'</span></div><div class="relationship-bond-box"><span>İlişki</span><div class="relationship-bond-track"><i style="width:'+bond+'%"></i></div><b>'+bond+'%</b></div></div></section>'+((partner||person.personalityTraits)&&typeof partnerPersonalityHtml==='function'?partnerPersonalityHtml(person):'');
     if (person.dead) return { title: "KİŞİ", intro, rows: [] };
     const rows = [
       action("💬", "Sohbet et", "İlişkinizi güçlendir", "chat", (p) => {
@@ -449,3 +449,4 @@ function giveRelationshipMoney(person){
   }})),{t:"Vazgeç"}
  ]);
 }
+

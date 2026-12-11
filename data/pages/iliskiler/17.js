@@ -5,7 +5,8 @@ function askOut(q){
   if(!okG(q.f))return modal(q.n,"Bu kişi cinsel yönelimine uygun değil. Yönelimini Aktiviteler > Kimlik bölümünden değiştirebilirsin.",OK);
   let message;
   if(q.b<40){q.b=cl(q.b-3);apply({m:-2});line(message=q.n+" ile aranız iyi olmadığı için teklifini kabul etmedi. Önce ilişkinizi geliştir. (-2 mutluluk)","bad")}else if(Math.random()<.25+S.g/250+q.b/200){
-    S.partner={n:q.n,b:cl(Math.max(55,q.b)),f:q.f,pa:q.pa,from:q.id};
+    ensurePartnerPersonality(q);
+    S.partner={n:q.n,b:cl(Math.max(55,q.b)),f:q.f,pa:q.pa,from:q.id,personalityTraits:q.personalityTraits.slice(),personalityVersion:2};
     rememberRelationship(q,"relationship","İlişkiniz başladı.",5);
     S.people=S.people.filter(x=>x!==q);
     apply({m:8});line(message=q.n+" teklifini kabul etti, çıkmaya başladınız! (+8 mutluluk)","gold");
@@ -17,3 +18,4 @@ function askOut(q){
 }
 
 function relWrap(b){b.forEach(x=>{if(x.f)x.f=rp(x.f)})}
+
