@@ -1,56 +1,5 @@
 // Kaydır: kayıt içinde kalan profiller, eşleşmeler ve yıllık kullanım sınırları.
-const DATING_TRAITS = [
- ['İyi dinleyici','Cevabını hazırlamak yerine seni dinler.'],
- ['Sadık','Şarjı bitse de ortadan kaybolmaz.'],
- ['Meraklı','Her konunun devamını merak eder.'],
- ['Sabırlı','Yavaş gelen mesajı kişisel algılamaz.'],
- ['Romantik','Takvime bakmadan çiçek alır.'],
- ['Dürüst','Profilindeki yaş gerçekten kendi yaşı.'],
- ['Girişken','İlk mesajı evrene havale etmez.'],
- ['Çekingen','Üç taslaktan sonra merhaba yazar.'],
- ['Maceracı','Tatil planında dönüş bileti ayrıntıdır.'],
- ['Ev kuşu','En sevdiği mekân kendi koltuğu.'],
- ['Kitap kurdu','Başucu kitabının gerçekten ayracı var.'],
- ['Hayvan dostu','Sokaktaki kediler referans olabilir.'],
- ['Planlı','Spontane buluşmayı üç gün önce ayarlar.'],
- ['Dağınık','Anahtarını bulmak günlük sporudur.'],
- ['Tutumlu','İlk buluşmada indirim kodu arar.'],
- ['Cömert','Hesap gelince telefonuna gömülmez.'],
- ['Rekabetçi','Masa oyununda ilişkinizi riske atabilir.'],
- ['Uzlaşmacı','Son sözü söylemekten çok anlaşmayı sever.'],
- ['Kıskanç','Son görülmeyi hava durumu gibi takip eder.'],
- ['Bağımsız','Birlikte olmak için kendini kaybetmez.'],
- ['İnce düşünceli','Sevdiğin şarkıyı hatırlar.'],
- ['Dobra','Filtresi kahve makinesinde kalmış.'],
- ['Hayalperest','Beş yıllık planında deniz kenarı var.'],
- ['Gerçekçi','Deniz kenarının kirasını da hesaplar.'],
- ['Gece kuşu','Günaydını öğleden sonra söyler.'],
- ['Erkenci','Alarmını hafta sonu da affetmez.'],
- ['Müzik tutkunu','Ruh hâline ayrı çalma listesi açar.'],
- ['Yemek meraklısı','Menüyü senden önce araştırmıştır.'],
- ['Sporcu','Asansöre depar atar.'],
- ['Sakin','Trafikte kendi iç belgeselini izler.'],
- ['Dramatik','Geç gelen kahveyi üç perdelik anlatır.'],
- ['Şakacı','Ciddi konuşmayı da güldürerek bitirir.'],
- ['Kara mizahçı','Hayat limon verince vasiyetine ekler.'],
- ['Cenaze networkçüsü','Başın sağ olsun derken kartvizit uzatır.'],
- ['Kriz komedyeni','Tahliye çantasında kötü espri taşır.'],
- ['Felaket tellalı','Güzel havada bile kıyamet payı bırakır.'],
- ['Kurumsal romantik','İlişkinin ilk çeyrek raporunu çıkarır.'],
- ['Kırmızı bayrak koleksiyoncusu','Eski ilişkilerini müze diye anlatır.'],
- ['Profesyonel mağdur','Yağmur bile özellikle ona yağar.'],
- ['Algoritma çocuğu','Zevklerini keşfet sayfası yetiştirmiş.'],
- ['Komplo gurmesi','Garsonun susmasını bile delil sayar.'],
- ['Vicdan muhasebecisi','İyilikleri fişiyle saklar.'],
- ['Sessiz istifacı','Tartışmadan önce duygusal mesaiyi bitirir.'],
- ['Motivasyon esnafı','Borç isterken bile potansiyeline inanır.'],
- ['Duygusal bürokrat','Sarılmak için eksik belge arar.'],
- ['Geçmiş arkeoloğu','Üç yıl önceki mesajı kazıp çıkarır.'],
- ['Özür ekonomisti','Bir özrü bütün tartışmalarda kullanır.'],
- ['İyimser','Batan gemide manzaranın tadını çıkarır.'],
- ['Kötümser','Can yeleğinin garantisini sorar.'],
- ['Kendisiyle barışık','Profil fotoğrafını altı saat rötuşlamaz.']
-];
+const DATING_TRAITS = PARTNER_PERSONALITIES;
 function datingAvailable(){return S&&!S.dead&&S.age>=18&&!S.jail}
 function datingState(){
  if(!S.datingApp)S.datingApp={year:S.age,swipes:0,deck:[],matches:[],notice:'Sağa kaydır: beğen. Sola kaydır: geç.'};
@@ -63,8 +12,7 @@ function datingAge(p){return p.pa+Math.max(0,S.age-p.createdAge)}
 function datingProfile(){
  const f=pickG(),pa=Math.max(18,Math.min(100,S.age+rnd(-6,6)));
  const p=Pn('Arkadaş',FN(f)+' '+SN(),f,pa,rnd(35,55));
- const ids=Array.from({length:DATING_TRAITS.length},(_,i)=>i);
- p.personalityTraits=[];for(let i=0;i<3;i++)p.personalityTraits.push(ids.splice(rnd(0,ids.length-1),1)[0]);
+ ensurePartnerPersonality(p);
  p.createdAge=S.age;p.city=LOC().city;p.appOrigin=true;
  p.bio=R(['İyi bir sohbet, kötü bir espriden başlayabilir.','Bir kahve içelim; hayat planını sonra konuşuruz.','Fotoğraf eski değil, ışık iyiydi.','Beraber gülebileceğim birini arıyorum.','Özgeçmiş değil, tanışma mesajı bekliyorum.','Ailem artık uygulamayı kapatmamı istiyor.']);
  p.hobby=R(['Müzik ve konserler','Yürüyüş ve kahve','Sinema ve mutfak deneyleri','Kitaplar ve sakin akşamlar','Seyahat ve yeni tatlar']);
