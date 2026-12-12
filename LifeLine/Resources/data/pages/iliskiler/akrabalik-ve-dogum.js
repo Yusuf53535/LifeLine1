@@ -28,7 +28,7 @@ function ensureCousins(){
  }
 }
 function proposeRelativeMarriage(person){
- if(!S||S.dead||S.partner||S.married||S.age<20||person.dead||relationshipAge(person)<18||!allowedMarriageRelative(person)||!okG(person.f)||!S.people.includes(person)||person.marriageProposalYear===S.age)return;
+ if(!S||S.dead||S.partner||S.married||S.age<18||person.dead||relationshipAge(person)<18||!allowedMarriageRelative(person)||!okG(person.f)||!S.people.includes(person)||person.marriageProposalYear===S.age)return;
  person.marriageProposalYear=S.age;
  if(S.p<400000)return modal('Evlenme teklifi','Düğün için '+TL(400000)+' gerekiyor.',OK);
  if(person.b<60&&Math.random()>=Math.max(.05,person.b/100)){
@@ -74,7 +74,7 @@ function supportPerson(person){
 }
 function kinshipAndSupportRows(person,partner){
  const rows=[];
- if(!partner&&allowedMarriageRelative(person)&&S.age>=18&&relationshipAge(person)>=18)rows.push({ic:'💍',t:'Evlenme teklif et',d:S.partner?'Önce mevcut ilişkin hakkında karar ver':S.age<20?'20 yaşından itibaren':TL(400000)+' · İkinizin de kabul etmesi gerekir',disabled:!!S.partner||person.dead||S.age<20||!okG(person.f)||person.marriageProposalYear===S.age,f:()=>proposeRelativeMarriage(person)});
+ if(!partner&&allowedMarriageRelative(person)&&S.age>=18&&relationshipAge(person)>=18)rows.push({ic:'💍',t:'Evlenme teklif et',d:S.partner?'Önce mevcut ilişkin hakkında karar ver':S.age<18?'18 yaşından itibaren':TL(400000)+' · İkinizin de kabul etmesi gerekir',disabled:!!S.partner||person.dead||S.age<18||!okG(person.f)||person.marriageProposalYear===S.age,f:()=>proposeRelativeMarriage(person)});
  if(partner&&S.married&&allowedMarriageRelative(person)&&S.age>=18&&relationshipAge(person)>=18&&(person.f??!S.f)!==S.f)rows.push({ic:'👶',t:'Aile planlaması',d:'Çocuk sahibi olmayı dene · Sonuç kesin değil',disabled:S.kidYear===S.age||S.age>50,f:()=>{
   if(person!==S.partner||!S.married||S.dead||person.dead||S.age<18||relationshipAge(person)<18||S.kidYear===S.age)return;
   modal('Aile planlaması','Çocuk sahibi olmayı denemek ister misiniz? Doğumda engellilik ihtimali bulunur. Akraba ebeveynlerde oyun içi ihtimal daha yüksektir.',[{t:'Dene',p:1,f:()=>{if(person===S.partner&&S.married&&!S.dead&&!person.dead&&S.kidYear!==S.age){haveKid(person,true);queueLifeSave()}}},{t:'Vazgeç'}]);
