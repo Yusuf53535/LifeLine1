@@ -357,6 +357,7 @@ nextYear=function(){
  if(wasMarried&&spouse&&!S.partner){
   settlePlayerDivorce();S.affair=null;
  }
+ if(S.jail>0||S.prisonYear===S.age)return result;
  if(S.partner&&S.affair){
   if(Number.isFinite(S.affair.pa))S.affair.pa+=S.age-age;
   if(Math.random()<.07+.04*(S.affair.exposure||0))announceAffairDiscovery(S.partner);

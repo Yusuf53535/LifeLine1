@@ -14,7 +14,7 @@ function nextYear(){
   if(S.dead)return;
   S.age++;
   const a=S.age;yr();advanceEconomy();
-  if(S.jail>0){S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
+  if(S.jail>0){S.prisonYear=a;for(const q of new Set(S.people||[]))if(!q.dead&&Number.isFinite(q.pa))q.pa++;S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
   if(advanceSeriousIllnesses())return;
   hardshipFollowUp();planYear();advanceAcademicStudy();
   // yaş etkileri
