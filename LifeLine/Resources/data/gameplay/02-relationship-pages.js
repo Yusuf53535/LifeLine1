@@ -151,8 +151,8 @@ function openRelationshipPerson(original) {
       }
       if (!S.married)
         rows.push(
-          action("💍", "Evlen", !adult || S.age < 20 ? "Evlenmek için 20 yaşında, partnerin de yetişkin olmalı" : TL(400000) + " · Kabul ihtimali ilişkinize bağlı", "marry", (p) => {
-            if (!adult || S.age < 20 || !marriageKinshipAllowed(p)) return;
+          action("💍", "Evlen", !adult || S.age < 18 ? "Evlenmek için 18 yaşında, partnerin de yetişkin olmalı" : TL(400000) + " · Kabul ihtimali ilişkinize bağlı", "marry", (p) => {
+            if (!adult || S.age < 18 || !marriageKinshipAllowed(p)) return;
             if (S.p < 400000)
               return modal("Evlen", "Düğün için yeterli paran yok.", [{ t: "Kapat", p: 1 }]);
             if (p.b < 60 && Math.random() >= Math.max(.05, cl(p.b) / 100)) {
@@ -160,7 +160,7 @@ function openRelationshipPerson(original) {
               return modal("Evlenme teklifi", p.n + " şu an evlenmeye hazır olmadığını söyledi.", [{ t: "Kapat", p: 1 }]);
             }
             offerMarriageTerms(life,p);
-          }, !adult || S.age < 20),
+          }, !adult || S.age < 18),
         );
       rows.push(
         action("💔", S.married?"Boşan":"İlişkiyi bitir", S.married?"Boşanma ve mal paylaşımı":"Ayrılmak istediğini söyle", "breakup", (p) =>
@@ -241,7 +241,7 @@ function offerMarriageTerms(life,partner,fee=400000){
  ]);
 }
 function finishMarriage(life,partner,protectedAssets,fee){
- if(S!==life||S.dead||S.partner!==partner||S.married||S.p<fee||S.age<20||relationshipAge(partner)<18||!marriageKinshipAllowed(partner))return;
+ if(S!==life||S.dead||S.partner!==partner||S.married||S.p<fee||S.age<18||relationshipAge(partner)<18||!marriageKinshipAllowed(partner))return;
  S.p-=fee;S.married=true;recordMarriageTerms(protectedAssets);
  partner.b=cl(partner.b+10);apply({m:10});
  line(partner.n+" ile evlendiniz. "+(protectedAssets?"Evlilik sözleşmesi kaydedildi.":"Standart mal paylaşımı seçildi."),"good");

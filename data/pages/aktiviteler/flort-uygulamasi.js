@@ -10,7 +10,7 @@ function datingState(){
 function datingPerson(p){return S.partner&&S.partner.from===p.id?S.partner:S.people.find(q=>q.id===p.id)||p}
 function datingAge(p){return p.pa+Math.max(0,S.age-p.createdAge)}
 function datingProfile(){
- const f=pickG(),pa=Math.max(18,Math.min(100,S.age+rnd(-6,6)));
+ const f=pickG(),pa=rnd(18,100);
  const p=Pn('Arkadaş',FN(f)+' '+SN(),f,pa,rnd(35,55));
  ensurePartnerPersonality(p);
  p.createdAge=S.age;p.city=LOC().city;p.appOrigin=true;
