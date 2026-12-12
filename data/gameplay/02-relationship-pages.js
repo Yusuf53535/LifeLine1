@@ -144,7 +144,7 @@ function openRelationshipPerson(original) {
           },
         ),
       );
-      if (adult && !family) {
+      if (adult && canOpenIntimacy(person)) {
         rows.push(action("❤️","Seviş","Korunma tercihini seç","love",p=>openAdultIntimacy(p)));
         if ((person.f??!S.f)===S.f&&person.b>=50)
           rows.push(action("👶","Evlat edin","Maliyet: "+TL(200000),"adopt",()=>openAdoption(),S.kidYear===S.age));
@@ -272,9 +272,15 @@ function endPlayerRelationship(){
  if(S.married)settlePlayerDivorce();
  S.partner=null;S.married=false;S.affair=null;
 }
+function canOpenIntimacy(person){
+ if(!person||person.dead||S.dead||S.age<18||relationshipAge(person)<18)return false;
+ if(allowedMarriageRelative(person))return S.married&&S.partner===person;
+ if(relationshipFamily(person)||!marriageKinshipAllowed(person))return false;
+ return S.partner===person||!!(S.partner&&S.people.includes(person)&&!person.enemy);
+}
 function openAdultIntimacy(person){
  const life=S,age=S.age;
- const valid=()=>S===life&&!S.dead&&S.age===age&&S.age>=18&&relationshipAge(person)>=18&&!person.dead&&!relationshipFamily(person)&&(S.partner===person||S.partner&&S.people.includes(person)&&!person.enemy);
+ const valid=()=>S===life&&S.age===age&&canOpenIntimacy(person);
  if(!valid())return;
  let answered=false;
  const choose=protectedChoice=>()=>{
