@@ -105,6 +105,17 @@ function fly(d){
 const yksCalc=()=>{if(ABR()){const s=cl(Math.round(S.gpa*.45+S.z*.35+S.tyt*.2));return{t:s,a:s,s}}const t=cl(S.z*.6+S.tyt*.6),a=cl(S.z*.5+S.ayt*.8);return{t,a,s:cl(Math.round(t*.3+a*.45+S.gpa*.25))}};
 const yks=()=>S.yksScore==null?0:S.yksScore;
 const parAvg=()=>{const p=(S.people||[]).filter(x=>!x.dead&&(x.role==="Anne"||x.role==="Baba"));return p.length?p.reduce((t,x)=>t+x.b,0)/p.length:50};
+function literatureDegreeName(country){
+ const language={
+  Türkiye:"Türk",ABD:"İngiliz",İngiltere:"İngiliz",Avustralya:"İngiliz","Yeni Zelanda":"İngiliz",
+  Almanya:"Alman",Avusturya:"Alman",Fransa:"Fransız",Japonya:"Japon",İtalya:"İtalyan",
+  İspanya:"İspanyol",Meksika:"İspanyol",Arjantin:"İspanyol",Kolombiya:"İspanyol",Şili:"İspanyol",Peru:"İspanyol",
+  Portekiz:"Portekiz",Brezilya:"Portekiz",Rusya:"Rus",Ukrayna:"Ukrayna",Çin:"Çin","Güney Kore":"Kore",
+  BAE:"Arap",Mısır:"Arap","Suudi Arabistan":"Arap",Katar:"Arap",Ürdün:"Arap",İran:"Fars",
+  Yunanistan:"Yunan",Hollanda:"Hollanda",Polonya:"Polonya",İsveç:"İsveç",Norveç:"Norveç",Danimarka:"Danimarka"
+ }[country];
+ return language?language+" Dili ve Edebiyatı":"Dil ve Edebiyat";
+}
 const DEPTS=[
 {id:"tip",n:"Tıp",y:85,d:"Doktor"},{id:"dis",n:"Diş Hekimliği",y:80,d:"Diş hekimi"},{id:"eczacilik",n:"Eczacılık",y:78,d:"Eczacı"},{id:"hukuk",n:"Hukuk",y:78,d:"Avukat"},
 {id:"bilgisayar",n:"Bilgisayar Mühendisliği",y:75,d:"Yazılımcı, veri analisti, mühendis"},{id:"elektrik",n:"Elektrik-Elektronik Müh.",y:70,d:"Yazılımcı, mühendis"},
@@ -117,7 +128,7 @@ const DEPTS=[
 {id:"polis",n:"Polis Akademisi",y:58,d:"Polis"},{id:"iktisat",n:"İktisat",y:58,d:"Ekonomist, bankacı, akademisyen"},{id:"biyoloji",n:"Biyoloji",y:55,d:"Biyolog, akademisyen, öğretmen"},
 {id:"beslenme",n:"Beslenme ve Diyetetik",y:55,d:"Diyetisyen"},{id:"ziraat",n:"Ziraat Mühendisliği",y:52,d:"Ziraat mühendisi"},{id:"spor",n:"Spor Bilimleri",y:50,d:"Antrenör"},
 {id:"ebelik",n:"Ebelik",y:44,d:"Ebe, hemşire"},{id:"turizm",n:"Turizm İşletmeciliği",y:42,d:"Otel müdürü"},{id:"tarih",n:"Tarih",y:40,d:"Müze uzmanı, akademisyen, öğretmen"},
-{id:"edebiyat",n:"Türk Dili ve Edebiyatı",y:40,d:"Editör, akademisyen, öğretmen"},{id:"sosyoloji",n:"Sosyoloji",y:40,d:"Sosyolog, akademisyen"},{id:"grafik",n:"Grafik Tasarım",y:40,d:"Grafik tasarımcı"},
+{id:"edebiyat",get n(){return literatureDegreeName(LOC().ctry)},y:40,d:"Editör, akademisyen, öğretmen"},{id:"sosyoloji",n:"Sosyoloji",y:40,d:"Sosyolog, akademisyen"},{id:"grafik",n:"Grafik Tasarım",y:40,d:"Grafik tasarımcı"},
 {id:"sinema",n:"Sinema ve Televizyon",y:35,d:"Film yönetmeni, grafik tasarımcı"},{id:"muzik",n:"Müzik",y:30,d:"Orkestra sanatçısı"},{id:"moda",n:"Moda Tasarımı",y:30,d:"Moda tasarımcısı"},
 {id:"sanat",n:"Güzel Sanatlar",y:0,d:"Rahat bir bölüm, mutluluk artar"}];
 
