@@ -34,7 +34,7 @@ function formerPartnerRows(person){
   if(Math.random()<Math.max(.05,Math.min(.85,.15+person.b/140+(relationshipTrust(person)-50)/200))){
    rememberRelationship(person,"reconcile","İlişkinize yeniden şans verdiniz.",10);
    person.formerRole=person.role;person.role="Arkadaş";
-   S.partner={n:person.n,f:person.f,pa:person.pa,b:cl(person.b),from:person.id,historyId:person.historyId,personalityTraits:ensurePartnerPersonality(person).slice(),personalityVersion:2};
+   S.partner={n:person.n,f:person.f,pa:person.pa,b:cl(person.b),from:person.id,historyId:person.historyId,kinshipRole:person.kinshipRole||null,personalityTraits:ensurePartnerPersonality(person).slice(),personalityVersion:2};
    S.married=false;person.b=S.partner.b;apply({m:7});
    line(person.n+" ile yeniden birlikte oldunuz. Yeniden evlenmek için ayrıca evlenme teklif edebilirsin.","good");
   }else{person.b=cl(person.b-6);line(person.n+" yeniden ilişkiye başlamaya hazır olmadığını söyledi.","bad")}

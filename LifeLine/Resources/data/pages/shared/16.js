@@ -224,7 +224,7 @@ function doKill(q,hit){
 }
 function pickTarget(hit){
   pgOpen(()=>{
-    const pool=[...(S.people||[]).filter(x=>!x.dead&&x.role!=="Oğul"&&x.role!=="Kız"),...S.cls.filter(x=>!x.dead&&!(S.people||[]).includes(x))];
+    const pool=murderTargetPool();
     const rows=pool.map(q=>({ic:pface(q),t:q.n,d:q.role+" · "+q.pa+" yaşında",f:()=>modal(q.n,hit?"Kiralık katil 500.000-1.000.000 ₺ istiyor. Devam edilsin mi?":"Bu geri dönüşü olmayan bir karar. Yakalanırsan uzun yıllar hapis yatarsın.",[{t:hit?"Katil tut":"Devam et",f:()=>doKill(q,hit)},{t:"Vazgeç",p:1}])}));
     if(S.partner)rows.unshift({ic:"💔",t:S.partner.n,d:S.married?"Eşin":"Sevgilin",f:()=>modal(S.partner.n,hit?"Kiralık katil 500.000-1.000.000 ₺ istiyor. Devam edilsin mi?":"Bu geri dönüşü olmayan bir karar.",[{t:hit?"Katil tut":"Devam et",f:()=>doKill({n:S.partner.n,role:S.married?"Eş":"Sevgili",partner:true},hit)},{t:"Vazgeç",p:1}])});
     return {title:hit?"KİRALIK KATİL":"HEDEF SEÇ",intro:'<div class="row cur"><span class="ic">⚠️</span><span class="tx"><b>Ağır sonuçlar</b><small>Hapis, mutluluk kaybı ve aile ilişkilerinde zarar</small></span></div>',rows};
@@ -285,3 +285,4 @@ function yearlyCost(nn){
 }
 
 const kidsU=()=>(S.people||[]).filter(x=>!x.dead&&(x.role==="Oğul"||x.role==="Kız")&&x.pa<18);
+
