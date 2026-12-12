@@ -22,8 +22,9 @@ function haveKid(P,opp){
     S.kidYear=S.age;S.p-=200000;
   }
   const f=Math.random()<.5,sn=S.name.split(" ")[1]||"",n=FN(f)+" "+sn;
-  const kq=Pn(f?"Kız":"Oğul",n,f?1:0,0,85);kq.par=P.n;kq.parF=pfOf(P);S.people.push(kq);
+  const kq=Pn(f?"Kız":"Oğul",n,f?1:0,0,85);kq.par=P.n;kq.parF=pfOf(P);kq.biologicalParentsRelated=!!(opp&&allowedMarriageRelative(P));if(opp)assignBirthSupport(kq,P);S.people.push(kq);
   P.b=cl(P.b+10);apply({m:12});
   line((opp?n+" dünyaya geldi!":n+" ailene katıldı!")+" ("+(f?"Kızın":"Oğlun")+") (+12 mutluluk, -"+TL(opp?30000:200000)+")","gold");
   render();nameKid(kq,opp);
 }
+

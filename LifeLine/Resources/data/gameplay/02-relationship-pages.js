@@ -13,7 +13,7 @@ function relationshipAge(person, fallback) {
 }
 function relationshipFamily(person) {
   return /Anne|Baba|kardeş|Oğul|Kız|Yeğen|Kuzen|Dede|Nine|Büyükanne|Büyükbaba|Amca|Teyze|Hala|Dayı/i.test(
-    person.role || "",
+    person.kinshipRole || person.role || "",
   );
 }
 function requestRelationshipMoney(person) {
@@ -79,7 +79,7 @@ function openRelationshipPerson(original) {
       role = partner ? (S.married ? "Eşin" : "Sevgilin") : person.enemy?"Düşman":person.role || "Tanıdığın";
     const bond = cl(person.b || 0),
       face = pface({ pa: age, f: person.f, dead: person.dead });
-    const intro='<section class="relationship-profile"><span class="relationship-avatar">'+face+'</span><div class="relationship-profile-info"><strong>'+esc(person.n)+'</strong><div class="relationship-detail"><span aria-hidden="true">♡</span><span>'+esc(role)+' · '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</span></div><div class="relationship-detail relationship-detail-job"><span aria-hidden="true">💼</span><span>'+esc(typeof pjob==="function"?pjob(person):"")+'</span></div><div class="relationship-bond-box"><span>İlişki</span><div class="relationship-bond-track"><i style="width:'+bond+'%"></i></div><b>'+bond+'%</b></div></div></section>'+((partner||person.personalityTraits)&&typeof partnerPersonalityHtml==='function'?partnerPersonalityHtml(person):'');
+    const intro='<section class="relationship-profile"><span class="relationship-avatar">'+face+'</span><div class="relationship-profile-info"><strong>'+esc(person.n)+'</strong><div class="relationship-detail"><span aria-hidden="true">♡</span><span>'+esc(role)+' · '+age+' yaşında'+(person.dead?' · Vefat etti':'')+'</span></div><div class="relationship-detail relationship-detail-job"><span aria-hidden="true">💼</span><span>'+esc(typeof pjob==="function"?pjob(person):"")+'</span></div><div class="relationship-bond-box"><span>İlişki</span><div class="relationship-bond-track"><i style="width:'+bond+'%"></i></div><b>'+bond+'%</b></div></div></section>'+(typeof childSupportHtml==='function'?childSupportHtml(person):'')+((partner||person.personalityTraits)&&typeof partnerPersonalityHtml==='function'?partnerPersonalityHtml(person):'');
     if (person.dead) return { title: "KİŞİ", intro, rows: [] };
     const rows = [
       action("💬", "Sohbet et", "İlişkinizi güçlendir", "chat", (p) => {
@@ -113,6 +113,7 @@ function openRelationshipPerson(original) {
           line(p.n + " için hediye aldın. (-" + TL(cost) + ")", "good");
         }),
       );
+    if(typeof kinshipAndSupportRows==='function')rows.push(...kinshipAndSupportRows(person,partner));
     if (!partner && !person.historyId && (!family || /^(kuzen|uzak akraba|uzak kuzen)$/i.test((person.role||"").trim())) && datingAgeAllowed(S.age,age))
       rows.push(
         action(
@@ -151,7 +152,7 @@ function openRelationshipPerson(original) {
       if (!S.married)
         rows.push(
           action("💍", "Evlen", !adult || S.age < 20 ? "Evlenmek için 20 yaşında, partnerin de yetişkin olmalı" : TL(400000) + " · Kabul ihtimali ilişkinize bağlı", "marry", (p) => {
-            if (!adult || S.age < 20) return;
+            if (!adult || S.age < 20 || !marriageKinshipAllowed(p)) return;
             if (S.p < 400000)
               return modal("Evlen", "Düğün için yeterli paran yok.", [{ t: "Kapat", p: 1 }]);
             if (p.b < 60 && Math.random() >= Math.max(.05, cl(p.b) / 100)) {
@@ -240,7 +241,7 @@ function offerMarriageTerms(life,partner,fee=400000){
  ]);
 }
 function finishMarriage(life,partner,protectedAssets,fee){
- if(S!==life||S.dead||S.partner!==partner||S.married||S.p<fee)return;
+ if(S!==life||S.dead||S.partner!==partner||S.married||S.p<fee||S.age<20||relationshipAge(partner)<18||!marriageKinshipAllowed(partner))return;
  S.p-=fee;S.married=true;recordMarriageTerms(protectedAssets);
  partner.b=cl(partner.b+10);apply({m:10});
  line(partner.n+" ile evlendiniz. "+(protectedAssets?"Evlilik sözleşmesi kaydedildi.":"Standart mal paylaşımı seçildi."),"good");

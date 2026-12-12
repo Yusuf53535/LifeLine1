@@ -1,0 +1,23 @@
+const vm=require('node:vm'),{loadGame,root}=require('./check-game-data.cjs');
+const {context}=loadGame(root,true);
+vm.runInContext(`(()=>{
+ const assert=(v,m)=>{if(!v)throw Error(m)};
+ S={name:'Test Kişi',age:25,p:1000000,people:[],cls:[],f:0,orient:'straight',m:50,h:80,g:60,z:60,home:'Türkiye',city:'Bursa',assets:[],seen:[],once:[]};
+ queueLifeSave=()=>{};render=()=>{};pgDraw=()=>{};drawRel=()=>{};line=()=>{};
+ ensureCousins();assert(S.people.length===2,'Kuzenler eklenir');ensureCousins();assert(S.people.length===2,'Kuzenler çoğalmaz');
+ const q=S.people[0];q.pa=24;q.f=1;q.b=80;
+ assert(romanceKinshipAllowed(q),'Yetişkin kuzen');S.age=17;assert(!romanceKinshipAllowed(q),'Çocuk kuzenle ilişki açılmaz');S.age=25;
+ assert(!marriageKinshipAllowed({role:'Anne'}),'Yakın aile kapsam dışı');
+ let buttons;modal=(t,d,b)=>{buttons=b};proposeRelativeMarriage(q);assert(!S.partner,'Karar öncesi ilişki değişmez');buttons[0].f();assert(S.married&&S.partner.kinshipRole==='Kuzen','Evlilik ve akrabalık korunur');
+ assert(relationshipFamily(S.partner),'Akrabalık kaybolmaz');
+ const roll=Math.random;Math.random=()=>0;
+ const child={n:'Çocuk',role:'Kız',pa:0,b:80};assignBirthSupport(child,S.partner);assert(child.disability,'Doğumda durum atanır');const stored=JSON.stringify(child.disability);assignBirthSupport(child,{});assert(JSON.stringify(child.disability)===stored,'Tekrar zar atılmaz');
+ assert(birthSupportChance(S.partner)>birthSupportChance({role:'Arkadaş'}),'Akraba ebeveynlerde oyun ihtimali artar');
+ assert(childSupportHtml(child).includes('erişilebilirlik'),'Çocuk kartı');
+ const ex=archiveFormerPartner(S.partner,true);S.partner=null;S.married=false;
+ const dead=Pn('Eski sevgili','Ölü Test',1,30,20);dead.dead=true;dead.historyId=99;S.formerPartners.push(dead);
+ const second=Pn('Eski sevgili','Eski Test',1,26,45);second.historyId=100;S.formerPartners.push(second);
+ const targets=murderTargetPool();assert(targets.includes(ex)&&targets.includes(second),'Eski eş ve sevgili hedeflerde');assert(!targets.includes(dead),'Ölü hedef yok');assert(new Set(targets.map(p=>p.id)).size===targets.length,'Tek hedef kaydı');
+ Math.random=roll;
+})()`,context);
+console.log('Yetişkin akrabalık, evlilik, doğum kaydı ve eski partner listeleri geçti.');
