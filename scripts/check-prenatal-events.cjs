@@ -1,0 +1,25 @@
+const vm=require('node:vm'),{loadGame,root}=require('./check-game-data.cjs');
+const {context}=loadGame(root,true);
+vm.runInContext(`(()=>{
+ const assert=(v,m)=>{if(!v)throw Error(m)};
+ const events=EV.filter(e=>e.childSupportEvent);assert(events.length===50,'Tam 50 olay');assert(new Set(events.map(e=>e.t)).size===50,'Benzersiz başlıklar');
+ assert(events.every(e=>!EV.some(other=>other!==e&&other.t===e.t)),'Eski olayla başlık çakışmaz');
+ S={name:'Test Kişi',age:30,p:100000,m:50,h:80,g:50,z:50,f:1,home:'Türkiye',city:'Bursa',assets:[],people:[],cls:[],seen:[],once:[]};
+ render=()=>{};queueLifeSave=()=>{};line=()=>{};modal=()=>{};nameKid=()=>{};
+ const p={n:'Partner Test',id:20,f:0,pa:30,b:50};S.partner=p;
+ const child={id:200,n:'Yeni Test',role:'Kız',pa:0,b:85,f:1,disability:{id:'hearing',congenital:true,supportYears:[]}};
+ beginPrenatalReview(child,p);const id=S.pendingPregnancy.id;
+ assert(!S.people.length,'Doğum öncesi aileye çocuk eklenmez');
+ S=JSON.parse(JSON.stringify(S));assert(S.pendingPregnancy.id===id,'Karar kayıtta kalır');
+ assert(endPrenatalPregnancy(id),'Sonlandırma');assert(!S.people.length&&!S.pendingPregnancy,'Sonlandırılan gebelik çocuk oluşturmaz');assert(!completePrenatalPregnancy(id),'Eski buton doğum yapamaz');
+ beginPrenatalReview({...child,id:201},S.partner);const continuedId=S.pendingPregnancy.id;
+ assert(completePrenatalPregnancy(continuedId),'Sürdürme doğumla sonuçlanır');assert(S.people.length===1&&S.people[0].disability.id==='hearing','Doğumda kayıt korunur');assert(!completePrenatalPregnancy(continuedId),'Çift doğum olmaz');
+ const born=S.people[0];born.pa=8;
+ assert(childSupportEventTargets('hearing').includes(born),'İşitme olayı');assert(!childSupportEventTargets('vision').length,'Alakasız özellik engellenir');assert(childSupportEventTargets('school').includes(born),'Okul yaş koşulu');assert(!childSupportEventTargets('adult').length,'Yetişkin olay sınırı');
+ const event=events.find(e=>e.supportTarget==='hearing');event.d();const before=born.b;event.c[0].run();assert(born.b>before,'Seçim bağa işler');const after=born.b;event.c[0].run();assert(born.b===after,'Çift seçim engeli');
+ born.dead=true;assert(events.every(e=>!e.f()),'Hayatta çocuk gerektirir');
+ S.people=[];S.kidYear=null;const random=Math.random;Math.random=()=>0;
+ haveKid(S.partner,true);assert(S.pendingPregnancy&&!S.people.length,'Gerçek doğum yolu değerlendirmeyi açar');const pending=S.pendingPregnancy;assert(pending.child.birthSupportChecked,'Durum yalnız bir kez atanır');
+ const age=S.age;nextYear();assert(S.age===age,'Bekleyen karar yıllarca ertelenemez');S.pendingPregnancy.consent=false;assert(!endPrenatalPregnancy(S.pendingPregnancy.id),'Partnerin onayı gerekir');Math.random=random;
+})()`,context);
+console.log('Doğum öncesi karar, kayıt, sonlandırma, doğum ve 50 olayın koşulları geçti.');

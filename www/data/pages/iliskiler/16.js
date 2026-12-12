@@ -9,6 +9,8 @@ function orientMenu(){
 }
 
 function haveKid(P,opp){
+  if(S.pendingPregnancy)return openPrenatalReview();
+  if(opp&&(S.age<18||relationshipAge(P)<18))return;
   if((S.people||[]).filter(x=>!x.dead&&(x.role==="Oğul"||x.role==="Kız")).length>=5){line("Zaten kalabalık bir ailen var, daha fazla çocuğa bakamazsın.","bad");return}
   if(S.kidYear===S.age){line("Bu yıl zaten denedin, gelecek yıl tekrar dene.","bad");return}
   if(opp){
@@ -22,7 +24,7 @@ function haveKid(P,opp){
     S.kidYear=S.age;S.p-=200000;
   }
   const f=Math.random()<.5,sn=S.name.split(" ")[1]||"",n=FN(f)+" "+sn;
-  const kq=Pn(f?"Kız":"Oğul",n,f?1:0,0,85);kq.par=P.n;kq.parF=pfOf(P);kq.biologicalParentsRelated=!!(opp&&allowedMarriageRelative(P));if(opp)assignBirthSupport(kq,P);S.people.push(kq);
+  const kq=Pn(f?"Kız":"Oğul",n,f?1:0,0,85);kq.par=P.n;kq.parF=pfOf(P);kq.biologicalParentsRelated=!!(opp&&allowedMarriageRelative(P));if(opp){assignBirthSupport(kq,P);beginPrenatalReview(kq,P);return}S.people.push(kq);
   P.b=cl(P.b+10);apply({m:12});
   line((opp?n+" dünyaya geldi!":n+" ailene katıldı!")+" ("+(f?"Kızın":"Oğlun")+") (+12 mutluluk, -"+TL(opp?30000:200000)+")","gold");
   render();nameKid(kq,opp);
