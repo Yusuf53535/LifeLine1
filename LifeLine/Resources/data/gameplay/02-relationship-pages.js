@@ -274,7 +274,7 @@ function endPlayerRelationship(){
 }
 function canOpenIntimacy(person){
  if(!person||person.dead||S.dead||S.age<18||relationshipAge(person)<18)return false;
- if(allowedMarriageRelative(person))return S.married&&S.partner===person;
+ if(allowedMarriageRelative(person))return S.partner===person;
  if(relationshipFamily(person)||!marriageKinshipAllowed(person))return false;
  return S.partner===person||!!(S.partner&&S.people.includes(person)&&!person.enemy);
 }
