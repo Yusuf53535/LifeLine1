@@ -32,10 +32,8 @@ function drawRel(){
   if(S.partner)h+=sec(S.married?"Eş":"Sevgili")+row("partner",((S.partner.f===undefined?!S.f:S.partner.f)?"👩":"👨"),S.partner.n,S.married?"Eş":"Sevgili","",S.partner.b);
   const fam=live.filter(x=>["Anne","Baba","Kız kardeş","Erkek kardeş","Üvey kardeş"].includes(x.role));
   if(fam.length)h+=sec("Aile")+fam.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
-  const ext=live.filter(x=>["Büyükanne","Büyükbaba","Teyze","Dayı","Hala","Amca","Gelin","Damat"].includes(x.role)&&S.partner?.from!==x.id);
+  const ext=live.filter(x=>["Büyükanne","Büyükbaba","Teyze","Dayı","Hala","Amca","Gelin","Damat","Kuzen","Uzak kuzen","Uzak akraba"].includes(x.role)&&S.partner?.from!==x.id);
   if(ext.length)h+=sec("Geniş aile")+ext.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
-  const cousins=live.filter(x=>["Kuzen","Uzak kuzen","Uzak akraba"].includes(x.role)&&S.partner?.from!==x.id);
-  if(cousins.length)h+=sec("Kuzenler ve uzak akrabalar")+cousins.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
   const fr=live.filter(x=>/arkadaş/i.test(x.role)&&!/kardeş/.test(x.role));
   if(fr.length)h+=sec("Arkadaşlar")+fr.map(x=>row("p"+x.id,pface(x),x.n,x.role,"",x.b)).join("");
   const ex=live.filter(x=>/^(Eski eş|Eski sevgili)$/.test(x.role)&&S.partner?.from!==x.id);
