@@ -8,9 +8,20 @@ function datingState(){
  return d;
 }
 function datingPerson(p){return S.partner&&S.partner.from===p.id?S.partner:S.people.find(q=>q.id===p.id)||p}
-function datingAge(p){return p.pa+Math.max(0,S.age-p.createdAge)}
+function datingAge(p){
+ const current=datingPerson(p);
+ if((current!==p||S.people.includes(p))&&Number.isFinite(current.pa))return current.pa;
+ return p.pa+Math.max(0,S.age-(p.createdAge??S.age));
+}
+function datingProfileAge(){
+ const age=Math.min(100,Math.max(18,S.age));
+ const slot=datingState().swipes%4;
+ if(slot===0)return age;
+ if(slot===1)return rnd(Math.max(18,age-3),Math.min(100,age+3));
+ return rnd(18,100);
+}
 function datingProfile(){
- const f=pickG(),pa=rnd(18,100);
+ const f=pickG(),pa=datingProfileAge();
  const p=Pn('Arkadaş',FN(f)+' '+SN(),f,pa,rnd(35,55));
  ensurePartnerPersonality(p);
  p.createdAge=S.age;p.city=LOC().city;p.appOrigin=true;

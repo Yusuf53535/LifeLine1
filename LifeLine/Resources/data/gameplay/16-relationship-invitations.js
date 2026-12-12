@@ -27,6 +27,7 @@ function pickFriendshipEvent(p){
 }
 // Yakınlar da etkileşim başlatır; otomatik arkadaş eklenmez.
 function annualRelationshipInvitation(){
+ if(S.jail>0||S.prisonYear===S.age)return;
  if(Math.random()>=.45||!annualLifeFlag('relationship-invitation'))return;
  const friends=(S.people||[]).filter(p=>!p.dead&&(/arkadaş/i.test(p.role)||p.friend)&&friendshipEventOptions(p).length>0),family=(S.people||[]).filter(p=>!p.dead&&relationshipFamily(p));
  const candidates=[];
@@ -90,7 +91,7 @@ function annualIndependentFamily(){
 const nextYearBeforeIndependentFamily=nextYear;
 nextYear=function(){
  const life=S,age=S?.age,result=nextYearBeforeIndependentFamily();
- if(S===life&&S&&!S.dead&&S.age>age){annualIndependentFamily();render();pgDraw()}
+ if(S===life&&S&&!S.dead&&S.age>age&&!S.jail&&S.prisonYear!==S.age){annualIndependentFamily();render();pgDraw()}
  return result;
 };
 $('next').onclick=nextYear;
