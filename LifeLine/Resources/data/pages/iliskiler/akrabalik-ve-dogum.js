@@ -14,6 +14,7 @@ function allowedMarriageRelative(person){return /^(Kuzen|Uzak kuzen|Uzak akraba)
 function marriageKinshipAllowed(person){return !relationshipFamily({...person,kinshipRole:relativeMarriageRole(person)})||allowedMarriageRelative(person)}
 function romanceKinshipAllowed(person){
  if(!marriageKinshipAllowed(person))return false;
+ if(/^Kuzen$/i.test(relativeMarriageRole(person)))return datingAgeAllowed(S.age,relationshipAge(person));
  return !allowedMarriageRelative(person)||(S.age>=18&&relationshipAge(person)>=18);
 }
 function ensureCousins(){

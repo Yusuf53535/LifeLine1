@@ -6,8 +6,9 @@ vm.runInContext(`(()=>{
  queueLifeSave=()=>{};render=()=>{};pgDraw=()=>{};drawRel=()=>{};line=()=>{};
  ensureCousins();assert(S.people.length===2,'Kuzenler eklenir');ensureCousins();assert(S.people.length===2,'Kuzenler çoğalmaz');
  const q=S.people[0];q.pa=24;q.f=1;q.b=80;
- assert(romanceKinshipAllowed(q),'Yetişkin kuzen');S.age=17;assert(!romanceKinshipAllowed(q),'Çocuk kuzenle ilişki açılmaz');S.age=25;
+ assert(romanceKinshipAllowed(q),'Yetişkin kuzen');S.age=17;assert(!romanceKinshipAllowed(q),'Yetişkin ve reşit olmayan eşleşmez');S.age=25;
  assert(!marriageKinshipAllowed({role:'Anne'}),'Yakın aile kapsam dışı');
+ S.age=15;q.pa=13;assert(romanceKinshipAllowed(q),'Akran kuzen');S.partner=q;assert(!canOpenIntimacy(q),'18 yaş sınırı');q.pa=18;assert(!romanceKinshipAllowed(q)&&!canOpenIntimacy(q),'Karma yaş');S.age=18;assert(canOpenIntimacy(q),'Evli olmayan yetişkin partner');S.partner=null;assert(!canOpenIntimacy(q),'Partner zorunlu');S.age=25;q.pa=24;
  let buttons;modal=(t,d,b)=>{buttons=b};proposeRelativeMarriage(q);assert(!S.partner,'Karar öncesi ilişki değişmez');buttons[0].f();assert(S.married&&S.partner.kinshipRole==='Kuzen','Evlilik ve akrabalık korunur');
  assert(relationshipFamily(S.partner),'Akrabalık kaybolmaz');
  const roll=Math.random;Math.random=()=>0;
