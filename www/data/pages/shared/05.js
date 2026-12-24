@@ -71,6 +71,8 @@ function nextYear(){
     const event=rare.length&&Math.random()<.006?R(rare):stories.length&&Math.random()<.09?R(stories):candidates.length&&Math.random()<.44?R(candidates):null;
     if(event){S.lastRandomEventAge=a;choose(event);return}
   }
+  const hobbyEvents=fresh.filter(e=>e.hobbyEvent);
+  if(hobbyEvents.length&&Math.random()<.35){S.lastRandomEventAge=a;choose(R(hobbyEvents));return}
   line(R(["Sakin bir yıl geçirdin.","Hayat olağan akışında.","Bu yıl pek bir şey olmadı.","Günler birbirini kovaladı."]));
   check();
 }
