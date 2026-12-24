@@ -1025,12 +1025,66 @@ function fluentModalCategory(title){
   if(/ilişki|sevgili|arkadaş|evlen|aile/i.test(title))return "people";
   return "event";
 }
+const resultEmojiRules=[
+ [/grip|nezle|ateşlen|öksür|soğuk algın/, '🤒'],
+ [/doktor|hastane|muayene|teşhis|sağlık|hastal|ameliyat|sakat|tedavi/, '🩺'],
+ [/ilaç|reçete/, '💊'],
+ [/evlen|düğün|nişan|evlilik/, '💍'],
+ [/ayrıl|boşan|aldat|ihanet|kalp kır/, '💔'],
+ [/aşk|romantik|flört|sevgili|randevu|öpücük/, '💘'],
+ [/bebek|hamile|gebelik|doğum|evlat edin/, '👶'],
+ [/dost|arkadaş|komşu|buluşma/, '🤝'],
+ [/aile|kardeş|çocuk|kuzen|akraba|annen|baban/, '🏡'],
+ [/sınav|karne|yks|ödev|ders|kitap/, '📚'],
+ [/okul|üniversite|mezun|öğrenci|diploma/, '🎓'],
+ [/maaş|ikramiye|para|borç|ödeme|bütçe|banka|kredi|miras|fatura|kazanç/, '💰'],
+ [/borsa|hisse|yatırım|kripto/, '📈'],
+ [/işletme|şirket|müşteri|tedarik|mağaza/, '🏪'],
+ [/iş |işe|işten|mesai|terfi|patron|müdür|kariyer|ofis/, '💼'],
+ [/futbol|maç|stadyum|gol |transfer|antrenör/, '⚽'],
+ [/kupa|yarış|şampiyon|ödül|madalya/, '🏆'],
+ [/hapis|cezaev|polis|suç|tutuk|hırsız/, '🚔'],
+ [/mahkeme|dava|avukat|hakim|adalet/, '⚖️'],
+ [/kumar|bahis|rulet|casino/, '🎰'],
+ [/araba|otomobil|trafik|ehliyet|araç/, '🚗'],
+ [/uçak|gezi|seyahat|yolculuk|tatil|göç/, '✈️'],
+ [/radyo|mikrofon|konser|şarkı|müzik/, '🎤'],
+ [/film|sinema|oyunculuk|kamera/, '🎬'],
+ [/sosyal medya|takipçi|paylaşım|internet|telefon|mesaj/, '📱'],
+ [/şöhret|ünlü|hayran|sahne/, '🌟'],
+ [/yemek|çorba|mutfak|börek|aşçı/, '🍲'],
+ [/kedi|köpek|hayvan/, '🐾'],
+ [/tablo|galeri|resim|sanat/, '🎨'],
+ [/bavul|valiz/, '🧳'],
+ [/paket|kargo/, '📦'],
+ [/evin|emlak|kira|daire|konut|taşınma/, '🏠']
+];
+function resultHeadingEmoji(title,text){
+ const subject=title.replace(/^Sonuç\s*·\s*/i,'');
+ for(const value of [subject,text]){
+  const lower=String(value||'').toLocaleLowerCase('tr-TR');
+  const match=resultEmojiRules.find(([pattern])=>pattern.test(lower));
+  if(match)return match[1];
+ }
+ const neutral=['🎲','✨','🧩','📌','🎭','💫','💡','🔎'];
+ let hash=0;
+ for(const ch of subject)hash=(hash*31+ch.codePointAt(0))>>>0;
+ return neutral[hash%neutral.length];
+}
+function resultHeadingIcon(title,text){
+ const icon=document.createElement('span');
+ icon.setAttribute('aria-hidden','true');
+ icon.style.cssText='display:inline-block;font-size:23px;line-height:1;vertical-align:middle';
+ icon.textContent=resultHeadingEmoji(title,text);
+ return icon;
+}
 const modalBeforeFluentIcons=modal;
 modal=function(title,text,buttons){
   const result=modalBeforeFluentIcons(title,text,buttons);
   const heading=$("sheet").querySelector("h2");
   if(heading){
-    const icon=fluentIcon(fluentModalCategory(title),28);
+    const icon=/^(Sonuç\s*·|Olay sonucu|Kararının sonucu|Aranızda geçenler|İlişki sonucu|İşlem sonucu)/i.test(title)
+      ?resultHeadingIcon(title,text):fluentIcon(fluentModalCategory(title),28);
     icon.style.marginInlineEnd="8px";
     heading.prepend(icon);
   }
