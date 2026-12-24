@@ -37,7 +37,7 @@ function naturalResultText(text){return String(text||'').replace(/\s*\(([^()]*)\
  return parts.every(part=>/^[+−-]?\d[\d.]*\s*(?:%\s*)?(?:mutluluk|sağlık|zekâ|zeka|görünüm|bağ|ilişki|stres|performans|şöhret|itibar)(?:\s|$)/i.test(part.trim())||/^(?:bağ|ilişki) (?:azaldı|arttı)$/i.test(part.trim()))?'':whole;
 }).trim()}
 function naturalResultTitle(title){
- const names={'İşlem sonucu':'Hayatından bir an','İlişki sonucu':'Aranızda geçenler','Tanışma sonucu':'Yeni bir tanışma','Olay sonucu':'Hayatından bir an'};
+ const names={'İşlem sonucu':'Hayatından bir an','İlişki sonucu':'Aranızda geçenler','Tanışma sonucu':'Yeni bir tanışma','Olay sonucu':'Kararının sonucu'};
  return names[title]||String(title).replace(/ sonucu$/,'');
 }
 // Keep prices and warnings while removing numeric stat previews from choice captions.

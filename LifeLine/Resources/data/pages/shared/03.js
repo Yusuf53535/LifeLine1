@@ -43,16 +43,13 @@ function eventAllowedForAge(ev,age){
 }
 function choose(ev){
   if(!eventAllowedForAge(ev,S.age))return;
+  const life=S,age=S.age;let answered=false;
   S.seen.push(ev.t);if(S.seen.length>10)S.seen.shift();
   (S.eventLastAge??={})[ev.t]=S.age;
   if(ev.once)S.once.push(ev.t);
   modal(ev.t,typeof ev.d==="function"?ev.d():ev.d,ev.c.map(c=>({t:c.t,sub:c.w?(ev.hideOdds?"":"Sonuç değişebilir"):(ev.hideOdds?"":(c.fx?fxTxt(c.fx):"")),f:()=>{
-    let fx=c.fx||{},m=c.m;
-    if(c.w){const p=typeof c.w[0]==="function"?c.w[0]():c.w[0];if(Math.random()<p){m=c.w[1];fx=c.w[2]}}
-    apply(fx);
-    const tx=fxTxt(fx);
-    line(m+(tx?" ("+tx+")":""),(fx.h<0||fx.m<0||fx.p<0)?"bad":"good");
-    if(c.uni)S.uni=true;
-    if(c.run)c.run();
-    render();check();}})));
+    if(answered||life!==S||S.dead||S.age!==age)return;
+    answered=true;
+    resolveLifeEvent(ev,c);
+  }})));
 }
