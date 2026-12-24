@@ -58,6 +58,8 @@ function nextYear(){
   const forced=pool.find(e=>e.a[0]===e.a[1]);
   render();
   if(forced){choose(forced);return}
+  const follow=nextStoryReturn();
+  if(follow){S.lastRandomEventAge=a;choose(follow);return}
   if(S.partner&&a>=18&&Math.random()<cheatP()){choose(cheatEv());return}
   const yearsSinceEvent=a-(S.lastRandomEventAge??-Infinity);
   if(fresh.length&&yearsSinceEvent>=2){
@@ -65,7 +67,8 @@ function nextYear(){
     const ordinary=fresh.filter(event=>!event.rareLifeRisk);
     const setbacks=ordinary.filter(e=>e.hardship),regular=ordinary.filter(e=>!e.hardship);
     const candidates=setbacks.length&&(!regular.length||Math.random()<.32)?setbacks:regular;
-    const event=rare.length&&Math.random()<.006?R(rare):candidates.length&&Math.random()<.44?R(candidates):null;
+    const stories=fresh.filter(e=>e.storyStart);
+    const event=rare.length&&Math.random()<.006?R(rare):stories.length&&Math.random()<.09?R(stories):candidates.length&&Math.random()<.44?R(candidates):null;
     if(event){S.lastRandomEventAge=a;choose(event);return}
   }
   line(R(["Sakin bir yıl geçirdin.","Hayat olağan akışında.","Bu yıl pek bir şey olmadı.","Günler birbirini kovaladı."]));
