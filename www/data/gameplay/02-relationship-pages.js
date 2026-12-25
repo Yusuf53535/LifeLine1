@@ -208,7 +208,7 @@ function openRelationshipPerson(original) {
           else makeLifeEnemy(p);
         }));
     }
-    rows.push(...socialLifeRows(original),...relationshipMemoryRows(original),...parentingRows(original),...formerPartnerRows(original),...staffRelationshipRows(original));
+    rows.push(...friendClues(original),...socialLifeRows(original),...relationshipMemoryRows(original),...parentingRows(original),...formerPartnerRows(original),...staffRelationshipRows(original));
     return { title: "KİŞİ", intro, rows };
   });
 }
@@ -291,7 +291,8 @@ function openAdultIntimacy(person){
   }
   if(person!==S.partner){
    const exposure=S.affair?.sourceId===person.id?S.affair.exposure||0:0;
-   S.affair={n:person.n,pa:relationshipAge(person),sourceId:person.id,exposure:Math.min(4,exposure+1)};
+   const previous=S.affair?.sourceId===person.id&&S.affair?.withPartner===S.partner?.n?S.affair:null;
+   S.affair={...previous,since:previous?.since??S.age,withPartner:S.partner?.n,n:person.n,pa:relationshipAge(person),sourceId:person.id,exposure:Math.min(4,exposure+1)};
   }
   person.b=cl(person.b+5);apply({m:4});
   line(person.n+" ile yakınlaştın.","good");
@@ -304,6 +305,7 @@ function openAdultIntimacy(person){
 }
 function announceAffairDiscovery(spouse){
  const affair=S.affair,life=S,married=S.married,label=married?"Eşin":"Sevgilin";
+ if(spouse&&affair)affair.exposed=true;
  if(spouse&&affair)rememberRelationship(spouse,"betrayal","Gizli ilişkin ortaya çıktı.",-25);
  if(!spouse||!affair)return;
  queueLifeChoice(label+" gizli ilişkiyi öğrendi",spouse.n+" ile konuşman gerekiyor. Gizli ilişkiniz ortaya çıktı.",[

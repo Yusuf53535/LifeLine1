@@ -63,7 +63,7 @@ function nextYear(){
   if(follow){S.lastRandomEventAge=a;choose(follow);return}
   if(S.partner&&a>=18&&Math.random()<cheatP()){choose(cheatEv());return}
   const yearsSinceEvent=a-(S.lastRandomEventAge??-Infinity);
-  const turning=longTermScene(yearsSinceEvent);
+  const turning=longTermScene(yearsSinceEvent)||socialTurningPoint(yearsSinceEvent);
   if(turning){S.lastRandomEventAge=a;choose(turning);return}
   if(fresh.length&&yearsSinceEvent>=2){
     const diagnosis=fresh.find(e=>e.diagnosisEvent);

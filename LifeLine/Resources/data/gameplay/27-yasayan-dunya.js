@@ -8,7 +8,9 @@ function friendYear(){
  S.socialTick=S.age;
  const news=[],needs=[];
  for(const q of S.people||[]){
-  if(!lifeFriend(q)||q.pa<18)continue;
+  if(!lifeFriend(q))continue;
+  if(S.age>=12&&q.pa>=12)observeFriend(q);
+  if(q.pa<18)continue;
   const f=q.friendStoryData??={wealth:1,history:[]};
   if(f.request?.age<S.age)delete f.request;
   const roll=Math.random();
@@ -23,7 +25,7 @@ function friendYear(){
    f.wealth--;msg=f.wealth?'Birikiminin bir kısmını kaybetti.':'İşini kaybetti ve geçim sıkıntısına düştü.';
   }
   if(msg){f.history.unshift(q.pa+' yaş · '+msg);f.history.length=Math.min(4,f.history.length);news.push(q.n+' (arkadaşın) '+msg)}
-  if(f.wealth===0&&q.b>=30&&S.age>=18&&!S.jail&&S.age-(f.asked??-10)>=4)needs.push(q);
+  if(!q.friendPattern?.distance&&f.wealth===0&&q.b>=30&&S.age>=18&&!S.jail&&S.age-(f.asked??-10)>=4)needs.push(q);
  }
  if(needs.length&&Math.random()<.45){
   const q=R(needs),f=q.friendStoryData;
