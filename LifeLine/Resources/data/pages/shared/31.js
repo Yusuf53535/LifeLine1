@@ -27,9 +27,8 @@ bizYear=function(b){
   const cogs=Math.round(rev*cg*(1+(md.exp||0))),fixed=Math.round(b.inv*(.105+.065*(b.br-1))),pay=staffPayroll,
     adc=b.ad?Math.round(b.inv*.03):0,ins=b.ins?Math.round(b.inv*.015):0,intr=Math.round(b.loan*countryEconomy(S.home||"Türkiye").loanRate);
   let extra=0;const r=Math.random();
-  if(r<.07){extra=Math.round(b.inv*.05);line(L8("Vergi denetiminde ceza yedin. (-","You were fined in a tax audit. (-")+TL(extra)+")","bad")}
-  else if(r<.12){extra=Math.round(b.inv*.06*(b.ins?.2:1));line((b.ins?L8("İşyerinde hasar oldu, sigorta büyük kısmını karşıladı. (-","There was damage; insurance covered most of it. (-"):L8("İşyerinde hasar oldu, tamirat gerekti. (-","There was damage and repairs were needed. (-"))+TL(extra)+")",b.ins?"":"bad")}
-  else if(r<.2){const g=Math.round(rev*.15);rev+=g;line(L8("Büyük bir sipariş aldın! (+","You landed a big order! (+")+TL(g)+")","gold")}
+  if(r>=.07&&r<.12){extra=Math.round(b.inv*.06*(b.ins?.2:1));line((b.ins?L8("İşyerinde hasar oldu, sigorta büyük kısmını karşıladı. (-","There was damage; insurance covered most of it. (-"):L8("İşyerinde hasar oldu, tamirat gerekti. (-","There was damage and repairs were needed. (-"))+TL(extra)+")",b.ins?"":"bad")}
+  else if(r>=.12&&r<.2){const g=Math.round(rev*.15);rev+=g;line(L8("Büyük bir sipariş aldın! (+","You landed a big order! (+")+TL(g)+")","gold")}
   let disruption=demandRoll<.12?Math.round(b.inv*.035):0;
   const setback=Math.random();
   if(setback<.17){

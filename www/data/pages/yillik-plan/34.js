@@ -14,10 +14,11 @@ function planBudget(){
  pgOpen(()=>{
  const p=lifePlan(),cost=yearlyCost(),pay=S.job?salaryBreakdown(S.job.s):null;
  const income=pay?pay.net:pensionExpectedAnnual()+unemploymentExpectedAnnual();
- const rent=syncPropertyUnits().filter(u=>u.rented).reduce((a,u)=>a+propertyRent(u),0);
+ const rent=syncPropertyUnits().filter(u=>u.rented).reduce((a,u)=>a+tenantRent(u),0);
  const delta=income+rent-cost.t;
  return {title:"Yıllık bütçe",rows:[
  planRow("📊","Tahmini aylık fark · "+TL(Math.round(delta/12)),"Yıllık "+TL(delta)+" · Bugünkü fiyatlarla. İşletme, yatırımlar, ek işler, kredi taksitleri ve beklenmedik olaylar hariç."),
+ ...(S.age>=18?[reviewRow()]:[]),
  planRow("💼","Yıllık net düzenli gelir · "+TL(income),pay?"Brüt "+TL(pay.gross)+" · Vergi ve sigorta "+TL(pay.tax+pay.social):"Maaş veya emeklilik"),
  planRow("🏠","Beklenen kira · "+TL(rent),"Tüm kiralar zamanında ödenirse"),
  planRow("🧾","Yıllık gider · "+TL(cost.t),cost.t?"Gelir kesilirse nakdin yaklaşık "+Math.floor(12*Math.max(0,S.p)/cost.t)+" ay yeter.":"Düzenli gider yok."),
@@ -69,6 +70,7 @@ function planMenu(){
  const label=({free:"Serbest",rest:"Dinlenme",family:"Yakınlar",study:"Ders",sport:"Spor"})[p.focus]||
  (p.focus[0]==="s"?lifeTracks[i][1]:lifeTracks[i][2+Number(p.focus[2])]);
  rows.push(planRow("📅","Bu yıl · "+label+" · Stres %"+p.stress,"Son seçimin geçerli. Ek işler bir yıl sürer, diğer tercihler değiştirene kadar sürer. %75 stresin üstünde tükenmişlik riski var."));
+ if(S.turningBook?.records?.length)rows.push(planRow("🦋","Dönüm noktaları","Geçmiş kararların ve bugüne etkileri",openTurningBook));
  rows.push(planRow("🎯","Beceriler ve ek işler","Müzik, fotoğrafçılık, yazılım ve yazarlık",planSkills));
  if(hasRegularEmployment())rows.push(planRow("💼","Çalışma hayatı","Tempo, terfi ve iş teklifleri",planWork));
  if(S.age>=18)rows.push(planRow("📊","Yıllık bütçe","Gelir, gider ve son yılların nakit değişimi",planBudget));
