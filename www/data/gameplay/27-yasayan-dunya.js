@@ -140,7 +140,7 @@ function rentalFile(u){
 }
 function tenantSummary(u){
  const t=rentalFile(u);
- return t.name+' · '+t.years+' yıl · '+t.good+' yıl üst üste sorunsuz · Birikmiş borç '+TL(t.owed)+' · Hasar '+t.damage+' kez';
+ return t.name+' · '+t.years+' yıl · '+t.good+' yıl üst üste sorunsuz · Birikmiş borç '+TL(t.owed)+' · Hasar '+t.damage+' kez'+(t.repairCredit?' · Tamir alacağı '+TL(t.repairCredit):'')+(t.careThrough>t.years?' · Bakımlı':'');
 }
 function settleTenant(u){
  const t=rentalFile(u),plan=tenantPlans[u.tenant]||tenantPlans[1],rent=tenantRent(u);
@@ -148,7 +148,7 @@ function settleTenant(u){
  t.years++;
  const stable=t.good>=3 ? .5 :1;
  const missed=Math.random()<plan.defaultChance*stable+(S.downturn?.age===S.age ? .07 :0);
- const damage=Math.random()<plan.damage*stable;
+ const damage=Math.random()<plan.damage*stable*(t.careThrough>=t.years ? .5 : 1);
  let paid=missed?0:rent;
  if(missed){t.owed+=rent;line(tag+' kirayı ödeyemedi. Toplam borç '+TL(t.owed)+'.','bad')}
  else if(t.owed&&Math.random()<(t.plan ? .85 :.33)){
@@ -163,5 +163,9 @@ function settleTenant(u){
  }
  t.good=missed||damage?0:t.good+1;
  if(t.good===3)line(tag+' üç yıldır sorunsuz. Ödeme ve hasar riski yarıya indi.','good');
+ if(t.repairCredit&&paid>0){
+  const credit=Math.min(paid,t.repairCredit);
+  paid-=credit;t.repairCredit-=credit;line(tag+' tamir alacağı kiradan düşüldü. −'+TL(credit));
+ }
  return paid;
 }

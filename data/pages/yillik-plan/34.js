@@ -70,6 +70,8 @@ function planMenu(){
  const label=({free:"Serbest",rest:"Dinlenme",family:"Yakınlar",study:"Ders",sport:"Spor"})[p.focus]||
  (p.focus[0]==="s"?lifeTracks[i][1]:lifeTracks[i][2+Number(p.focus[2])]);
  rows.push(planRow("📅","Bu yıl · "+label+" · Stres %"+p.stress,"Son seçimin geçerli. Ek işler bir yıl sürer, diğer tercihler değiştirene kadar sürer. %75 stresin üstünde tükenmişlik riski var."));
+ const promise=pendingOuting();
+ if(promise)rows.push(planRow("🤞","Gezi sözün · "+promise.n,promise.outingDue+" yaşının sonuna kadar",openDayTrips));
  if(S.age>=9)rows.push(planRow("🌿","Ruh hali",innerLabels(innerLife()).join(" · ")||"Yorgunluk, kaygı ve özgüven",openInnerLife));
  if(S.turningBook?.records?.length)rows.push(planRow("🦋","Dönüm noktaları","Geçmiş kararların ve bugüne etkileri",openTurningBook));
  rows.push(planRow("🎯","Beceriler ve ek işler","Müzik, fotoğrafçılık, yazılım ve yazarlık",planSkills));

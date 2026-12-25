@@ -27,8 +27,8 @@ const DAY_TRIPS = [
 ];
 function tripsAllowed(){return S.age>=7&&!S.dead&&!S.jail}
 function tripFriends(){
- return [...new Set([S.partner,...(S.people||[])])].filter(q=>q&&!q.dead&&q.pa>=6&&Number.isFinite(q.b)&&
-  (q===S.partner||/^(Anne|Baba|Arkadaş|En yakın arkadaş|Kardeş|Ağabey|Abla|Erkek kardeş|Kız kardeş|Oğul|Kız)$/i.test(q.role)));
+ return [...new Set([S.partner,...(S.people||[])])].filter(q=>q&&!q.dead&&!q.enemy&&!q.friendPattern?.distance&&q.pa>=6&&Number.isFinite(q.b)&&
+  (q===S.partner||lifeFriend(q)||/^(Anne|Baba|Arkadaş|En yakın arkadaş|Kardeş|Ağabey|Abla|Erkek kardeş|Kız kardeş|Oğul|Kız)$/i.test(q.role)));
 }
 function tripName(q){return q?q.n+' ('+(q===S.partner?(S.married?'Eş':'Sevgili'):q.role)+')':'Tek başına'}
 function tripBook(){
@@ -58,6 +58,7 @@ function takeTrip(id,q,age){
  const before=S.m,bond=q?.b;
  apply({m:win?3:1});
  if(q)q.b=cl(q.b+(win?5:3));
+ if(q?.outingDue>=age)finishOuting(q,true);
  const delta='Mutluluk +'+Math.round(S.m-before)+(q?' · İlişki +'+Math.round(q.b-bond):'');
  const entry={id,age,who:tripName(q),story:win?hit:miss,gift:win?gift:'',delta};
  b.entries.push(entry);
@@ -69,12 +70,12 @@ function tripMemory(e){
 }
 function openDayTrips(){
  if(!tripsAllowed())return;
- let friend=null;
+ let friend=pendingOuting()||null;
  pgOpen(()=>{
   const b=tripBook(),age=S.age,people=tripFriends(),done=b.done===age;
   if(!people.includes(friend))friend=null;
   const rows=done?[tripMemory(b.entries[b.entries.length-1]),{ic:'📅',t:'Bu yılki plan tamam',d:'Yeni planlar bir yaş büyüdüğünde gelir.',disabled:true}]:[
-   {ic:'👥',t:tripName(friend),d:people.length?'Dokunarak yol arkadaşını değiştir · Yılda bir plan':'Yılda bir ücretsiz plan',disabled:!people.length,
+   {ic:'👥',t:tripName(friend),d:friend?.outingDue?'🤞 Gezi sözü · '+friend.outingDue+' yaşının sonuna kadar':people.length?'Dokunarak yol arkadaşını değiştir · Yılda bir plan':'Yılda bir ücretsiz plan',disabled:!people.length,
     f:()=>{friend=people[people.indexOf(friend)+1]||null;pgDraw()}},
    ...b.offers.map(id=>{
     const [key,ic,t]=DAY_TRIPS[id];
