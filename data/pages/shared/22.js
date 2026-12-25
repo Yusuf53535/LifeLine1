@@ -4,7 +4,7 @@
 ACTS.find(c=>c.t==="Doktor").items.push({t:LX("Hastalık tedavisi","Treat an illness"),a:5,fx:{},special:"dtreat"});
 const _da=doAct;doAct=function(it){return it.special==="dtreat"?dTreat():_da(it)};
 const _die=die;die=function(c){
-  if(S.dis&&S.dis.length&&/^(Sağlığın tükendi|Ani bir sağlık|Yaşlılıktan)/.test(c)){const z=S.dis.filter(x=>!dget(x.id).ac);if(z.length)c=dget(R(z).id).n+LX(" yüzünden hayatını kaybettin."," took your life.")}
+  if(S.dis&&S.dis.length&&/^(Sağlığın tükendi|Ani bir sağlık|Yaşlılıktan)/.test(c)){const z=S.dis.filter(x=>!dget(x.id).ac&&!dget(x.id).lasting);if(z.length)c=dget(R(z).id).n+LX(" yüzünden hayatını kaybettin."," took your life.")}
   return _die(c)};
 /* --- polis ve mahkeme --- */
 const _jt=jailTerm;
