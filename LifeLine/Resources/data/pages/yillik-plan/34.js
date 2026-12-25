@@ -70,6 +70,7 @@ function planMenu(){
  const label=({free:"Serbest",rest:"Dinlenme",family:"Yakınlar",study:"Ders",sport:"Spor"})[p.focus]||
  (p.focus[0]==="s"?lifeTracks[i][1]:lifeTracks[i][2+Number(p.focus[2])]);
  rows.push(planRow("📅","Bu yıl · "+label+" · Stres %"+p.stress,"Son seçimin geçerli. Ek işler bir yıl sürer, diğer tercihler değiştirene kadar sürer. %75 stresin üstünde tükenmişlik riski var."));
+ if(S.age>=9)rows.push(planRow("🌿","Ruh hali",innerLabels(innerLife()).join(" · ")||"Yorgunluk, kaygı ve özgüven",openInnerLife));
  if(S.turningBook?.records?.length)rows.push(planRow("🦋","Dönüm noktaları","Geçmiş kararların ve bugüne etkileri",openTurningBook));
  rows.push(planRow("🎯","Beceriler ve ek işler","Müzik, fotoğrafçılık, yazılım ve yazarlık",planSkills));
  if(hasRegularEmployment())rows.push(planRow("💼","Çalışma hayatı","Tempo, terfi ve iş teklifleri",planWork));
@@ -122,12 +123,12 @@ function planYear(){
  }
  if(/^g[0-3][0-2]$/.test(focus)){
  const i=+focus[1],k=+focus[2],title=lifeTracks[i][2+k];p.focus="free";stress+=6+2*k;
- if(Math.random()<Math.max(.25,Math.min(.96,.58+(p.skills[i]-[20,45,75][k])/100+Math.min(.18,p.jobs[i]*.025)-p.stress/350))){
+ if(Math.random()<Math.max(.25,Math.min(.96,.58+(p.skills[i]-[20,45,75][k])/100+Math.min(.18,p.jobs[i]*.025)-p.stress/350-(innerLife().confidence<35 ? .10:0)))){
  const fee=Math.round([12000,38000,92000][k]*Math.max(.05,wm()));
  S.p+=fee;p.jobs[i]++;p.skills[i]=cl(p.skills[i]+4);line(title+" teslim edildi. Net "+TL(fee)+" kazandın.","gold");
  }else{S.m=cl(S.m-3);p.skills[i]=cl(p.skills[i]+2);line(title+" işi iptal oldu. Müşteri seni deneyimle ödedi. Banka deneyimi kabul etmedi.","bad")}
  }
  const old=p.stress;p.stress=cl(old+stress);
  if(old<75&&p.stress>=75)line("Stresin %"+p.stress+". Yıllık planından dinlenmeyi seçebilir veya iş temponu azaltabilirsin.","bad");
- if(p.stress>=75&&Math.random()<.08+(p.stress-75)*.006){S.h=cl(S.h-6);S.m=cl(S.m-9);if(S.job)S.perf=cl((S.perf||0)-12);line("Tükendin. Dinlenmek için ayırdığın günü bile yapılacaklar listesine yazdın.","bad")}
+ innerYear(p);
 }
