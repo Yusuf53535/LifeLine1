@@ -208,7 +208,7 @@ function openRelationshipPerson(original) {
           else makeLifeEnemy(p);
         }));
     }
-    rows.push(...friendClues(original),...socialLifeRows(original),...relationshipMemoryRows(original),...parentingRows(original),...formerPartnerRows(original),...staffRelationshipRows(original));
+    rows.push(...outingRows(original),...friendClues(original),...socialLifeRows(original),...relationshipMemoryRows(original),...parentingRows(original),...formerPartnerRows(original),...staffRelationshipRows(original));
     return { title: "KİŞİ", intro, rows };
   });
 }

@@ -15,7 +15,7 @@ function nextYear(){
   S.age++;
   const a=S.age;yr();advanceEconomy();
   if(advanceSeriousIllnesses())return;
-  if(S.jail>0){S.prisonYear=a;for(const q of new Set(S.people||[]))if(!q.dead&&Number.isFinite(q.pa))q.pa++;S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
+  if(S.jail>0){S.prisonYear=a;checkOutingYear();for(const q of new Set(S.people||[]))if(!q.dead&&Number.isFinite(q.pa))q.pa++;S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
   hardshipFollowUp();planYear();advanceAcademicStudy();
   // yaş etkileri
   if(a<=20){S.z=cl(S.z+rnd(0,2));if(Math.random()<.3)S.h=cl(S.h+1)}
@@ -24,6 +24,7 @@ function nextYear(){
   S.m=cl(S.m+rnd(-3,3));
   S.people.forEach(q=>{if(q.dead)return;q.pa++;q.b=cl(q.b+((S.cls||[]).includes(q)||(S.cw||[]).includes(q)?rnd(-1,1):-rnd(0,4)));
     if(q.pa>=68&&Math.random()<(q.pa-66)*.014){q.dead=true;q.died=a;const par=q.role==="Anne"||q.role==="Baba";S.m=cl(S.m-(par?15:8));line(q.n+" ("+q.role+") vefat etti. ("+(par?"-15":"-8")+" mutluluk)","bad")}});
+  checkOutingYear();
   friendYear();
   if(a===5)addPerson("En yakın arkadaş");
   if(a===7||(a>8&&Math.random()<.08))addPerson("Arkadaş");
@@ -72,14 +73,14 @@ function nextYear(){
     const special=diagnosis&&Math.random()<.45?diagnosis:
       symptoms.length&&Math.random()<.28?R(symptoms):
       daily.length&&Math.random()<.21?R(daily):null;
-    if(special){S.lastRandomEventAge=a;choose(special);return}
+    if(special){S.lastRandomEventAge=a;choose(personalScene(special));return}
     const rare=fresh.filter(event=>event.rareLifeRisk);
     const ordinary=fresh.filter(event=>!event.rareLifeRisk);
     const setbacks=ordinary.filter(e=>e.hardship),regular=ordinary.filter(e=>!e.hardship);
     const candidates=setbacks.length&&(!regular.length||Math.random()<.32)?setbacks:regular;
     const stories=fresh.filter(e=>e.storyStart);
     const event=rare.length&&Math.random()<.006?R(rare):stories.length&&Math.random()<.09?R(stories):candidates.length&&Math.random()<.44?R(candidates):null;
-    if(event){S.lastRandomEventAge=a;choose(event);return}
+    if(event){S.lastRandomEventAge=a;choose(personalScene(event));return}
   }
   const hobbyEvents=fresh.filter(e=>e.hobbyEvent);
   if(hobbyEvents.length&&Math.random()<.35){S.lastRandomEventAge=a;choose(R(hobbyEvents));return}
