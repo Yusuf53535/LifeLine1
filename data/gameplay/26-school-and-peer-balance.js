@@ -352,7 +352,7 @@ function openTenantManagement(){
  const life=S;
  pgOpen(()=>({title:"KİRACI YÖNETİMİ",rows:S!==life?[]:syncPropertyUnits().map(unit=>({
   ic:"🔑",t:unit.name+" · #"+unit.id,
-  d:unit.rented?(tenantPlans[unit.tenant]?.label||"Mevcut kiracı")+" · Yıllık "+TL(tenantRent(unit)):"Boş · Durum %"+unit.condition,
+  d:unit.rented?tenantSummary(unit)+" · Yıllık "+TL(tenantRent(unit)):"Boş · Durum %"+unit.condition,
   f:()=>manageTenant(life,unit)
  }))}));
 }
@@ -360,15 +360,19 @@ function tenantRent(unit){return Math.round(propertyRent(unit)*(tenantPlans[unit
 function manageTenant(life,unit){
  const valid=()=>S===life&&!S.dead&&syncPropertyUnits().includes(unit);
  if(!valid())return;
- if(unit.rented)return modal("Kiracın","Yıllık kira: "+TL(tenantRent(unit)),[
-  {t:"Kira sözleşmesini bitir",f:()=>{if(valid()){unit.rented=false;delete unit.tenant;updatePropertyRentFlags();line("Kira sözleşmesi sona erdi.");render();pgDraw()}}},
+ if(unit.rented){
+ const t=rentalFile(unit);
+ return modal("Kiracın",tenantSummary(unit)+" · Yıllık kira "+TL(tenantRent(unit))+(t.plan?" · Taksitli ödeme":"")+(t.owed?" · Sözleşmeyi bitirirsen kalan alacaktan vazgeçersin.":""),[
+  ...(t.owed&&!t.plan?[{t:"Borcu taksitlendir",sub:"Yıllık kiranın yarısına kadar ek ödeme",f:()=>{if(valid()&&unit.leaseHistory===t){t.plan=true;line(t.name+" ile taksit planı yaptın.");render();pgDraw();queueLifeSave()}}}]:[]),
+  {t:"Kira sözleşmesini bitir",f:()=>{if(valid()&&unit.leaseHistory===t){unit.rented=false;delete unit.leaseHistory;delete unit.tenant;updatePropertyRentFlags();line("Kira sözleşmesi sona erdi.");render();pgDraw()}}},
   {t:"Kapat",p:1}
  ]);
+ }
  if(unit.condition<30)return modal("Kiraya ver","Aday kabul etmeden önce evi restore et.",[{t:"Kapat",p:1}]);
  modal("Kiracı seç","Yüksek kira teklifinde ödeme ve bakım riski artıyor.",tenantPlans.map((plan,index)=>({
   t:plan.label,sub:"Yıllık "+TL(Math.round(propertyRent(unit)*plan.rate)),f:()=>{
    if(!valid()||unit.rented||unit.condition<30)return;
-   unit.tenant=index;unit.rented=true;updatePropertyRentFlags();line(unit.name+" için yeni kiracıyla anlaştın.","good");render();pgDraw();
+   unit.tenant=index;unit.rented=true;delete unit.leaseHistory;rentalFile(unit);updatePropertyRentFlags();line(unit.name+" için yeni kiracıyla anlaştın.","good");render();pgDraw();
   }
  })).concat([{t:"Vazgeç",p:1}]));
 }
@@ -377,11 +381,8 @@ collectPropertyRent=function(){
  S.propertyRentAge=S.age;
  let sum=0;
  for(const unit of syncPropertyUnits()){
-  if(!unit.rented){delete unit.tenant;continue}
-  const plan=tenantPlans[unit.tenant]||tenantPlans[1];
-  if(Math.random()<plan.defaultChance){line(unit.name+" kiracısı bu yıl ödeme yapmadı.","bad");continue}
-  if(Math.random()<plan.damage){unit.condition=Math.max(5,unit.condition-rnd(8,18));line(unit.name+" bakım gerektiriyor.","bad")}
-  sum+=tenantRent(unit);
+  if(!unit.rented){delete unit.tenant;delete unit.leaseHistory;continue}
+  sum+=settleTenant(unit);
  }
  return sum;
 };

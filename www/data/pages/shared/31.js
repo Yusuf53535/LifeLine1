@@ -12,6 +12,7 @@ const bizSeries=h=>[{n:L8("Gelir","Revenue"),c:"#4ade80",v:h.map(x=>x.rev)},{n:L
 bizYear=function(b){
   if(b.lastSettlementAge===S.age)return;
   b.lastSettlementAge=S.age;
+  directorYear(b);
   b.yrs++;b.emp=b.emp||0;b.rep=b.rep==null?50:b.rep;b.hist=b.hist||[];b.total=b.total||0;b.br=b.br||1;
   b.price=b.price==null?1:b.price;b.wage=b.wage==null?1:b.wage;b.mor=b.mor==null?60:b.mor;b.loan=b.loan||0;b.share=b.share||0;
   const bt=btOf(b),md=b.mod||{rev:0,exp:0};b.mod=null;

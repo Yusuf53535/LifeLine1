@@ -142,7 +142,7 @@ function updatePropertyRentFlags(){
 openMyAssets=function(){
   pgOpen(()=>{
     const units=syncPropertyUnits(),others=S.assets.filter(n=>!HOMES.includes(n)),counts={};
-    const total=units.reduce((sum,u)=>sum+propertyValue(u),0),rent=units.filter(u=>u.rented).reduce((sum,u)=>sum+propertyRent(u),0);
+    const total=units.reduce((sum,u)=>sum+propertyValue(u),0),rent=units.filter(u=>u.rented).reduce((sum,u)=>sum+tenantRent(u),0);
     const orderedUnits=units.map(unit=>({unit,number:counts[unit.name]=(counts[unit.name]||0)+1})).sort((a,b)=>propertyValue(b.unit)-propertyValue(a.unit));
     const rows=orderedUnits.map(({unit,number})=>{return{ic:homeIcon(unit.name),t:unit.name+" · "+number,d:propertyDescription(unit)+" · Durum %"+unit.condition+" · Değer "+TL(propertyValue(unit))+" · "+(unit.rented?"Kirada":"Boş"),f:()=>openPropertyUnit(unit.id)}});
     others.forEach(name=>{const x=ALLA.find(a=>a.n===name);if(x)rows.push({ic:"🚗",t:name,d:"Değer "+TL(x.c),f:()=>typeof openOwned==="function"?openOwned(name):null})});

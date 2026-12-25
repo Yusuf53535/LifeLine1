@@ -85,6 +85,17 @@ function annualBusinessDecision(b){
  const state=businessManagementState(b),stars=Math.max(1,Math.min(5,Math.round((b.rep||50)/25+1+(Math.random()-.5))));
  state.reviews.push({age:S.age,stars,text:stars>=4?'Hizmetten memnun kaldık, tekrar geleceğiz.':stars>=3?'Genel olarak iyi, bazı şeyler geliştirilebilir.':'Hizmet ve iletişim konusunda iyileştirme bekliyoruz.'});if(state.reviews.length>8)state.reviews.shift();
  if(Math.random()>=.35||!annualLifeFlag('business-decision'))return;
+ const director=familyDirector(b);
+ if(director){
+  if(b.training[director.id]>=3||b.rep<65){
+   b.rep=cl((b.rep??50)+3);state.competition=Math.min(3,state.competition+.25);
+   line(director.n+' rakibe karşı hizmet kalitesini öne çıkardı. İtibar +3.','good');
+  }else{
+   state.competition=Math.min(3,state.competition+.5);
+   line(director.n+' fiyatları değiştirmedi. Rekabet arttı.');
+  }
+  return;
+ }
  const fee=Math.round(b.inv*.006);
  queueLifeChoice('İşletmende yeni bir rakip',b.n+' ile benzer bir işletme müşterilerine tanıtım yapıyor. Nasıl karşılık vereceksin?',[
  {t:'Kalite ve hizmeti öne çıkar',p:1,run:()=>{b.rep=cl((b.rep||50)+3);state.competition=Math.min(3,state.competition+.25);return 'Kaliteni anlatarak sadık müşterilerinle bağını güçlendirdin.'}},

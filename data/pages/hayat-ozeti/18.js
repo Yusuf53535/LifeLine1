@@ -57,7 +57,10 @@ function contAs(kid){
   const opf=old.partner?pfOf(old.partner):!of,opn=old.partner?old.partner.n:null;
   start({name:kid.n,f:!!kid.f,city:old.city,country:home});
   S.age=kid.pa;S.home=home;S.loc=loc;S.city=old.city;S.anc=anc;S.gp=[];S.p=share;S.assets=asm;S.propertyUnits=heir.units;S.propertySequence=old.propertySequence||0;S.fam=ofam;
-  S.z=cl((oz+rnd(25,85))/2+rnd(-6,6));S.g=cl(rnd(35,90));
+  if(kid.heredity){
+   S.z=kid.heredity.z;S.g=kid.heredity.g;S.familyRisks=[...kid.heredity.risks];
+  }else{S.z=cl((oz+rnd(25,85))/2+rnd(-6,6));S.g=cl(rnd(35,90))}
+  updatePropertyRentFlags();
   const P=[];
   const op=Pn(of?"Anne":"Baba",oname,of?1:0,oage,80);op.dead=true;op.died=S.age;P.push(op);
   const pf=kid.parF!==undefined?kid.parF:opf,pn0=kid.par||opn||FN(pf),pn=pn0.indexOf(" ")<0?pn0+" "+SN():pn0;
