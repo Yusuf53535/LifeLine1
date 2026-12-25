@@ -6,6 +6,7 @@ function advanceSeriousIllnesses(){
  for(const status of S.dis||[]){
   const disease=dget(status.id);if(!disease?.newCondition)continue;
   status.years=(status.years||0)+1;
+  if(disease.lasting){tickLasting(status,disease);if(S.h<=0){die(disease.n+" nedeniyle sağlığın tükendi.");return true}continue}
   if(status.t&&disease.minYears&&status.years>=disease.minYears&&Math.random()<disease.recovery){
    recovered.add(status.id);line(disease.n+" tedavisi sonrası hastalığın aktif dönemi sona erdi.","good");continue;
   }
@@ -25,7 +26,7 @@ function advanceSeriousIllnesses(){
 function onset(treat){
   const d=S.dp,c=healthcareCost(d.c);S.dis=S.dis||[];H().dis.push(d.n);
   if(treat&&S.p>=c){S.p-=c;
-    if(Math.random()<(d.minYears?0:d.ac?1:d.id==="kan"?.35:.1)){line(LX("Tedavi işe yaradı, tamamen iyileştin. (-","Treatment worked and you fully recovered. (-")+TL(c)+")","good");return}
+    if(Math.random()<(d.lasting||d.minYears?0:d.ac?1:d.id==="kan"?.35:.1)){line(LX("Tedavi işe yaradı, tamamen iyileştin. (-","Treatment worked and you fully recovered. (-")+TL(c)+")","good");return}
     S.dis.push({id:d.id,t:1});line(LX("Tedaviye başladın, hastalık kontrol altında. (-","You started treatment and the illness is under control. (-")+TL(c)+")","good")}
   else{if(treat)line(LX("Tedavi için yeterli paran yok.","You can't afford the treatment."),"bad");S.dis.push({id:d.id,t:0});line(LX("Tedavi olmadın, hastalık ilerleyebilir.","You skipped treatment; the illness may get worse."),"bad")}
 }

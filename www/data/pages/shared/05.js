@@ -14,8 +14,8 @@ function nextYear(){
   if(S.dead)return;
   S.age++;
   const a=S.age;yr();advanceEconomy();
-  if(S.jail>0){S.prisonYear=a;for(const q of new Set(S.people||[]))if(!q.dead&&Number.isFinite(q.pa))q.pa++;S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
   if(advanceSeriousIllnesses())return;
+  if(S.jail>0){S.prisonYear=a;for(const q of new Set(S.people||[]))if(!q.dead&&Number.isFinite(q.pa))q.pa++;S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
   hardshipFollowUp();planYear();advanceAcademicStudy();
   // yaş etkileri
   if(a<=20){S.z=cl(S.z+rnd(0,2));if(Math.random()<.3)S.h=cl(S.h+1)}
@@ -63,6 +63,13 @@ function nextYear(){
   if(S.partner&&a>=18&&Math.random()<cheatP()){choose(cheatEv());return}
   const yearsSinceEvent=a-(S.lastRandomEventAge??-Infinity);
   if(fresh.length&&yearsSinceEvent>=2){
+    const diagnosis=fresh.find(e=>e.diagnosisEvent);
+    const symptoms=fresh.filter(e=>e.symptomEvent);
+    const daily=fresh.filter(e=>e.streetStory);
+    const special=diagnosis&&Math.random()<.45?diagnosis:
+      symptoms.length&&Math.random()<.28?R(symptoms):
+      daily.length&&Math.random()<.21?R(daily):null;
+    if(special){S.lastRandomEventAge=a;choose(special);return}
     const rare=fresh.filter(event=>event.rareLifeRisk);
     const ordinary=fresh.filter(event=>!event.rareLifeRisk);
     const setbacks=ordinary.filter(e=>e.hardship),regular=ordinary.filter(e=>!e.hardship);

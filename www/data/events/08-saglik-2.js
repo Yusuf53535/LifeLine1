@@ -2,7 +2,7 @@
 // Kayıt uyumluluğu için mevcut olay başlıklarını (t) değiştirirken dikkat edin.
 EV.push({
   a: [3, 100],
-  costsMoney: true,
+  costsMoney: true, diagnosisEvent:true,
   t: LX("Teşhis", "Diagnosis"),
   f: () => {
     S.dis = S.dis || [];
