@@ -24,6 +24,7 @@ function nextYear(){
   S.m=cl(S.m+rnd(-3,3));
   S.people.forEach(q=>{if(q.dead)return;q.pa++;q.b=cl(q.b+((S.cls||[]).includes(q)||(S.cw||[]).includes(q)?rnd(-1,1):-rnd(0,4)));
     if(q.pa>=68&&Math.random()<(q.pa-66)*.014){q.dead=true;q.died=a;const par=q.role==="Anne"||q.role==="Baba";S.m=cl(S.m-(par?15:8));line(q.n+" ("+q.role+") vefat etti. ("+(par?"-15":"-8")+" mutluluk)","bad")}});
+  friendYear();
   if(a===5)addPerson("En yakın arkadaş");
   if(a===7||(a>8&&Math.random()<.08))addPerson("Arkadaş");
   if(a>=22&&S.people.some(x=>!x.dead&&/kardeş/.test(x.role))&&Math.random()<.07)addPerson("Yeğen");

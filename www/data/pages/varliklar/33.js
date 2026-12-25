@@ -5,7 +5,8 @@ function removeOneAsset(name){const index=S.assets.indexOf(name);if(index>=0)S.a
 function propertyLayout(unit){return unit.layout||defaultHomeLayout(unit.name)}
 
 function propertyBasePrice(unit){
- return ALLA.find(asset=>asset.n===unit.name).c*HOME_LAYOUTS[propertyLayout(unit)]/HOME_LAYOUTS[defaultHomeLayout(unit.name)];
+ const local=housingPriceIndex(),there=housingPriceIndex(unit.location?.country||S.home);
+ return ALLA.find(asset=>asset.n===unit.name).c*there/local*HOME_LAYOUTS[propertyLayout(unit)]/HOME_LAYOUTS[defaultHomeLayout(unit.name)];
 }
 
 function propertyDescription(unit){
@@ -49,11 +50,7 @@ function openPropertyUnit(id){
   pgOpen(()=>{const units=syncPropertyUnits(),unit=units.find(u=>u.id===id);if(!unit)return{title:"MÜLK",rows:[]};
     const number=units.filter(u=>u.name===unit.name).findIndex(u=>u.id===id)+1,value=propertyValue(unit),repair=Math.max(500,Math.round(propertyBasePrice(unit)*.12*(100-unit.condition)/100));
     return{title:unit.name+" · "+number,intro:'<div class="row cur"><span class="ic">'+homeIcon(unit.name)+'</span><span class="tx"><b>'+esc(unit.name)+' · '+number+'</b><small>'+propertyDescription(unit)+' · Durum %'+unit.condition+' · '+(unit.rented?'Kirada':'Boş')+'</small></span></div>',rows:[
-      {ic:"🔑",t:unit.rented?"Kiracıyı çıkar":"Kiraya ver",d:"Yıllık "+TL(propertyRent(unit)),f:()=>{
-        if(!syncPropertyUnits().some(u=>u.id===id))return;
-        if(!unit.rented&&unit.condition<30)return modal("Kiralama","Önce evi restore etmelisin.",[{t:"Kapat",p:1}]);
-        unit.rented=!unit.rented;updatePropertyRentFlags();line(unit.name+" · "+number+(unit.rented?" kiraya verildi.":" kiracısı çıkarıldı."),"good");render();pgDraw();
-      }},
+      {ic:"🔑",t:unit.rented?"Kiracı yönetimi":"Kiraya ver",d:unit.rented?tenantSummary(unit)+" · Yıllık "+TL(tenantRent(unit)):"Adayların tekliflerini incele",f:()=>manageTenant(S,unit)},
       {ic:"🛠️",t:"Restore et",d:unit.condition===100?"Mükemmel durumda":TL(repair),f:()=>{
         if(unit.condition===100)return;
         modal("Restore et","Bu evin bakım bedeli: "+TL(repair),[{t:"Restore et",p:1,f:()=>{

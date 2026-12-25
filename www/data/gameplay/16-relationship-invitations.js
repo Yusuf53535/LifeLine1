@@ -111,6 +111,10 @@ contAs=function(child){
  });
  if(inheritedBusiness){
   S.biz=inheritedBusiness;
+  if(S.biz.directorId!=null&&S.biz.directorId===child.id){
+   S.biz.rep=cl((S.biz.rep??50)+5);line("Yönetimi bildiğin için çalışanlar seni destekledi. +5 itibar.","good");
+  }
+  for(const key of ["training","directorId","directorAge","trainedAge","lastSettlementAge","investmentAge"])delete S.biz[key];
   if(S.biz.management){
    S.biz.management.actions={};
    delete S.biz.management.appliedAge;

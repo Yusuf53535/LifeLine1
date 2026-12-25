@@ -9,6 +9,7 @@ bizPage=function(){pgOpen(()=>{
   const ci=Math.round(b.inv*.3),ce=Math.round(30000*wm()),bc=Math.round(b.inv*.6),maxL=Math.max(0,Math.round(b.inv*.8-loan)),v=bizVal(b),sale=Math.round(v*(1-(b.share||0)))-loan;
   const nd=L8("Vazgeç","Cancel"),bad=m=>line(m,"bad"),poor=()=>bad(L8("Yeterli paran yok.","Not enough money.")),conf=(t,txt,fn)=>()=>modal(t,txt,[{t,p:1,f:rp(fn)},{t:nd}]);
   const rows=[
+   {ic:"🏢",t:"Aile şirketi",d:"Yönetici · "+(familyDirector(b)?.n||S.name),f:()=>familyBoard(b)},
    ro8("💵",L8("Yatırım yap","Invest more"),TL(ci)+L8(" · Yılda bir · Sermayeyi büyütür"," · Once yearly · Grows capital"),rp(()=>{if(S.biz!==b||b.investmentAge===S.age)return;if(S.p<ci)return poor();S.p-=ci;b.inv+=ci;b.investmentAge=S.age;line(b.n+L8(" işletmene yatırım yaptın. (-"," – you invested in your business. (-")+TL(ci)+")","good");render()})),
    ro8("👷",L8("Eleman al","Hire staff"),TL(ce)+L8(" · Gelir ve maaş gideri artar"," · Raises revenue and payroll"),rp(()=>{if(emp>=10){bad(L8("Daha fazla eleman alamazsın.","You can't hire more staff."));return}if(S.p<ce)return poor();S.p-=ce;b.emp=emp+1;line(L8("Yeni bir eleman aldın. (-","You hired a new employee. (-")+TL(ce)+")","good");render()}))];
   if(emp>0)rows.push({ic:"🧾",t:"İşten çıkar",d:"Çalışan seç",f:()=>chooseDismissal(b)});
@@ -225,6 +226,7 @@ function salaryBreakdown(gross,country){
 }
 function advanceEconomy(){
   if(S.age<18)return;
+  economicShock();
   const cycle=S.eco||1,state=economyState();
   Object.keys(CD).forEach(country=>{
     const e=countryEconomy(country),profile=ECON_PROFILES[country];
@@ -288,6 +290,7 @@ updMarkets=function(){
     const lossChance=cash?.04:bond?(bearMarket?.30:.12):Math.min(.8,(bearMarket?.65:.25)+(coin?.06:0));
     const loss=Math.random()<lossChance,size=.25+Math.random()*.75;
     let change=loss?-risk*size:Math.min(cash?.12:coin?1.2:.65,risk*size+Math.max(0,Math.min(.15,e.inflation))*(cash?.45:.15));
+    if(stock&&S.stockCrash?.age===S.age)change=-Math.max(.12,(S.stockCrash.drop+rnd(-6,6))/100);
     change=Math.max(-.85,Math.min(1.2,change));S.pxPrev[m.id]=old;S.px[m.id]=Math.max(.0001,old*(1+change));
     if((S.inv[m.id]||0)>0)messages.push(m.n+" "+(change>=0?"+":"")+(change*100).toFixed(1)+"%");
   });
