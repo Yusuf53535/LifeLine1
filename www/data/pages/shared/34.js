@@ -4,7 +4,15 @@ const AUTO_KEY="hs_autosave";
 let autoSaveQueued=false;
 function saveCurrentLife(){
   if(!S)return;
-  try{localStorage.setItem(AUTO_KEY,JSON.stringify({version:1,S,log:$("log").innerHTML,home:HOME,snap:SNAP,lg:LG,t:Date.now()}))}catch(e){}
+  const data={version:1,S,log:$("log").innerHTML,home:HOME,snap:SNAP,lg:LG,t:Date.now()};
+  // Depolama sınırına ulaşıldığında önce en eski geri sarma kayıtlarını at.
+  for(;;){
+    try{localStorage.setItem(AUTO_KEY,JSON.stringify(data));break}
+    catch(e){
+      if(e.name!=="QuotaExceededError"||!data.snap.length)break;
+      data.snap=data.snap.slice(Math.ceil(data.snap.length/2));
+    }
+  }
 }
 function queueLifeSave(){
   if(autoSaveQueued)return;

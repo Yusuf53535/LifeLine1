@@ -690,16 +690,20 @@ button:focus-visible{outline-color:#e4a650}
 </style>
 <style id="reference-time-machine">.top-actions #tm{background:#1b1c20;border:1px solid #34353b;color:#e4a650;box-shadow:none}.top-actions #tm:focus-visible{outline-color:#e4a650}.top-actions #tm:active{background:#2b261e}#tm svg{display:block;flex-shrink:0}</style>
 <link rel="stylesheet" href="data/pages/aktiviteler/flort-uygulamasi.css?v=3">
+<link rel="stylesheet" href="data/gameplay/28-aile-mirasi.css">
 </head>
 <body>
 <div id="app">
 <div class="top"><div class="top-actions"><button class="menu" id="menuBtn" aria-label="Menü"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="6.5" height="6.5" rx="2.2" fill="#fff"/><rect x="10.5" y="1" width="6.5" height="6.5" rx="2.2" fill="#d8b4fe"/><rect x="1" y="10.5" width="6.5" height="6.5" rx="2.2" fill="#d8b4fe"/><rect x="10.5" y="10.5" width="6.5" height="6.5" rx="2.2" fill="#fff"/></svg></button><button id="tm" aria-label="Zaman makinesi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4"/><path d="M3 4v6h6"/><path d="M12 7v5l3 2"/></svg></button></div><div class="brand"><svg width="48" height="25" viewBox="0 0 120 56" aria-hidden="true"><path class="bp" d="M2 30 H34 L42 30 L48 8 L58 50 L66 20 L72 30 H118"/></svg></div><div class="loc" id="locChip"></div></div>
 <div class="who"><div class="wi"><div id="name"></div><div id="meta"></div></div><div class="mn"><div id="money"></div><small>Banka Bakiyesi</small></div></div>
+<button id="legacyBtn" aria-label="Aile mirası"></button>
+<div id="lifeToolbar"><strong>Hayat günlüğü</strong><button id="lifeLatest" hidden>Son yıl ↓</button><button id="lifeFind" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg> Ara</button><input id="lifeQuery" type="search" placeholder="Yaş veya kelime ara" aria-label="Günlükte ara"><button id="lifeCancel" aria-label="Aramayı kapat"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="lifeHits"></div>
 <div id="log"></div>
 <nav>
-<button id="jobb"><i>🧳</i>İş</button><button id="ast"><i>🏡</i>Varlıklar</button>
+<button id="jobb"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Zm4 0V5q0-2 2-2h4q2 0 2 2v2M2 12q10 5 20 0m-10 1v3"/></svg><i>🧳</i>İş</button><button id="ast"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1m1 5h-6v4h6"/></svg><i>🏡</i>Varlıklar</button>
 <button id="next" aria-label="Bir yıl ilerle"><span>+</span>Yaş</button>
-<button id="rel"><i>🫂</i>İlişkiler</button><button id="act"><i>🎯</i>Aktiviteler</button>
+<button id="rel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-2a6 5 0 0 0-12 0v2M8 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm9-7a4 4 0 0 1 0 7.5M18 15q4 1 4 6"/></svg><i>🫂</i>İlişkiler</button><button id="act"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-5-5-3.5 6.5L7 17l3.5-6.5Z"/></svg><i>🎯</i>Aktiviteler</button>
 </nav>
 <div class="stats"><div class="av" id="av">👨</div><div id="bars"></div></div>
 </div>
@@ -725,7 +729,7 @@ button:focus-visible{outline-color:#e4a650}
 <script src="data/pages/iliskiler/05.js"></script>
 <script src="data/pages/varliklar/05.js"></script>
 <script src="data/pages/egitim/05.js"></script>
-<script src="data/pages/shared/05.js?v=18"></script>
+<script src="data/pages/shared/05.js?v=19"></script>
 <script src="data/careers/04-askerlik.js"></script>
 <script>
 
@@ -771,7 +775,7 @@ button:focus-visible{outline-color:#e4a650}
 <script src="data/pages/varliklar/17.js"></script>
 <script src="data/pages/shared/17.js?v=10"></script>
 <script src="data/events/05-ulke-kosullari.js"></script>
-<script src="data/pages/hayat-ozeti/18.js?v=1"></script>
+<script src="data/pages/hayat-ozeti/18.js?v=2"></script>
 <script src="data/pages/iliskiler/18.js"></script>
 <script src="data/pages/shared/18.js"></script>
 <script src="data/events/06-iliskiler.js"></script>
@@ -842,7 +846,7 @@ button:focus-visible{outline-color:#e4a650}
 <script src="data/gameplay/20-connected-year.js?v=1"></script>
 <script src="data/gameplay/21-parent-inheritance.js"></script>
 <script src="data/gameplay/22-military-career.js"></script>
-<script src="data/gameplay/23-result-bars.js?v=6"></script>
+<script src="data/gameplay/23-result-bars.js?v=7"></script>
 <script src="data/gameplay/24-driving-exam.js"></script>
 <script src="data/gameplay/25-housing.js?v=2"></script>
 <script src="data/gameplay/26-school-and-peer-balance.js?v=1"></script>
@@ -873,7 +877,8 @@ button:focus-visible{outline-color:#e4a650}
 <script src="data/events/22-donum-noktalari.js"></script>
 <script src="data/events/23-sosyal-hayat.js"></script>
 <script src="data/events/24-hayattan-sahneler.js"></script>
-<script src="data/pages/shared/34.js?v=2"></script>
+<script src="data/gameplay/28-aile-mirasi.js"></script>
+<script src="data/pages/shared/34.js?v=3"></script>
 </body>
 </html>
 

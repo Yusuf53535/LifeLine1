@@ -44,7 +44,7 @@ function splitHomeEstate(live){
 }
 
 function contAs(kid){
-  const old=S,rec=genRec(),anc=[...(old.anc||[]),rec],L=old.people;
+  const old=S,rec=lineageRecord(genRec()),anc=[...(old.anc||[]),rec],L=old.people;
   const kids=L.filter(x=>x.role==="Oğul"||x.role==="Kız"),live=kids.filter(x=>!x.dead);
   const multipleHeirs=live.length>1;
   const {shares,settlement,baseShare,other}=splitHomeEstate(live);
@@ -56,7 +56,7 @@ function contAs(kid){
   const oz=old.z,ofam=old.p>3000000?2:old.p>300000?1:0,oname=old.name,oage=old.age,of=old.f;
   const opf=old.partner?pfOf(old.partner):!of,opn=old.partner?old.partner.n:null;
   start({name:kid.n,f:!!kid.f,city:old.city,country:home});
-  S.age=kid.pa;S.home=home;S.loc=loc;S.city=old.city;S.anc=anc;S.gp=[];S.p=share;S.assets=asm;S.propertyUnits=heir.units;S.propertySequence=old.propertySequence||0;S.fam=ofam;
+  S.age=kid.pa;S.home=home;S.loc=loc;S.city=old.city;S.anc=anc;passLineage(old);S.gp=[];S.p=share;S.assets=asm;S.propertyUnits=heir.units;S.propertySequence=old.propertySequence||0;S.fam=ofam;
   if(kid.heredity){
    S.z=kid.heredity.z;S.g=kid.heredity.g;S.familyRisks=[...kid.heredity.risks];
   }else{S.z=cl((oz+rnd(25,85))/2+rnd(-6,6));S.g=cl(rnd(35,90))}
