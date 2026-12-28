@@ -82,7 +82,7 @@ function organizeHistoryCards(){
   });
 }
 organizeHistoryCards();
-const historyCardObserver=new MutationObserver(()=>organizeHistoryCards());
+const historyCardObserver=new MutationObserver(()=>{organizeHistoryCards();$("log").scrollTop=1e9});
 historyCardObserver.observe(document.getElementById("log"),{childList:true});
 // Show action results and important milestones without replacing active choices.
 let resultNotices=[],resultNoticeScheduled=false,resultAction=null,resultModalVersion=0;

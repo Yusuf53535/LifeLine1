@@ -1,0 +1,91 @@
+/* Tam ekran modunda arka plan kenarlara kadar uzanır. */
+html,body{background-color:#101720;color-scheme:dark;overscroll-behavior:none;overflow:hidden}
+body{height:100%;height:100dvh}
+#app nav svg{display:block;width:22px;height:22px;flex:none}
+body{background:radial-gradient(ellipse at 50% 25%,#192634,#0b1016 72%);--ink:#edf2f7;--mut:#a7b3c2;--gold:#67dbac;--ac:#ffc779;--red:#ff8491}
+#app{--line:#25303f;--surface:#18212d;--mut:#a0afc1;background:#101720;color:#eaf0f7;box-shadow:0 0 70px #0005}
+#app>.top{min-height:48px;height:48px;background:none;border:0;padding:6px 16px 0}
+#app .top-actions button,#app .loc{background:#1b2532;border:1px solid #2a3746;border-radius:12px;height:36px}
+#app .top-actions button{width:36px;flex-basis:36px;margin:0}
+#app .top-actions #tm{position:static;display:grid;place-items:center;color:var(--ac)}
+#app .brand svg{width:65px}.brand .bp{stroke:var(--ac)}
+#app .loc{color:#dae6ee;font-size:12px;padding:8px 10px;overflow:hidden;text-overflow:ellipsis}
+#app>.who{min-height:65px;background:none;border:0;padding:10px 16px 12px;gap:5px}
+#app #name{font-size:19px!important;letter-spacing:-.4px}
+#app #meta{font-size:12px;color:#acb9cb;line-height:1.5}
+#app #meta span{color:#efc084;text-overflow:ellipsis;overflow:hidden}
+#app .mn{max-width:48%;padding:0}
+#app .mn #money{font-size:clamp(16px,5vw,21px);font-variant-numeric:tabular-nums;letter-spacing:-.45px;overflow-wrap:anywhere;line-height:1.2}
+#app #money[data-wide="true"]{font-size:15px}
+#app .mn small{font-size:11px;color:#9eafc3}
+#app #log{padding:15px 18px 18px 26px;overflow-anchor:none}
+#app #log .year-card{position:relative;padding:0 0 18px 16px;margin:0;border-left:1px solid #344253;overflow:visible;border-radius:0}
+#app #log .year-card:last-child{border-color:transparent;padding-bottom:8px}
+#app #log .year-card:before{content:"";position:absolute;top:6px;left:-4px;width:7px;height:7px;border-radius:50%;background:#788899;box-shadow:0 0 0 4px #101720}
+#app #log .year-card:last-child:before{background:#ffc477;box-shadow:0 0 0 4px #46382b}
+#app #log .yr{padding:0;margin:0 0 6px;font:750 13px/1.45 system-ui;letter-spacing:.65px;color:#a1b0c2;border:0;background:none}
+#app #log .year-card:last-child .yr{color:#ffca7d}
+#app #log .year-card .ln{font-size:14px;line-height:1.55;color:#d3dce8;margin:4px 0;overflow-wrap:anywhere;animation:none}
+#app #log .ln.good,#app #log .ln.gold{color:#74dfb3}
+#app #log .ln.bad{color:#ff94a1}
+#app>nav{height:64px;min-height:64px;background:#161f2b;margin:0;border-top:1px solid #2b3849;padding:0 9px}
+#app nav button:not(#next){height:100%;padding:7px 0;gap:5px;color:#c2cfdf;align-items:center;justify-content:center;font:600 11px/1.2 system-ui}
+#app nav button i{display:none}
+#app nav button:not(#next):hover{color:#ffc477}
+#app #next{width:64px;height:64px;margin:-14px auto 0;border:4px solid #161f2b;box-shadow:0 0 0 1px #ffca7d66,0 6px 16px #0004;background:linear-gradient(150deg,#ffda92,#f1ae59);font:800 12px/1 system-ui}
+#app #next span{font-size:29px;line-height:.9}
+#app>.stats{background:#161f2b;border:none;border-radius:0;min-height:0;margin:0;box-shadow:none;gap:16px;padding:8px 18px max(16px,env(safe-area-inset-bottom,0px))}
+#app .stats .av{width:48px;height:48px;font-size:28px;box-shadow:0 0 0 4px #243040;background:#111921;border:1px solid #465569}
+#app #bars{gap:10px 20px;flex:1;min-width:0}
+#app #bars .sr{grid-template-rows:16px 6px;column-gap:5px;row-gap:4px;grid-template-columns:18px minmax(0,1fr)}
+#app #bars .sr em{color:#c0ccda;text-transform:none;letter-spacing:0;font:600 11px/16px system-ui;padding-right:24px}
+#app #bars .sr u{font-size:15px;width:17px}
+#app #bars .sr .sb{height:6px;margin:0;background:#090f17}
+#app #bars .sr .sb span{top:-20px;right:0;line-height:16px;font-size:11px;color:#e2ebf4;text-align:right;background:none;font-variant-numeric:tabular-nums}
+#app #bars .sb b:after{display:none}
+#modal .sheet{background:#1b2532;border:1px solid #324354;border-radius:23px;box-shadow:0 18px 70px #0006}
+#modal .sheet h2{color:#ffcd84}
+#modal .sheet p{color:#d4dfeb;line-height:1.55}
+#modal .sheet button:not(.p){background:#263443;color:#eef3fc;border-color:#38495d}
+#modal .sheet button.p{background:#ffcb82;color:#211b16}
+#modal .sheet button.p small{color:#55402e}
+@media(max-width:370px){
+ #app>.stats{gap:10px;padding-inline:12px}#app .stats .av{display:none}
+ #app #name{font-size:16px!important}#app #money[data-wide=true]{font-size:13px}
+ #app #bars{gap:9px 12px}
+ #app>.who,#app>.top{padding-inline:12px}
+}
+@media(max-height:700px){
+ #app>.top{height:42px;min-height:42px}
+ #app>.who{min-height:54px;padding-block:6px}
+ #app>.stats{padding-top:4px;padding-bottom:max(9px,env(safe-area-inset-bottom,0px))}
+ #app #bars{row-gap:7px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #app>.top,#app>.who{min-height:38px;height:38px;padding-block:0}
+ #app #meta span,#app .stats .av{display:none}
+ #app>.who .wi{display:flex;align-items:center;gap:8px}
+ #app>nav{min-height:49px;height:49px}
+ #app #next{width:52px;height:52px}
+ #app #bars{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #app #bars .sr{grid-template-columns:0 minmax(0,1fr)}
+ #app #bars .sr u{display:none}
+}
+
+:is(#pg,#rls,#occ,#mnu),:is(#pg,#rls,#occ,#mnu)>.oh,:is(#pg,#rls,#occ,#mnu)>.who{background:#101720;border-color:#283444}
+:is(#pg,#rls,#occ,#mnu) .oh .x{background:#1a2533;border-color:#304055;color:#e3eef9}
+:is(#pg,#rls,#occ,#mnu) .ol .row:not(.cur){background-color:#151e2a;border-color:#263443}
+:is(#pg,#rls,#occ,#mnu)>.ol>.row>.ic{background:#202f3f;border-color:#304051;border-radius:13px}
+:is(#pg,#rls,#occ,#mnu)>.ol>.row>.tx small{color:#abb9cc}
+:is(#pg,#rls,#occ,#mnu)>.ol>.row:enabled:hover{background-color:#1d2a3a}
+#app #log .year-card:last-child{padding-bottom:18px}
+#app #bars .sr:last-child:nth-child(odd){grid-column:1/-1}
+
+#app{padding-top:env(safe-area-inset-top,0px)}
+#app,#occ,#rls,#mnu,#pg{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#occ,#rls,#mnu,#pg{padding-top:env(safe-area-inset-top,0px)}
+#modal{padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+#modal .sheet{max-height:100%;overflow-y:auto}
+@media(display-mode:standalone),(max-width:480px){
+ body{background:#101720}
+}
