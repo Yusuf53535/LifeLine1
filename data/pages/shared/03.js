@@ -22,7 +22,7 @@ function render(){
   $("av").textContent=S.f?"👩":"👨";
   $("name").textContent=S.name+" 🌳";
   $("meta").textContent=stage()+" · "+S.age+" yaş · "+LOC().city;
-  $("money").textContent=TL(S.p);$("money").style.color=S.p<0?"var(--red)":"var(--gold)";
+  $("money").textContent=TL(S.p);$("money").dataset.wide=String($("money").textContent.length>12);$("money").style.color=S.p<0?"var(--red)":"var(--gold)";
   const face=v=>v>=80?"😆":v>=60?"🙂":v>=40?"😐":v>=20?"😟":"😵";
   $("bars").innerHTML=[["m","Mutluluk","😊"],["h","Sağlık","❤️"],["z","Zeka","🧠"],["g","Görünüm","✨"]].map(([k,n,ic])=>{const v=S[k];
     return `<div class="sr"><em>${n}</em><u>${ic}</u><div class="sb"><b style="width:${v}%;background:${v>=50?"#27a844":v>=25?"#e8943a":"#d1495b"}"></b><span>${v}%</span></div></div>`}).join("");
