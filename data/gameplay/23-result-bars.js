@@ -130,7 +130,8 @@ function showLifeSummary(actions=deathBtns()){
   for(const h of estate.shares)estateRows.push(recapRow(h.child.n,h.units.map(u=>u.name+" "+u.layout+(u.rented?" (kirada)":"")).concat((h.cash<0?"Denkleştirme borcu ":"Nakit ")+TL(Math.abs(h.cash))).join(" · ")));
   estateRows.push(recapRow("Kesinti sonrası toplam",TL(estate.net)));
  }
- const stats=[recapRow("Son bakiye",TL(life.p)),recapRow("Çocuk",children.length),recapRow("Varlık",(life.assets||[]).length)];
+ const summary=lineageProgress();
+ const stats=[recapRow("Aile mirası",(1+(S.anc?.length||0))+". nesil · "+summary.done+" hedef · "+summary.b.points+" puan"),recapRow("Son bakiye",TL(life.p)),recapRow("Çocuk",children.length),recapRow("Varlık",(life.assets||[]).length)];
  if(life.job?.coach?.sport==="football"){
   stats.push(recapRow("Teknik direktörlük sezonu",life.job.coach.years||0));
   const table=life.job.coach.table||[];

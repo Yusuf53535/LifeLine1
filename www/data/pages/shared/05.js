@@ -13,7 +13,7 @@ function nextYear(){
   if(!S)return;
   if(S.dead)return;
   S.age++;
-  const a=S.age;yr();advanceEconomy();
+  const a=S.age;yr();advanceEconomy();lineageBirthday();
   if(advanceSeriousIllnesses())return;
   if(S.jail>0){S.prisonYear=a;checkOutingYear();for(const q of new Set(S.people||[]))if(!q.dead&&Number.isFinite(q.pa))q.pa++;S.jail--;apply({m:-4,h:-3,g:-1});line("Hapishanede bir yıl geçirdin. (-4 mutluluk, -3 sağlık)"+(S.jail===0?" Tahliye oldun.":""),"bad");render();check();return}
   hardshipFollowUp();planYear();advanceAcademicStudy();
